@@ -1,0 +1,17 @@
+key: active
+name: Active vehicles
+isDefault: true
+filters:
+  - column: is_active
+    op: eq
+    value: true
+sorts:
+  - column: reg_no
+    dir: asc
+search: null
+groupBy: fuel
+columns:
+  - key: fuel
+    position: 2
+  - key: reg_no
+    position: 1

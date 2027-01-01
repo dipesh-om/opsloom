@@ -1,0 +1,8 @@
+key: auditor_cannot_edit_vehicles
+description: An auditor may not edit vehicles
+role: auditor
+table: vehicles
+actions:
+  edit: false
+  view: false
+columns: {}

@@ -1,0 +1,254 @@
+{
+  "schema_version": 2,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "The status of a payment request",
+    "output": "ledger-payment-status.html",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "55c9679da00a747bd9b28178c980976d6f35fe63"
+    },
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "main",
+      "label": "Request"
+    },
+    {
+      "id": "recovery",
+      "label": "Needs a look"
+    },
+    {
+      "id": "terminal",
+      "label": "Closed"
+    }
+  ],
+  "states": [
+    {
+      "id": "creating",
+      "type": "start",
+      "label": "Creating",
+      "sublabel": "prepared, link not made",
+      "lane": "main",
+      "col": 0,
+      "step": "01",
+      "tag": "row inserted",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/razorpay/razorpay.operations.ts",
+          "line": 395,
+          "end_line": 412,
+          "label": "prepare insert"
+        }
+      ]
+    },
+    {
+      "id": "created",
+      "type": "active",
+      "label": "Created",
+      "sublabel": "link open",
+      "lane": "main",
+      "col": 1,
+      "step": "02",
+      "tag": "link made",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/razorpay/razorpay.operations.ts",
+          "line": 483,
+          "end_line": 499,
+          "label": "finish"
+        }
+      ]
+    },
+    {
+      "id": "partial",
+      "type": "waiting",
+      "label": "Partially paid",
+      "sublabel": "less than the amount",
+      "lane": "main",
+      "col": 2,
+      "step": "03",
+      "tag": "if allowed",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/status.ts",
+          "line": 28,
+          "end_line": 32,
+          "label": "partial needs allowPartial"
+        }
+      ]
+    },
+    {
+      "id": "paid",
+      "type": "success",
+      "label": "Paid",
+      "sublabel": "amount reached",
+      "lane": "main",
+      "col": 3,
+      "step": "04",
+      "tag": "terminal",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/status.ts",
+          "line": 22,
+          "end_line": 28,
+          "label": "paid is terminal"
+        }
+      ]
+    },
+    {
+      "id": "error",
+      "type": "failure",
+      "label": "Error",
+      "sublabel": "create failed",
+      "lane": "recovery",
+      "col": 0,
+      "tag": "can still be paid",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/razorpay/razorpay.operations.ts",
+          "line": 467,
+          "end_line": 475,
+          "label": "duplicate or 400, 422"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/reconcile.job.ts",
+          "line": 357,
+          "end_line": 364,
+          "label": "no such link"
+        }
+      ]
+    },
+    {
+      "id": "expired",
+      "type": "failure",
+      "label": "Expired",
+      "sublabel": "",
+      "lane": "terminal",
+      "col": 1,
+      "tag": "terminal",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/status.ts",
+          "line": 34,
+          "end_line": 36,
+          "label": "from any non-final status"
+        }
+      ]
+    },
+    {
+      "id": "cancelled",
+      "type": "failure",
+      "label": "Cancelled",
+      "sublabel": "",
+      "lane": "terminal",
+      "col": 2,
+      "tag": "terminal",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/status.ts",
+          "line": 34,
+          "end_line": 36,
+          "label": "from any non-final status"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t1",
+      "from": "creating",
+      "to": "created",
+      "label": "link made",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t2",
+      "from": "created",
+      "to": "partial",
+      "label": "part paid",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t3",
+      "from": "partial",
+      "to": "paid",
+      "label": "rest paid",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t4",
+      "from": "created",
+      "to": "paid",
+      "label": "full amount",
+      "variant": "emphasis",
+      "fromSide": "top",
+      "toSide": "top",
+      "route": "top-channel"
+    },
+    {
+      "id": "t5",
+      "from": "creating",
+      "to": "error",
+      "label": "create refused",
+      "variant": "security"
+    },
+    {
+      "id": "t6",
+      "from": "error",
+      "to": "paid",
+      "label": "money moved",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t7",
+      "from": "created",
+      "to": "expired",
+      "label": "expiry",
+      "variant": "security"
+    },
+    {
+      "id": "t8",
+      "from": "partial",
+      "to": "cancelled",
+      "label": "cancelled",
+      "variant": "security"
+    },
+    {
+      "id": "t9",
+      "from": "expired",
+      "to": "paid",
+      "label": "late full payment",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Money wins",
+      "items": [
+        "A full payment moves a request to paid from any status but paid, even after it expired.",
+        "Less than the full amount never undoes expired or cancelled."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Not drawn, but true",
+      "items": [
+        "Expired and cancelled apply from creating, created, partially paid and error.",
+        "Part payment reaches partially paid from creating, created and error.",
+        "Created and error both follow creating only."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Underpaid is not a status",
+      "items": [
+        "Part payment on a request that refuses partials leaves the status alone, and the money received is still posted."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+format: wb.workflow
+formatVersion: 2
+workflow:
+  correlationPath: null
+  description: Receive a returned car at a hub
+  key: car_handover
+  name: Car handover
+version:
+  inputSchema: {}
+  runVariablesSchema: {}
+  startChecks: []
+  startEffects: []
+  startFormKey: null
+states:
+  - color: null
+    key: closed
+    kind: final
+    name: Closed
+    position:
+      x: 480
+      "y": 0
+    waitsForSignal: false
+  - color: null
+    key: pending_receive
+    kind: initial
+    name: Pending receive
+    position:
+      x: 0
+      "y": 0
+    waitsForSignal: false
+  - color: null
+    key: received
+    kind: normal
+    name: Received
+    position:
+      x: 240
+      "y": 0
+    waitsForSignal: false
+timers:
+  - action: notify
+    afterMinutes: 1440
+    businessHours: true
+    channel: in_app
+    key: chase
+    roles:
+      - hub_manager
+    stateKey: pending_receive
+    transitionKey: null
+emitters:
+  - condition: null
+    config:
+      template: car_received
+    emitOn: transition
+    enabled: true
+    onFailure: null
+    payloadMapping: null
+    position: 0
+    retry: null
+    stateKey: null
+    target: notify
+    transform: null
+    transitionKey: receive
+    writeBack: null
+  - condition: null
+    config:
+      eventType: car_returned
+    emitOn: transition
+    enabled: true
+    onFailure: null
+    payloadMapping: null
+    position: 1
+    retry: null
+    stateKey: null
+    target: event
+    transform: null
+    transitionKey: receive
+    writeBack: null
+  - condition: null
+    config:
+      invoker: manual_start
+    emitOn: transition
+    enabled: true
+    onFailure: null
+    payloadMapping: null
+    position: 2
+    retry: null
+    stateKey: null
+    target: invoker
+    transform: null
+    transitionKey: receive
+    writeBack: null
+  - condition: null
+    config:
+      url: https://hooks.example.test/returns
+    emitOn: transition
+    enabled: true
+    onFailure: null
+    payloadMapping: null
+    position: 3
+    retry: null
+    stateKey: null
+    target: webhook
+    transform: null
+    transitionKey: receive
+    writeBack: null
+  - condition: null
+    config:
+      mapping:
+        reg_no: "{{row.reg_no}}"
+      table: vehicles
+    emitOn: transition
+    enabled: true
+    onFailure: null
+    payloadMapping: null
+    position: 4
+    retry: null
+    stateKey: null
+    target: create_row
+    transform: null
+    transitionKey: receive
+    writeBack: null
+  - condition: null
+    config:
+      mapping:
+        is_active: true
+      rowRef: "{{row.reg_no}}"
+      table: vehicles
+    emitOn: transition
+    enabled: true
+    onFailure: null
+    payloadMapping: null
+    position: 5
+    retry: null
+    stateKey: null
+    target: update_row
+    transform: null
+    transitionKey: receive
+    writeBack: null
+  - condition: null
+    config:
+      inputs:
+        q: "{{row.reg_no}}"
+      operation: crm.search_lead
+    emitOn: transition
+    enabled: true
+    onFailure: null
+    payloadMapping: null
+    position: 6
+    retry: null
+    stateKey: null
+    target: connector
+    transform: null
+    transitionKey: receive
+    writeBack: null
+bindings:
+  - restartPolicy: never
+    startPolicy: on_create
+    statusColumn: status
+    table: car_handovers
+invokers:
+  - config: {}
+    enabled: true
+    key: crm_webhook
+    kind: webhook
+    mode: signal
+    signalTransition: receive
+  - config:
+      cron: 0 9 * * *
+    enabled: true
+    key: daily_chase
+    kind: schedule
+    mode: start
+  - config:
+      ops:
+        - inserted
+      syncId: crm_leads
+    enabled: true
+    key: lead_synced
+    kind: inflow_event
+    mode: start
+    table: car_handovers
+  - config:
+      defaults:
+        hub: north
+    enabled: true
+    key: manual_start
+    kind: manual
+    mode: start
+  - config:
+      eventType: car_returned
+    enabled: true
+    key: on_return_event
+    kind: event
+    mode: start
+  - config:
+      columns:
+        - odometer_out
+    enabled: true
+    key: row_changed
+    kind: row_updated
+    mode: signal
+    signalTransition: receive
+    table: car_handovers
+  - config: {}
+    enabled: true
+    key: row_new
+    kind: row_created
+    mode: start
+    table: car_handovers
+access:
+  grants:
+    - canDesign: false
+      canPublish: false
+      canStart: true
+      canViewRuns: true
+      role: hub_manager
+      startCondition: null
+stateLocks:
+  - column: car_handovers.reg_no
+    level: read
+    state: received

@@ -1,0 +1,343 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "How an environment file points the CLI at a workspace",
+    "output": "environments.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "file",
+      "type": "external",
+      "label": "Environment file",
+      "sublabel": "environments/<name>.yaml",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/config-format/schemas/environment.schema.json",
+          "line": 1,
+          "end_line": 81,
+          "label": "file shape"
+        }
+      ]
+    },
+    {
+      "id": "resolve",
+      "type": "backend",
+      "label": "Resolve",
+      "sublabel": "validate, build the environment",
+      "pos": [
+        330,
+        40
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/env.ts",
+          "line": 33,
+          "end_line": 60,
+          "label": "resolveEnv"
+        },
+        {
+          "path": "packages/cli/src/env.ts",
+          "line": 19,
+          "end_line": 21,
+          "label": "name and workspace patterns"
+        }
+      ]
+    },
+    {
+      "id": "key",
+      "type": "security",
+      "label": "Key lookup",
+      "sublabel": "key bound to the server origin",
+      "pos": [
+        640,
+        40
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "tag": "refuses a changed origin",
+      "sources": [
+        {
+          "path": "packages/cli/src/env.ts",
+          "line": 24,
+          "end_line": 30,
+          "label": "serverOrigin"
+        },
+        {
+          "path": "packages/cli/src/credentials.ts",
+          "line": 83,
+          "end_line": 120,
+          "label": "loadKey"
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Config API",
+      "sublabel": "plan, apply, secrets",
+      "pos": [
+        640,
+        190
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/commands/plan.ts",
+          "line": 42,
+          "end_line": 51,
+          "label": "planRequest"
+        },
+        {
+          "path": "packages/cli/src/commands/plan.ts",
+          "line": 38,
+          "end_line": 38,
+          "label": "environments/ left out of the files"
+        }
+      ]
+    },
+    {
+      "id": "wsenv",
+      "type": "security",
+      "label": "Workspace environment",
+      "sublabel": "set by an admin, not by the caller",
+      "pos": [
+        950,
+        190
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "tag": "environment_mismatch",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 115,
+          "end_line": 121,
+          "label": "environmentOf"
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 249,
+          "end_line": 253,
+          "label": "policyIn"
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "type": "backend",
+      "label": "Plan and apply",
+      "sublabel": "values, schedules, secret names",
+      "pos": [
+        950,
+        330
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 310,
+          "end_line": 310,
+          "label": "placeholders resolved with values"
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/schedules.ts",
+          "line": 47,
+          "end_line": 112,
+          "label": "gateSchedules"
+        }
+      ]
+    },
+    {
+      "id": "safety",
+      "type": "backend",
+      "label": "Write-host and mock rules",
+      "sublabel": "pure functions",
+      "pos": [
+        640,
+        330
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "tag": "not called yet",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/env-safety.ts",
+          "line": 23,
+          "end_line": 37,
+          "label": "writeHostAllowed"
+        },
+        {
+          "path": "apps/server/src/modules/config/env-safety.ts",
+          "line": 45,
+          "end_line": 57,
+          "label": "mockFor"
+        }
+      ]
+    },
+    {
+      "id": "secrets",
+      "type": "security",
+      "label": "Named secrets",
+      "sublabel": "write-only, sealed",
+      "pos": [
+        330,
+        190
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/secrets/named-secrets.service.ts",
+          "line": 44,
+          "end_line": 62,
+          "label": "setFromRequest"
+        },
+        {
+          "path": "apps/server/src/modules/config/secrets/named-secrets.service.ts",
+          "line": 65,
+          "end_line": 73,
+          "label": "list"
+        }
+      ]
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "Secret store",
+      "sublabel": "name, sealed value",
+      "pos": [
+        330,
+        330
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/secrets/named-secrets.service.ts",
+          "line": 55,
+          "end_line": 56,
+          "label": "seal and set_named_secret"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "wb CLI",
+      "wraps": [
+        "resolve",
+        "key"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "API server",
+      "wraps": [
+        "api",
+        "wsenv",
+        "plan",
+        "safety",
+        "secrets",
+        "store"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "file",
+      "to": "resolve",
+      "label": "read"
+    },
+    {
+      "id": "c2",
+      "from": "resolve",
+      "to": "key",
+      "label": "server origin"
+    },
+    {
+      "id": "c3",
+      "from": "key",
+      "to": "api",
+      "label": "key and environment",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "c4",
+      "from": "api",
+      "to": "wsenv",
+      "label": "name must match",
+      "variant": "security"
+    },
+    {
+      "id": "c5",
+      "from": "wsenv",
+      "to": "plan",
+      "label": "same environment",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "c6",
+      "from": "plan",
+      "to": "safety",
+      "label": "later slice",
+      "variant": "dashed"
+    },
+    {
+      "id": "c7",
+      "from": "api",
+      "to": "secrets",
+      "label": "secret by name",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "c8",
+      "from": "secrets",
+      "to": "store",
+      "label": "sealed value",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}

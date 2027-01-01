@@ -1,0 +1,377 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Who may see what: access, masking and reveal",
+    "output": "access-and-masking.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "lanes": [
+    {
+      "id": "decide",
+      "label": "Work out access"
+    },
+    {
+      "id": "read",
+      "label": "Read rows"
+    },
+    {
+      "id": "reveal",
+      "label": "Reveal one masked cell",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "roles",
+    "grants",
+    "resolve",
+    "scope",
+    "query",
+    "masks",
+    "shown"
+  ],
+  "nodes": [
+    {
+      "id": "roles",
+      "lane": "decide",
+      "col": 0,
+      "type": "security",
+      "label": "Caller's roles",
+      "sublabel": "from membership",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tenant/tenant.guard.ts",
+          "line": 76,
+          "end_line": 77,
+          "label": "roles and attributes set"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "grants",
+      "lane": "decide",
+      "col": 1,
+      "type": "database",
+      "label": "Load grants",
+      "sublabel": "table, module, column",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/access.service.ts",
+          "line": 299,
+          "end_line": 319,
+          "label": "table_access, module_access, column_access"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "resolve",
+      "lane": "decide",
+      "col": 2,
+      "type": "backend",
+      "label": "Combine roles",
+      "sublabel": "owner, system: full",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/access.service.ts",
+          "line": 389,
+          "end_line": 436,
+          "label": "resolve"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "scope",
+      "lane": "decide",
+      "col": 3,
+      "type": "backend",
+      "label": "Row scope",
+      "sublabel": "which rows, as SQL",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/access.service.ts",
+          "line": 404,
+          "end_line": 414,
+          "label": "scope bound to the actor"
+        },
+        {
+          "path": "apps/server/src/modules/access/scope/evaluate.ts",
+          "line": 1,
+          "end_line": 8,
+          "label": "reference meaning of a scope"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "levels",
+      "lane": "decide",
+      "col": 4,
+      "type": "backend",
+      "label": "Column levels",
+      "sublabel": "hidden to edit",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/access.service.ts",
+          "line": 416,
+          "end_line": 422,
+          "label": "levels and masks"
+        },
+        {
+          "path": "apps/server/src/modules/access/levels.ts",
+          "line": 38,
+          "end_line": 71,
+          "label": "highest level wins"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "query",
+      "lane": "read",
+      "col": 3,
+      "type": "database",
+      "label": "Row query",
+      "sublabel": "adds the view scope",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/query/query.service.ts",
+          "line": 262,
+          "end_line": 267,
+          "label": "rowPredicate.view in the list SQL"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "masks",
+      "lane": "read",
+      "col": 4,
+      "type": "security",
+      "label": "Masks per row",
+      "sublabel": "state locks can hide it",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/row-masks.ts",
+          "line": 76,
+          "end_line": 105,
+          "label": "masksForRows"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "shown",
+      "lane": "read",
+      "col": 5,
+      "type": "frontend",
+      "label": "Masked cell",
+      "sublabel": "never the raw value",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/query/query.service.ts",
+          "line": 279,
+          "end_line": 283,
+          "label": "masks go into the row DTO"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "check",
+      "lane": "reveal",
+      "col": 2,
+      "type": "security",
+      "label": "Masked for you?",
+      "sublabel": "a person who can view",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/unmask.service.ts",
+          "line": 98,
+          "end_line": 115,
+          "label": "access re-resolved in the transaction"
+        },
+        {
+          "path": "apps/server/src/modules/rows/unmask.service.ts",
+          "line": 138,
+          "end_line": 142,
+          "label": "keys and break-glass refused"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "gates",
+      "lane": "reveal",
+      "col": 3,
+      "type": "security",
+      "label": "Permission checks",
+      "sublabel": "unmask, 2FA, limits",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/unmask.service.ts",
+          "line": 151,
+          "end_line": 154,
+          "label": "permission, second factor, limits"
+        },
+        {
+          "path": "apps/server/src/modules/rows/unmask.service.ts",
+          "line": 25,
+          "end_line": 31,
+          "label": "reveal rate limits"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "audit",
+      "lane": "reveal",
+      "col": 4,
+      "type": "database",
+      "label": "Reason and audit",
+      "sublabel": "audit written first",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/unmask.service.ts",
+          "line": 155,
+          "end_line": 165,
+          "label": "reason checked, audit first"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "value",
+      "lane": "reveal",
+      "col": 5,
+      "type": "frontend",
+      "label": "Plain value",
+      "sublabel": "one cell only",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/unmask.service.ts",
+          "line": 164,
+          "end_line": 167,
+          "label": "value returned after audit"
+        }
+      ],
+      "width": 124
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "roles",
+      "to": "grants",
+      "label": "role keys",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e2",
+      "from": "grants",
+      "to": "resolve",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "resolve",
+      "to": "scope",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e4",
+      "from": "scope",
+      "to": "levels",
+      "role": "main"
+    },
+    {
+      "id": "e5",
+      "from": "scope",
+      "to": "query",
+      "label": "view filter",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e6",
+      "from": "levels",
+      "to": "masks",
+      "label": "masked columns",
+      "role": "main",
+      "variant": "security"
+    },
+    {
+      "id": "e7",
+      "from": "query",
+      "to": "masks",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e8",
+      "from": "masks",
+      "to": "shown",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e9",
+      "from": "resolve",
+      "to": "check",
+      "label": "asked again",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "id": "e10",
+      "from": "check",
+      "to": "gates",
+      "role": "branch",
+      "variant": "security"
+    },
+    {
+      "id": "e11",
+      "from": "gates",
+      "to": "audit",
+      "role": "branch",
+      "variant": "security"
+    },
+    {
+      "id": "e12",
+      "from": "audit",
+      "to": "value",
+      "label": "only if audit saved",
+      "role": "branch",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Fail closed",
+      "items": [
+        "No view action means every column reads as hidden",
+        "A masked level on a column that cannot be masked becomes hidden"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Not drawn",
+      "items": [
+        "Break-glass and API-key readers get their own access shapes",
+        "Workflow transition access is a separate check"
+      ]
+    }
+  ]
+}

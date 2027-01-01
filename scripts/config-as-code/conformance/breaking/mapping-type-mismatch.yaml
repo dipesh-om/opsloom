@@ -1,0 +1,17 @@
+name: mapping-type-mismatch
+code: mapping_type_mismatch
+description: an inflow mapping writes text into the number column seats
+seed: {}
+patch:
+  - op: set
+    file: inflows/fleet_import/mapping.yaml
+    path: mapping[column=seats].transform
+    value:
+      expression:
+        cat:
+          - var: value
+          - " seats"
+expect:
+  verdict: blocks
+  code: mapping_type_mismatch
+  unchanged: true

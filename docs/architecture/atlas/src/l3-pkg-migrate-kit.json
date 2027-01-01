@@ -1,0 +1,541 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 migrate-kit",
+    "subtitle": "The @wb/migrate-kit package: CLI, config, step graph, runner, delta engine, read-only sources, staging-only target client, control schema, quarantine and reconciliation",
+    "output": "l3-pkg-migrate-kit.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "bin",
+      "type": "backend",
+      "label": "migrate bin",
+      "sublabel": "bin/migrate.mjs, src/bin.ts",
+      "pos": [
+        40,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/migrate-kit/bin/migrate.mjs",
+          "line": 1,
+          "end_line": 4,
+          "label": "entry: passes argv to runBin"
+        },
+        {
+          "path": "packages/migrate-kit/src/bin.ts",
+          "line": 18,
+          "end_line": 33,
+          "label": "sets exit code, drains output, bounded grace"
+        }
+      ]
+    },
+    {
+      "id": "cli",
+      "type": "backend",
+      "label": "CLI",
+      "sublabel": "argv parsing, six commands",
+      "pos": [
+        40,
+        200
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/migrate-kit/src/cli.ts",
+          "line": 23,
+          "end_line": 24,
+          "label": "six commands: init, run, status, recon, ..."
+        },
+        {
+          "path": "packages/migrate-kit/src/cli.ts",
+          "line": 57,
+          "end_line": 77,
+          "label": "parseArgs"
+        },
+        {
+          "path": "packages/migrate-kit/src/cli.ts",
+          "line": 151,
+          "end_line": 182,
+          "label": "main: exit codes 0, 1, 2, 3"
+        }
+      ]
+    },
+    {
+      "id": "config",
+      "type": "backend",
+      "label": "Config",
+      "sublabel": "loadConfig, secrets from env",
+      "pos": [
+        40,
+        340
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/migrate-kit/src/config.ts",
+          "line": 16,
+          "end_line": 28,
+          "label": "MigrateConfig names env variables, no secret"
+        },
+        {
+          "path": "packages/migrate-kit/src/config.ts",
+          "line": 49,
+          "end_line": 126,
+          "label": "loadConfig"
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "type": "backend",
+      "label": "Step graph",
+      "sublabel": "runGraph, validateGraph",
+      "pos": [
+        300,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/migrate-kit/src/graph.ts",
+          "line": 1,
+          "end_line": 99,
+          "label": "topological run, skip failed dependants"
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "type": "backend",
+      "label": "Runner",
+      "sublabel": "runMigration, keyset batches",
+      "pos": [
+        300,
+        200
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/migrate-kit/src/run.ts",
+          "line": 185,
+          "end_line": 312,
+          "label": "runMigration: start run, runGraph, dry run"
+        },
+        {
+          "path": "packages/migrate-kit/src/run.ts",
+          "line": 204,
+          "end_line": 208,
+          "label": "runGraph with the configured concurrency"
+        }
+      ]
+    },
+    {
+      "id": "step",
+      "type": "backend",
+      "label": "Step definition",
+      "sublabel": "defineStep, checks, column map",
+      "pos": [
+        300,
+        340
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/migrate-kit/src/step.ts",
+          "line": 1,
+          "end_line": 206,
+          "label": "Step types, validateChecks and defineStep"
+        }
+      ]
+    },
+    {
+      "id": "delta",
+      "type": "backend",
+      "label": "Delta engine",
+      "sublabel": "watermark, keydiff, window, row hashes",
+      "pos": [
+        560,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/migrate-kit/src/delta.ts",
+          "line": 24,
+          "end_line": 31,
+          "label": "DeltaSpec strategies"
+        },
+        {
+          "path": "packages/migrate-kit/src/delta.ts",
+          "line": 63,
+          "end_line": 93,
+          "label": "MIG_HASH_KEY rule, keyed hashRow"
+        },
+        {
+          "path": "packages/migrate-kit/src/delta.ts",
+          "line": 126,
+          "end_line": 279,
+          "label": "deltaPlan"
+        }
+      ]
+    },
+    {
+      "id": "quarantine",
+      "type": "backend",
+      "label": "Quarantine",
+      "sublabel": "overrides file, skipped rows",
+      "pos": [
+        560,
+        200
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/migrate-kit/src/quarantine.ts",
+          "line": 142,
+          "end_line": 223,
+          "label": "loadOverrides, applyOverrides, recordSkip"
+        },
+        {
+          "path": "packages/migrate-kit/src/quarantine.ts",
+          "line": 251,
+          "end_line": 340,
+          "label": "quarantine list and resolve command"
+        }
+      ]
+    },
+    {
+      "id": "recon",
+      "type": "backend",
+      "label": "Reconciliation",
+      "sublabel": "checks, summary, HTML report",
+      "pos": [
+        560,
+        340
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/migrate-kit/src/recon.ts",
+          "line": 64,
+          "end_line": 205,
+          "label": "preChecksPass, runChecks, writeHtmlReport"
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "type": "backend",
+      "label": "Sources",
+      "sublabel": "read-only MySQL and Postgres",
+      "pos": [
+        820,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/migrate-kit/src/sources/source.ts",
+          "line": 143,
+          "end_line": 295,
+          "label": "openSource: read-only session, privilege check"
+        },
+        {
+          "path": "packages/migrate-kit/src/sources/step-sql.ts",
+          "line": 1,
+          "end_line": 8,
+          "label": "query.sql takes one SELECT or WITH, fails closed"
+        }
+      ]
+    },
+    {
+      "id": "target",
+      "type": "backend",
+      "label": "Target client",
+      "sublabel": "staging-only import API",
+      "pos": [
+        820,
+        200
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/migrate-kit/src/target.ts",
+          "line": 145,
+          "end_line": 200,
+          "label": "openTarget: role must say staging before keys"
+        },
+        {
+          "path": "packages/migrate-kit/src/target.ts",
+          "line": 6,
+          "end_line": 7,
+          "label": "bulk call limits"
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "type": "backend",
+      "label": "Control store",
+      "sublabel": "mig schema: runs, checkpoints, hashes",
+      "pos": [
+        820,
+        340
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/migrate-kit/src/control.ts",
+          "line": 474,
+          "end_line": 479,
+          "label": "initControl applies sql/mig.sql"
+        },
+        {
+          "path": "packages/migrate-kit/src/control.ts",
+          "line": 481,
+          "end_line": 745,
+          "label": "pgControl on the target database"
+        },
+        {
+          "path": "packages/migrate-kit/src/control.ts",
+          "line": 250,
+          "end_line": 453,
+          "label": "memoryControl for tests"
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "type": "backend",
+      "label": "Logger",
+      "sublabel": "ids, counts, codes only",
+      "pos": [
+        300,
+        480
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/migrate-kit/src/log.ts",
+          "line": 1,
+          "end_line": 86,
+          "label": "createLogger takes no row values"
+        }
+      ]
+    },
+    {
+      "id": "index",
+      "type": "backend",
+      "label": "Package entry",
+      "sublabel": "index.ts re-exports",
+      "pos": [
+        560,
+        480
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/migrate-kit/src/index.ts",
+          "line": 1,
+          "end_line": 12,
+          "label": "re-exports every module"
+        },
+        {
+          "path": "packages/migrate-kit/package.json",
+          "line": 9,
+          "end_line": 22,
+          "label": "exports map"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "packages/migrate-kit",
+      "wraps": [
+        "bin",
+        "cli",
+        "config",
+        "graph",
+        "run",
+        "step",
+        "delta",
+        "quarantine",
+        "recon",
+        "sources",
+        "target",
+        "control",
+        "log",
+        "index"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "b-c",
+      "from": "bin",
+      "to": "cli",
+      "label": "argv, exit code",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c-cfg",
+      "from": "cli",
+      "to": "config",
+      "label": "loadConfig"
+    },
+    {
+      "id": "c-r",
+      "from": "cli",
+      "to": "run",
+      "label": "runMigration",
+      "variant": "emphasis"
+    },
+    {
+      "id": "r-g",
+      "from": "run",
+      "to": "graph",
+      "label": "runGraph"
+    },
+    {
+      "id": "g-s",
+      "from": "graph",
+      "to": "step",
+      "label": "orders steps"
+    },
+    {
+      "id": "r-d",
+      "from": "run",
+      "to": "delta",
+      "label": "deltaPlan, hashRow"
+    },
+    {
+      "id": "r-q",
+      "from": "run",
+      "to": "quarantine",
+      "label": "overrides, skips"
+    },
+    {
+      "id": "r-rc",
+      "from": "run",
+      "to": "recon",
+      "label": "checks"
+    },
+    {
+      "id": "r-src",
+      "from": "run",
+      "to": "sources",
+      "label": "keyset reads"
+    },
+    {
+      "id": "r-t",
+      "from": "run",
+      "to": "target",
+      "label": "bulk import",
+      "variant": "emphasis"
+    },
+    {
+      "id": "r-ctl",
+      "from": "run",
+      "to": "control",
+      "label": "runs, checkpoints"
+    },
+    {
+      "id": "r-l",
+      "from": "run",
+      "to": "log",
+      "label": "run and step events",
+      "variant": "dashed"
+    },
+    {
+      "id": "i-s",
+      "from": "index",
+      "to": "step",
+      "variant": "dashed"
+    },
+    {
+      "id": "i-r",
+      "from": "index",
+      "to": "run",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What it does",
+      "items": [
+        "The migrate bin runs the CLI and then sets the exit code and leaves after a bounded grace, so a stuck driver handle cannot hang the caller",
+        "The CLI has six commands (init, run, status, recon, quarantine, summary); init and run check that the target reports a staging deployment before they touch the control database",
+        "defineStep declares a step: source read (keyset query, plain table or query.sql), transform, target table, optional column map, delta spec, pre-checks and checks",
+        "runGraph runs steps in dependency order, in parallel up to the configured concurrency, and skips only the dependants of a failed step",
+        "The runner reads in keyset batches, skips rows whose keyed hash is unchanged, sends the rest through the import API and stores hash and checkpoint only for accepted rows",
+        "A real run needs MIG_HASH_KEY (64 hex characters); without it the run is refused"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "The server side of the import API and of the staging check",
+        "Alias and opaque legacy id handling inside the runner, history and ledger batches, and the individual dialect files (mysql.ts, postgres.ts)",
+        "The CLI's own calls to the control store (init, status), quarantine (quarantine), reconciliation (recon, summary) and the target client (the staging check), which are not drawn as arrows"
+      ]
+    }
+  ]
+}

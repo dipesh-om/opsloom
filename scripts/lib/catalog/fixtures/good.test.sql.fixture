@@ -1,0 +1,9 @@
+-- @feature data-model
+-- @description every tenant table is workspace-scoped
+-- Run with: node scripts/db.mjs test good.test.sql
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(9);
+select pass('one');
+select * from finish();
+rollback;

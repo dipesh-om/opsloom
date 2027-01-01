@@ -1,0 +1,32 @@
+name: state-removed-with-records
+code: state_in_use
+description: the received state of car_handover is removed while four handovers sit in it
+seed:
+  tables:
+    car_handovers:
+      - reg_no: KA02CD2001
+        status: received
+      - reg_no: KA02CD2002
+        status: received
+      - reg_no: KA02CD2003
+        status: received
+      - reg_no: KA02CD2004
+        status: received
+patch:
+  - op: remove
+    file: workflows/car_handover/workflow.yaml
+    path: states[key=received]
+  - op: remove
+    file: workflows/car_handover/workflow.yaml
+    path: stateLocks[state=received]
+  - op: delete_file
+    file: workflows/car_handover/transitions/close.yaml
+  - op: set
+    file: workflows/car_handover/transitions/receive.yaml
+    path: toStateKey
+    value: closed
+expect:
+  verdict: blocks
+  code: state_in_use
+  count: 4
+  unchanged: true

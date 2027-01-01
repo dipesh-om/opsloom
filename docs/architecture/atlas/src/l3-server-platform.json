@@ -1,0 +1,1005 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Server: platform, health, ratelimit, idempotency",
+    "subtitle": "NestJS modules under apps/server/src/modules and their edges to Postgres, Redis and storage",
+    "output": "l3-server-platform.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "pipeline",
+      "type": "backend",
+      "label": "Request pipeline",
+      "sublabel": "app.module globals",
+      "pos": [
+        20,
+        430
+      ],
+      "size": [
+        120,
+        100
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/app.module.ts",
+          "line": 113,
+          "end_line": 125,
+          "label": "APP_GUARD and APP_INTERCEPTOR order"
+        }
+      ]
+    },
+    {
+      "id": "p-guard",
+      "type": "security",
+      "label": "PlatformGuard",
+      "sublabel": "global, @PlatformRoute only",
+      "pos": [
+        175,
+        60
+      ],
+      "size": [
+        150,
+        72
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/platform/platform.module.ts",
+          "line": 65,
+          "label": "provider"
+        },
+        {
+          "path": "apps/server/src/modules/platform/platform.guard.ts",
+          "line": 29,
+          "end_line": 53,
+          "label": "acts only on @PlatformRoute routes"
+        }
+      ]
+    },
+    {
+      "id": "p-ctrl",
+      "type": "backend",
+      "label": "Platform controllers",
+      "sublabel": "11, mostly /v1/platform",
+      "pos": [
+        390,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/platform/platform.module.ts",
+          "line": 62,
+          "label": "controllers"
+        },
+        {
+          "path": "apps/server/src/modules/platform/jobs.controller.ts",
+          "line": 46,
+          "end_line": 56,
+          "label": "@Controller and @PlatformRoute"
+        }
+      ]
+    },
+    {
+      "id": "p-svc",
+      "type": "backend",
+      "label": "Platform services",
+      "sublabel": "members, grants, limits",
+      "pos": [
+        605,
+        60
+      ],
+      "size": [
+        150,
+        72
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/platform/platform.module.ts",
+          "line": 63,
+          "end_line": 84,
+          "label": "providers"
+        }
+      ]
+    },
+    {
+      "id": "p-dlq",
+      "type": "backend",
+      "label": "PlatformDlqService",
+      "sublabel": "queue stats, DLQ replay",
+      "pos": [
+        820,
+        60
+      ],
+      "size": [
+        150,
+        72
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/platform/dlq.service.ts",
+          "line": 24,
+          "end_line": 31,
+          "label": "constructor deps"
+        },
+        {
+          "path": "apps/server/src/modules/platform/dlq.service.ts",
+          "line": 51,
+          "end_line": 101,
+          "label": "replay"
+        },
+        {
+          "path": "apps/server/src/modules/platform/dlq.service.ts",
+          "line": 104,
+          "end_line": 118,
+          "label": "discard"
+        }
+      ]
+    },
+    {
+      "id": "p-audit",
+      "type": "backend",
+      "label": "Platform audit",
+      "sublabel": "audit writer and export",
+      "pos": [
+        820,
+        320
+      ],
+      "size": [
+        150,
+        72
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/platform/platform.module.ts",
+          "line": 66,
+          "end_line": 70,
+          "label": "providers"
+        },
+        {
+          "path": "apps/server/src/modules/platform/platform-audit.service.ts",
+          "line": 60,
+          "end_line": 77,
+          "label": "private.platform_audit writer"
+        },
+        {
+          "path": "apps/server/src/modules/platform/audit-export-storage.ts",
+          "line": 11,
+          "end_line": 16,
+          "label": "rows in platform_audit_export_files"
+        }
+      ]
+    },
+    {
+      "id": "p-queues",
+      "type": "messagebus",
+      "label": "PlatformQueues port",
+      "sublabel": "outbox adapter",
+      "pos": [
+        820,
+        190
+      ],
+      "size": [
+        150,
+        72
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/platform/platform.module.ts",
+          "line": 85,
+          "label": "PLATFORM_QUEUES bound to OutboxPlatformQueues"
+        },
+        {
+          "path": "apps/server/src/modules/platform/platform-queues.ts",
+          "line": 29,
+          "end_line": 55,
+          "label": "port"
+        },
+        {
+          "path": "apps/server/src/modules/platform/platform-queues.ts",
+          "line": 66,
+          "end_line": 72,
+          "label": "adapter over queue_outbox and dead_letters"
+        }
+      ]
+    },
+    {
+      "id": "p-cons",
+      "type": "messagebus",
+      "label": "wb_platform consumers",
+      "sublabel": "grant expiry, purge",
+      "pos": [
+        605,
+        320
+      ],
+      "size": [
+        150,
+        72
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/platform/grant-expired.handler.ts",
+          "line": 16,
+          "end_line": 17
+        },
+        {
+          "path": "apps/server/src/modules/platform/purge.handler.ts",
+          "line": 46,
+          "end_line": 47,
+          "label": "purge handler"
+        },
+        {
+          "path": "apps/server/src/modules/platform/db-roles.handler.ts",
+          "line": 16,
+          "end_line": 17
+        }
+      ]
+    },
+    {
+      "id": "engine",
+      "type": "backend",
+      "label": "Engine module",
+      "sublabel": "retryJobInTx",
+      "pos": [
+        1045,
+        40
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/platform/platform.module.ts",
+          "line": 7,
+          "label": "EngineModule imported"
+        },
+        {
+          "path": "apps/server/src/modules/platform/dlq.service.ts",
+          "line": 77,
+          "label": "engine.retryJobInTx"
+        }
+      ]
+    },
+    {
+      "id": "jobs",
+      "type": "backend",
+      "label": "Jobs module",
+      "sublabel": "enqueue, consumers",
+      "pos": [
+        1045,
+        120
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/platform/dlq.service.ts",
+          "line": 89,
+          "label": "jobs.enqueue"
+        },
+        {
+          "path": "apps/server/src/modules/platform/purge.handler.ts",
+          "line": 8,
+          "label": "QueueConsumer from jobs"
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "type": "cloud",
+      "label": "Object storage",
+      "sublabel": "removePrefix on purge",
+      "pos": [
+        1045,
+        200
+      ],
+      "size": [
+        150,
+        56
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/platform/platform.module.ts",
+          "line": 17,
+          "label": "StorageModule imported"
+        },
+        {
+          "path": "apps/server/src/modules/platform/purge.handler.ts",
+          "line": 73,
+          "label": "removePrefix per bucket"
+        }
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "tenant and private.* data",
+      "pos": [
+        1045,
+        330
+      ],
+      "size": [
+        150,
+        860
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ratelimit/ratelimit.service.ts",
+          "line": 76,
+          "end_line": 81,
+          "label": "rate_buckets upsert"
+        },
+        {
+          "path": "apps/server/src/modules/idempotency/idempotency.service.ts",
+          "line": 112,
+          "end_line": 117,
+          "label": "request_idempotency insert"
+        },
+        {
+          "path": "apps/server/src/modules/platform/platform-queues.ts",
+          "line": 76,
+          "end_line": 78,
+          "label": "private.platform_queue_stats"
+        }
+      ]
+    },
+    {
+      "id": "h-mw",
+      "type": "backend",
+      "label": "MetricsMiddleware",
+      "sublabel": "all routes, on finish",
+      "pos": [
+        175,
+        520
+      ],
+      "size": [
+        150,
+        72
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/health/health.module.ts",
+          "line": 22,
+          "end_line": 24,
+          "label": "applied to all routes"
+        },
+        {
+          "path": "apps/server/src/modules/health/metrics.interceptor.ts",
+          "line": 25,
+          "end_line": 34,
+          "label": "records on response finish"
+        }
+      ]
+    },
+    {
+      "id": "h-metrics",
+      "type": "backend",
+      "label": "MetricsService",
+      "sublabel": "one prom-client registry",
+      "pos": [
+        390,
+        520
+      ],
+      "size": [
+        150,
+        72
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/health/health.module.ts",
+          "line": 18,
+          "end_line": 19,
+          "label": "providers, METRICS_REGISTRY"
+        },
+        {
+          "path": "apps/server/src/modules/health/metrics.service.ts",
+          "line": 183,
+          "end_line": 194,
+          "label": "counter, gauge, histogram"
+        }
+      ]
+    },
+    {
+      "id": "h-ctrl",
+      "type": "backend",
+      "label": "Health controllers",
+      "sublabel": "/health, /metrics",
+      "pos": [
+        605,
+        520
+      ],
+      "size": [
+        150,
+        72
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/health/health.module.ts",
+          "line": 17
+        },
+        {
+          "path": "apps/server/src/modules/health/health.controller.ts",
+          "line": 31,
+          "end_line": 33,
+          "label": "/health"
+        },
+        {
+          "path": "apps/server/src/modules/health/health.controller.ts",
+          "line": 81,
+          "end_line": 91,
+          "label": "/metrics scrape"
+        }
+      ]
+    },
+    {
+      "id": "h-coll",
+      "type": "backend",
+      "label": "Platform collectors",
+      "sublabel": "cron failures, grants",
+      "pos": [
+        390,
+        650
+      ],
+      "size": [
+        150,
+        72
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/health/platform-collectors.ts",
+          "line": 15,
+          "end_line": 22
+        },
+        {
+          "path": "apps/server/src/modules/health/platform-collectors.ts",
+          "line": 29,
+          "end_line": 32,
+          "label": "private.platform_scrape_stats"
+        }
+      ]
+    },
+    {
+      "id": "h-oa",
+      "type": "backend",
+      "label": "OpenApiBuilder",
+      "sublabel": "openapi.json at boot",
+      "pos": [
+        605,
+        650
+      ],
+      "size": [
+        150,
+        72
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/health/openapi.builder.ts",
+          "line": 280,
+          "end_line": 291,
+          "label": "discovers routes on module init"
+        },
+        {
+          "path": "apps/server/src/modules/health/openapi.controller.ts",
+          "line": 1,
+          "end_line": 20
+        }
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "database",
+      "label": "Redis",
+      "sublabel": "BullMQ, PING only here",
+      "pos": [
+        820,
+        650
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/health/health.controller.ts",
+          "line": 65,
+          "end_line": 67,
+          "label": "transport.ping"
+        }
+      ]
+    },
+    {
+      "id": "r-guard",
+      "type": "security",
+      "label": "RateLimitGuard",
+      "sublabel": "global, after TenantGuard",
+      "pos": [
+        175,
+        800
+      ],
+      "size": [
+        150,
+        72
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ratelimit/ratelimit.guard.ts",
+          "line": 29,
+          "end_line": 60,
+          "label": "canActivate"
+        },
+        {
+          "path": "apps/server/src/modules/ratelimit/ratelimit.module.ts",
+          "line": 13,
+          "label": "provider"
+        }
+      ]
+    },
+    {
+      "id": "r-svc",
+      "type": "backend",
+      "label": "RateLimitService",
+      "sublabel": "take, refund buckets",
+      "pos": [
+        390,
+        800
+      ],
+      "size": [
+        150,
+        72
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ratelimit/ratelimit.service.ts",
+          "line": 59,
+          "end_line": 93,
+          "label": "take: atomic upsert"
+        }
+      ]
+    },
+    {
+      "id": "r-ev",
+      "type": "backend",
+      "label": "RateLimitEvents",
+      "sublabel": "last 100 denials",
+      "pos": [
+        390,
+        930
+      ],
+      "size": [
+        150,
+        72
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ratelimit/rate-limit-events.ts",
+          "line": 35,
+          "end_line": 49,
+          "label": "bounded ring per instance"
+        }
+      ]
+    },
+    {
+      "id": "r-users",
+      "type": "backend",
+      "label": "Other modules",
+      "sublabel": "e.g. integrations",
+      "pos": [
+        175,
+        930
+      ],
+      "size": [
+        150,
+        72
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ratelimit/ratelimit.module.ts",
+          "line": 7,
+          "end_line": 9,
+          "label": "used directly by other modules"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/rate-limit.ts",
+          "line": 39,
+          "end_line": 56,
+          "label": "buckets.take"
+        }
+      ]
+    },
+    {
+      "id": "i-int",
+      "type": "backend",
+      "label": "IdempotencyInterceptor",
+      "sublabel": "@Idempotent routes only",
+      "pos": [
+        175,
+        1090
+      ],
+      "size": [
+        150,
+        72
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/idempotency/idempotency.interceptor.ts",
+          "line": 37,
+          "end_line": 87,
+          "label": "check and replay"
+        },
+        {
+          "path": "apps/server/src/modules/idempotency/idempotency.module.ts",
+          "line": 11,
+          "label": "provider"
+        }
+      ]
+    },
+    {
+      "id": "i-svc",
+      "type": "backend",
+      "label": "IdempotencyService",
+      "sublabel": "lookup, bind",
+      "pos": [
+        390,
+        1090
+      ],
+      "size": [
+        150,
+        72
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/idempotency/idempotency.service.ts",
+          "line": 77,
+          "end_line": 147,
+          "label": "lookup and bind"
+        }
+      ]
+    },
+    {
+      "id": "i-feat",
+      "type": "backend",
+      "label": "Feature handlers",
+      "sublabel": "call bind in their tx",
+      "pos": [
+        390,
+        1220
+      ],
+      "size": [
+        150,
+        72
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/idempotency/idempotency.module.ts",
+          "line": 5,
+          "end_line": 8,
+          "label": "feature modules import this module"
+        },
+        {
+          "path": "apps/server/src/modules/rows/rows.controller.ts",
+          "line": 323,
+          "end_line": 329,
+          "label": "idempotency.bind"
+        }
+      ]
+    },
+    {
+      "id": "i-rep",
+      "type": "backend",
+      "label": "ReplicaRouter",
+      "sublabel": "primary LSN on replay",
+      "pos": [
+        175,
+        1220
+      ],
+      "size": [
+        150,
+        72
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/idempotency/idempotency.interceptor.ts",
+          "line": 112,
+          "end_line": 121,
+          "label": "primaryLsn fresh"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "platform",
+      "wraps": [
+        "p-guard",
+        "p-ctrl",
+        "p-svc",
+        "p-dlq",
+        "p-audit",
+        "p-queues",
+        "p-cons"
+      ],
+      "pad": 26
+    },
+    {
+      "kind": "region",
+      "label": "health",
+      "wraps": [
+        "h-mw",
+        "h-metrics",
+        "h-ctrl",
+        "h-coll",
+        "h-oa"
+      ],
+      "pad": 26
+    },
+    {
+      "kind": "region",
+      "label": "ratelimit",
+      "wraps": [
+        "r-guard",
+        "r-svc",
+        "r-ev"
+      ],
+      "pad": 26
+    },
+    {
+      "kind": "region",
+      "label": "idempotency",
+      "wraps": [
+        "i-int",
+        "i-svc"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "pl-g",
+      "from": "pipeline",
+      "to": "p-guard",
+      "label": "APP_GUARD",
+      "variant": "security"
+    },
+    {
+      "id": "pl-r",
+      "from": "pipeline",
+      "to": "r-guard",
+      "label": "APP_GUARD",
+      "variant": "security"
+    },
+    {
+      "id": "pl-i",
+      "from": "pipeline",
+      "to": "i-int",
+      "label": "APP_INTERCEPTOR"
+    },
+    {
+      "id": "pl-m",
+      "from": "pipeline",
+      "to": "h-mw",
+      "label": "all routes",
+      "variant": "dashed"
+    },
+    {
+      "id": "g-c",
+      "from": "p-guard",
+      "to": "p-ctrl",
+      "label": "allowed",
+      "variant": "security"
+    },
+    {
+      "id": "c-s",
+      "from": "p-ctrl",
+      "to": "p-svc",
+      "label": "calls"
+    },
+    {
+      "id": "s-d",
+      "from": "p-svc",
+      "to": "p-dlq",
+      "label": "queue routes"
+    },
+    {
+      "id": "s-a",
+      "from": "p-svc",
+      "to": "p-audit",
+      "label": "audit rows"
+    },
+    {
+      "id": "d-a",
+      "from": "p-dlq",
+      "to": "p-audit",
+      "label": "writeBoth"
+    },
+    {
+      "id": "d-q",
+      "from": "p-dlq",
+      "to": "p-queues",
+      "label": "port calls"
+    },
+    {
+      "id": "d-e",
+      "from": "p-dlq",
+      "to": "engine",
+      "label": "retry job"
+    },
+    {
+      "id": "d-j",
+      "from": "p-dlq",
+      "to": "jobs",
+      "label": "enqueue"
+    },
+    {
+      "id": "cons-q",
+      "from": "p-cons",
+      "to": "p-queues",
+      "label": "drop messages"
+    },
+    {
+      "id": "cons-j",
+      "from": "p-cons",
+      "to": "jobs",
+      "label": "registered consumer",
+      "variant": "dashed"
+    },
+    {
+      "id": "cons-s",
+      "from": "p-cons",
+      "to": "storage",
+      "label": "empty prefixes"
+    },
+    {
+      "id": "q-pg",
+      "from": "p-queues",
+      "to": "postgres",
+      "label": "private.platform_*"
+    },
+    {
+      "id": "a-pg",
+      "from": "p-audit",
+      "to": "postgres",
+      "label": "audit rows, export parts"
+    },
+    {
+      "id": "hc-m",
+      "from": "h-ctrl",
+      "to": "h-metrics",
+      "label": "scrape"
+    },
+    {
+      "id": "hm-m",
+      "from": "h-mw",
+      "to": "h-metrics",
+      "label": "http counts"
+    },
+    {
+      "id": "hco-m",
+      "from": "h-coll",
+      "to": "h-metrics",
+      "label": "registers series"
+    },
+    {
+      "id": "hco-pg",
+      "from": "h-coll",
+      "to": "postgres",
+      "label": "scrape stats",
+      "fromSide": "bottom",
+      "toSide": "left"
+    },
+    {
+      "id": "hc-pg",
+      "from": "h-ctrl",
+      "to": "postgres",
+      "label": "select 1"
+    },
+    {
+      "id": "hc-r",
+      "from": "h-ctrl",
+      "to": "redis",
+      "label": "PING via BullmqTransport",
+      "variant": "dashed"
+    },
+    {
+      "id": "hc-oa",
+      "from": "h-ctrl",
+      "to": "h-oa",
+      "label": "document"
+    },
+    {
+      "id": "rg-rs",
+      "from": "r-guard",
+      "to": "r-svc",
+      "label": "take"
+    },
+    {
+      "id": "rs-ev",
+      "from": "r-svc",
+      "to": "r-ev",
+      "label": "429s"
+    },
+    {
+      "id": "rs-pg",
+      "from": "r-svc",
+      "to": "postgres",
+      "label": "rate_buckets"
+    },
+    {
+      "id": "ru-rs",
+      "from": "r-users",
+      "to": "r-svc",
+      "label": "take"
+    },
+    {
+      "id": "ii-is",
+      "from": "i-int",
+      "to": "i-svc",
+      "label": "lookup"
+    },
+    {
+      "id": "ii-rep",
+      "from": "i-int",
+      "to": "i-rep",
+      "label": "replay LSN",
+      "variant": "dashed"
+    },
+    {
+      "id": "if-is",
+      "from": "i-feat",
+      "to": "i-svc",
+      "label": "bind"
+    },
+    {
+      "id": "is-pg",
+      "from": "i-svc",
+      "to": "postgres",
+      "label": "request_idempotency"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What each module owns",
+      "items": [
+        "platform: operator-only /v1/platform routes behind PlatformGuard; it audits every action and reaches queues only through the PlatformQueues port",
+        "health: liveness, readiness (Postgres and Redis ping, 3s bound), Prometheus /metrics and the OpenAPI document; global, so producers inject MetricsService",
+        "ratelimit: per-key, per-user, per-workspace and per-route token buckets in Postgres, enforced by a global guard after TenantGuard",
+        "idempotency: the interceptor only checks and replays; the stored row is written by bind inside the handler transaction"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Request ordering",
+      "items": [
+        "Global guards run JwtGuard, TenantGuard, PlatformGuard, then RateLimitGuard; IdempotencyInterceptor runs after the guards",
+        "PlatformModule fails the boot on a /v1/platform route without @PlatformRoute (assertPlatformRoutes), and warns in production when PLATFORM_REQUIRE_AAL2 is off"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn or unknown",
+      "items": [
+        "Rate limiting is Postgres only (rate_buckets); there is no Redis edge here, and Redis appears only as the readiness PING target",
+        "The BullmqTransport behind the readiness PING lives in the jobs module; its Redis wiring is not traced in this view",
+        "Platform controller to service pairings are summarised as one edge; per-route wiring is not drawn",
+        "Which consumers other than integrations call RateLimitService.take, and which feature handlers call bind, was not enumerated (rows.controller is one confirmed caller)",
+        "DbRolesCheckHandler also enqueues the daily ledger balance check once per workspace per UTC day (db-roles.handler.ts 30); PlatformDeploymentController and DeploymentLimiter (deployment role, rate limit) are controller and provider here with no separate box"
+      ]
+    }
+  ]
+}

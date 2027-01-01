@@ -1,0 +1,37 @@
+name: rule-add
+kind: rule
+change: add
+description: A new gst rule with its test
+edits:
+  - op: create_file
+    file: rules/gst/rule.yaml
+    value:
+      key: gst
+      name: Gst
+      description: Tax on an amount
+      kind: expression
+      effectiveFrom: 2026-01-01
+      inputs:
+        amount:
+          type: currency
+          required: true
+      params: {}
+      output:
+        type: currency
+      body:
+        "*":
+          - var: amount
+          - 0.18
+  - op: create_file
+    file: rules/gst/tests.yaml
+    value:
+      tests:
+        - name: on 100
+          input:
+            amount: 100
+          expect: 18
+expect:
+  - op: add
+    kind: rule
+    key: gst
+    verdict: safe

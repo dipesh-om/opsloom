@@ -1,0 +1,39 @@
+key: leads
+module: field_service
+name: Leads
+singularName: Lead
+description: A service enquiry pushed in by a web form, before anyone has qualified it
+position: 8
+recordPrefix: LD
+titleColumn: name
+data: operational
+columns:
+  - key: enquiry
+    label: Enquiry
+    position: 4
+    type: long_text
+  - key: lead_ref
+    label: Lead reference
+    position: 1
+    required: true
+    type: text
+    unique: true
+  - key: name
+    label: Name
+    position: 2
+    required: true
+    type: text
+  - key: region
+    label: Region
+    options:
+      choices:
+        - label: North
+          value: north
+        - label: South
+          value: south
+        - label: East
+          value: east
+        - label: West
+          value: west
+    position: 3
+    type: single_select

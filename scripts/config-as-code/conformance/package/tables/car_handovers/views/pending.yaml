@@ -1,0 +1,18 @@
+key: pending
+name: Pending receive
+isDefault: true
+filters:
+  - column: status
+    op: eq
+    value: pending_receive
+sorts:
+  - column: reg_no
+    dir: asc
+search: null
+groupBy: null
+columns:
+  - key: reg_no
+    position: 1
+  - key: status
+    position: 2
+    width: 140

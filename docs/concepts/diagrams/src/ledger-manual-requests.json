@@ -1,0 +1,215 @@
+{
+  "schema_version": 2,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "The life of a manual ledger request",
+    "output": "ledger-manual-requests.html",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    },
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "main",
+      "label": "Request"
+    },
+    {
+      "id": "terminal",
+      "label": "Decided without a post"
+    }
+  ],
+  "states": [
+    {
+      "id": "filed",
+      "type": "start",
+      "label": "Filed",
+      "sublabel": "post or reverse",
+      "lane": "main",
+      "col": 0,
+      "step": "01",
+      "tag": "request",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-manual.service.ts",
+          "line": 48,
+          "end_line": 72,
+          "label": "requestPost, requestReverse"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-manual.service.ts",
+          "line": 165,
+          "end_line": 185,
+          "label": "file"
+        }
+      ]
+    },
+    {
+      "id": "pending",
+      "type": "waiting",
+      "label": "Pending",
+      "sublabel": "needs a second person",
+      "lane": "main",
+      "col": 1,
+      "step": "02",
+      "tag": "queue",
+      "sources": [
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 9140,
+          "end_line": 9202,
+          "label": "ledger_manual_guard, 1000 cap"
+        }
+      ]
+    },
+    {
+      "id": "approving",
+      "type": "decision",
+      "label": "Approving",
+      "sublabel": "lock, check, post",
+      "lane": "main",
+      "col": 2,
+      "step": "03",
+      "tag": "one transaction",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-manual.service.ts",
+          "line": 102,
+          "end_line": 134,
+          "label": "approve"
+        }
+      ]
+    },
+    {
+      "id": "approved",
+      "type": "success",
+      "label": "Approved",
+      "sublabel": "entry manual:{id}",
+      "lane": "main",
+      "col": 3,
+      "step": "04",
+      "tag": "posted",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-manual.service.ts",
+          "line": 102,
+          "end_line": 134,
+          "label": "approve updates the row"
+        },
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 9140,
+          "end_line": 9202,
+          "label": "must point at a manual entry"
+        }
+      ]
+    },
+    {
+      "id": "rejected",
+      "type": "failure",
+      "label": "Rejected",
+      "sublabel": "by the other person",
+      "lane": "terminal",
+      "col": 0,
+      "tag": "terminal",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-manual.service.ts",
+          "line": 136,
+          "end_line": 148,
+          "label": "reject"
+        }
+      ]
+    },
+    {
+      "id": "cancelled",
+      "type": "failure",
+      "label": "Cancelled",
+      "sublabel": "by the requester",
+      "lane": "terminal",
+      "col": 1,
+      "tag": "terminal",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-manual.service.ts",
+          "line": 150,
+          "end_line": 163,
+          "label": "cancel"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t1",
+      "from": "filed",
+      "to": "pending",
+      "label": "inserted",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t2",
+      "from": "pending",
+      "to": "approving",
+      "label": "approve",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t3",
+      "from": "approving",
+      "to": "approved",
+      "label": "poster accepts",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t4",
+      "from": "approving",
+      "to": "pending",
+      "label": "poster refuses",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "top",
+      "route": "top-channel"
+    },
+    {
+      "id": "t5",
+      "from": "pending",
+      "to": "rejected",
+      "label": "reject",
+      "variant": "security"
+    },
+    {
+      "id": "t6",
+      "from": "pending",
+      "to": "cancelled",
+      "label": "requester cancels",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Two people",
+      "items": [
+        "The one who decides cannot be the one who filed, and only the requester can cancel."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "A refusal leaves it pending",
+      "items": [
+        "Approve and the post run in one transaction, so a refused post leaves the request pending."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Limits",
+      "items": [
+        "Only pending requests can be decided, and a workspace holds at most 1000 pending."
+      ]
+    }
+  ]
+}

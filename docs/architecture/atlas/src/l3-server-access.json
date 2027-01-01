@@ -1,0 +1,518 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Server: Access and Tenant",
+    "subtitle": "The global tenant guard and the access service that resolves what a caller may read and write",
+    "output": "l3-server-access.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "jwt",
+      "type": "security",
+      "label": "JwtGuard",
+      "sublabel": "authenticate, first global guard",
+      "pos": [
+        70,
+        90
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/app.module.ts",
+          "line": 113,
+          "end_line": 115,
+          "label": "APP_GUARD order: JwtGuard then TenantGuard"
+        },
+        {
+          "path": "apps/server/src/modules/auth/jwt.guard.ts",
+          "line": 79,
+          "end_line": 79,
+          "label": "JwtGuard"
+        }
+      ]
+    },
+    {
+      "id": "tenant",
+      "type": "security",
+      "label": "TenantGuard and service",
+      "sublabel": "workspace, membership, MFA policy",
+      "pos": [
+        410,
+        90
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tenant/tenant.module.ts",
+          "line": 7,
+          "end_line": 10,
+          "label": "TenantService, TenantGuard exported"
+        },
+        {
+          "path": "apps/server/src/modules/tenant/tenant.guard.ts",
+          "line": 27,
+          "end_line": 32,
+          "label": "TenantGuard over DbService"
+        },
+        {
+          "path": "apps/server/src/modules/tenant/tenant.service.ts",
+          "line": 102,
+          "end_line": 116,
+          "label": "private.resolve_workspace and entity_workspace"
+        }
+      ]
+    },
+    {
+      "id": "ctrls",
+      "type": "backend",
+      "label": "Route controllers",
+      "sublabel": "every tenant route, via TenantFrom",
+      "pos": [
+        750,
+        90
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tenant/tenant.decorators.ts",
+          "line": 4,
+          "end_line": 19,
+          "label": "TENANT_ROUTE_KEY and TenantRoute markers"
+        },
+        {
+          "path": "apps/server/src/modules/forms/forms.controller.ts",
+          "line": 18,
+          "end_line": 19,
+          "label": "TenantFrom and tenantContext in a controller"
+        }
+      ]
+    },
+    {
+      "id": "actl",
+      "type": "backend",
+      "label": "Access controllers",
+      "sublabel": "my access, grants, overview, explain",
+      "pos": [
+        70,
+        290
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/access.module.ts",
+          "line": 28,
+          "end_line": 28,
+          "label": "MyAccess, Overview, table and module grants"
+        },
+        {
+          "path": "apps/server/src/modules/access/explain.controller.ts",
+          "line": 16,
+          "end_line": 24,
+          "label": "manage_access permission"
+        }
+      ]
+    },
+    {
+      "id": "svc",
+      "type": "security",
+      "label": "AccessService",
+      "sublabel": "ROW_ACCESS, effective access",
+      "pos": [
+        410,
+        290
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/access.module.ts",
+          "line": 29,
+          "end_line": 38,
+          "label": "providers and ROW_ACCESS token"
+        },
+        {
+          "path": "apps/server/src/modules/access/access.service.ts",
+          "line": 111,
+          "end_line": 118,
+          "label": "DbService, ModuleRef"
+        },
+        {
+          "path": "apps/server/src/modules/access/access.service.ts",
+          "line": 33,
+          "end_line": 33,
+          "label": "tenantContext from tenant guard"
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "type": "backend",
+      "label": "Scope compiler",
+      "sublabel": "JsonLogic scope to SQL predicate",
+      "pos": [
+        410,
+        490
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/scope/compile.ts",
+          "line": 617,
+          "end_line": 617,
+          "label": "compileScope"
+        },
+        {
+          "path": "apps/server/src/modules/access/access.service.ts",
+          "line": 38,
+          "end_line": 38,
+          "label": "bindActor, compileScope"
+        }
+      ]
+    },
+    {
+      "id": "grants",
+      "type": "backend",
+      "label": "Grants and workflow access",
+      "sublabel": "GrantsService, WorkflowAccessService",
+      "pos": [
+        750,
+        290
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/grants.service.ts",
+          "line": 108,
+          "end_line": 111,
+          "label": "DbService, AuditService"
+        },
+        {
+          "path": "apps/server/src/modules/access/workflow-access.service.ts",
+          "line": 98,
+          "end_line": 103,
+          "label": "DbService, AccessService, PermissionService"
+        },
+        {
+          "path": "apps/server/src/modules/access/access.service.ts",
+          "line": 122,
+          "end_line": 122,
+          "label": "lazy WORKFLOW_ACCESS via ModuleRef"
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "type": "backend",
+      "label": "Explain service",
+      "sublabel": "why a caller can or cannot see a row",
+      "pos": [
+        750,
+        490
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/explain.service.ts",
+          "line": 64,
+          "end_line": 67,
+          "label": "DbService, AccessService"
+        },
+        {
+          "path": "apps/server/src/modules/access/access.service.ts",
+          "line": 103,
+          "end_line": 108,
+          "label": "EXPLAIN token resolved lazily"
+        }
+      ]
+    },
+    {
+      "id": "cache",
+      "type": "backend",
+      "label": "Metadata cache",
+      "sublabel": "in-process, per workspace",
+      "pos": [
+        70,
+        490
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/access.service.ts",
+          "line": 287,
+          "end_line": 292,
+          "label": "metadataVersion and metadataCache lookup"
+        }
+      ]
+    },
+    {
+      "id": "workspace",
+      "type": "backend",
+      "label": "Workspace module",
+      "sublabel": "audit, permissions",
+      "pos": [
+        1090,
+        290
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/access.module.ts",
+          "line": 27,
+          "end_line": 27,
+          "label": "WorkspaceModule imported with forwardRef"
+        },
+        {
+          "path": "apps/server/src/modules/access/grants.service.ts",
+          "line": 33,
+          "end_line": 36,
+          "label": "PermissionService helpers, rbac, AuditService"
+        }
+      ]
+    },
+    {
+      "id": "users",
+      "type": "backend",
+      "label": "Access callers",
+      "sublabel": "ROW_ACCESS holders, engine directly",
+      "pos": [
+        1090,
+        490
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/row-writer.ts",
+          "line": 139,
+          "end_line": 139,
+          "label": "ROW_ACCESS injected"
+        },
+        {
+          "path": "apps/server/src/modules/tables/tables.service.ts",
+          "line": 376,
+          "end_line": 376,
+          "label": "ROW_ACCESS"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.service.ts",
+          "line": 174,
+          "end_line": 174,
+          "label": "engine uses AccessService, not ROW_ACCESS"
+        }
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "grants, members, workspaces",
+      "pos": [
+        410,
+        690
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/access.service.ts",
+          "line": 31,
+          "end_line": 31,
+          "label": "DbService"
+        },
+        {
+          "path": "apps/server/src/modules/tenant/tenant.guard.ts",
+          "line": 193,
+          "end_line": 193,
+          "label": "select from public.workspaces"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "access",
+      "wraps": [
+        "actl",
+        "svc",
+        "scope",
+        "grants",
+        "explain"
+      ],
+      "pad": 26
+    },
+    {
+      "kind": "region",
+      "label": "tenant",
+      "wraps": [
+        "tenant"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "jwt-tenant",
+      "from": "jwt",
+      "to": "tenant",
+      "label": "authenticated actor",
+      "variant": "security"
+    },
+    {
+      "id": "ctrls-tenant",
+      "from": "ctrls",
+      "to": "tenant",
+      "label": "TenantFrom marker",
+      "variant": "security"
+    },
+    {
+      "id": "tenant-postgres",
+      "from": "tenant",
+      "to": "postgres",
+      "label": "membership lookups"
+    },
+    {
+      "id": "tenant-svc",
+      "from": "tenant",
+      "to": "svc",
+      "label": "mfa-policy helper",
+      "variant": "dashed"
+    },
+    {
+      "id": "svc-tenant",
+      "from": "svc",
+      "to": "tenant",
+      "label": "tenantContext",
+      "variant": "dashed"
+    },
+    {
+      "id": "actl-svc",
+      "from": "actl",
+      "to": "svc",
+      "label": "effective access"
+    },
+    {
+      "id": "actl-grants",
+      "from": "actl",
+      "to": "grants",
+      "label": "grant edits"
+    },
+    {
+      "id": "actl-explain",
+      "from": "actl",
+      "to": "explain",
+      "label": "explain"
+    },
+    {
+      "id": "svc-scope",
+      "from": "svc",
+      "to": "scope",
+      "label": "compile scope"
+    },
+    {
+      "id": "svc-cache",
+      "from": "svc",
+      "to": "cache",
+      "label": "metadata lookups"
+    },
+    {
+      "id": "svc-postgres",
+      "from": "svc",
+      "to": "postgres",
+      "label": "grants and levels"
+    },
+    {
+      "id": "svc-grants",
+      "from": "svc",
+      "to": "grants",
+      "label": "lazy WORKFLOW_ACCESS",
+      "variant": "dashed"
+    },
+    {
+      "id": "grants-workspace",
+      "from": "grants",
+      "to": "workspace",
+      "label": "audit, permissions"
+    },
+    {
+      "id": "grants-postgres",
+      "from": "grants",
+      "to": "postgres",
+      "label": "grant rows"
+    },
+    {
+      "id": "explain-svc",
+      "from": "explain",
+      "to": "svc",
+      "label": "effective access"
+    },
+    {
+      "id": "users-svc",
+      "from": "users",
+      "to": "svc",
+      "label": "ROW_ACCESS",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Access and tenant",
+      "items": [
+        "JwtGuard authenticates, then TenantGuard resolves the workspace and membership of routes marked with TenantFrom or TenantWorkspace; unknown or foreign workspaces return not_found",
+        "AccessService is the only provider behind ROW_ACCESS; tables, rows, forms, functions, rules, inflow and others inject it, while the engine calls AccessService directly, for effective access and row scopes",
+        "Scopes are JsonLogic compiled to SQL predicates by the scope compiler; grant edits write an audit row and clear the request-level access cache after commit"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "Neither module holds Redis or storage; the metadata cache is in process memory",
+        "Platform and rate-limit guards that follow TenantGuard are covered by the platform diagram"
+      ]
+    }
+  ]
+}

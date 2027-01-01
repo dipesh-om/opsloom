@@ -1,0 +1,26 @@
+<testsuites id="" name="" tests="3" failures="1" skipped="1" errors="0" time="14.207">
+<testsuite name="platform/shell.e2e.ts" timestamp="2026-09-28T05:50:01.117Z" hostname="chromium" tests="3" failures="1" skipped="1" time="12.9" errors="0">
+<testcase name="[platform] app shells on v3 › carol signs in on ops and lands in the Acme shell (one workspace skips the picker)" classname="platform/shell.e2e.ts" time="4.512">
+<system-out>
+<![CDATA[signed in as carol@acme.example.com
+]]>
+</system-out>
+</testcase>
+<testcase name="[platform] app shells on v3 › one sign-in covers both apps (shared cookie on 127.0.0.1)" classname="platform/shell.e2e.ts" time="8.388">
+<failure message="shell.e2e.ts:14:7 one sign-in covers both apps (shared cookie on 127.0.0.1)" type="FAILURE">
+<![CDATA[  [chromium] › platform/shell.e2e.ts:14:7 › [platform] app shells on v3 › one sign-in covers both apps (shared cookie on 127.0.0.1)
+
+    Error: expect(page).toHaveURL(expected) failed
+]]>
+</failure>
+</testcase>
+<testcase name="[platform] app shells on v3 › the public invite page renders without a session" classname="platform/shell.e2e.ts" time="0">
+<properties>
+<property name="skip" value="needs the ops app">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+</testsuites>

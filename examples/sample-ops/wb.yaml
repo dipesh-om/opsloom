@@ -1,0 +1,4 @@
+name: sample-ops
+formatVersion: 1
+minPlatformVersion: "1.0.0"
+description: "Fictional field-service workspace: the platform's demo, e2e fixture and config-as-code conformance input"

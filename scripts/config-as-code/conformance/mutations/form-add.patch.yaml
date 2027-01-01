@@ -1,0 +1,34 @@
+name: form-add
+kind: form
+change: add
+description: A new inspect form
+edits:
+  - op: create_file
+    file: forms/inspect_form.yaml
+    value:
+      key: inspect_form
+      name: Inspect form
+      description: null
+      table: parkings
+      settings:
+        layout: single
+        store_at: null
+        submit_label: Save
+      sections:
+        - columns: 1
+          description: null
+          fields:
+            - column: name
+              key: name
+              label: Name
+              required: true
+              type: text
+          id: main
+          title: Parking
+          visible_if: null
+      actions: []
+expect:
+  - op: add
+    kind: form
+    key: inspect_form
+    verdict: safe

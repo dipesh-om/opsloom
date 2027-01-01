@@ -1,0 +1,26 @@
+name: table-remove
+kind: table
+change: remove
+description: The parkings table is removed
+edits:
+  - op: delete_file
+    file: tables/parkings/table.yaml
+  - op: delete_file
+    file: tables/parkings/access.yaml
+expect:
+  - op: remove
+    kind: column
+    key: parkings.capacity
+    verdict: safe
+  - op: remove
+    kind: column
+    key: parkings.name
+    verdict: safe
+  - op: remove
+    kind: table
+    key: parkings
+    verdict: safe
+  - op: remove
+    kind: tableAccess
+    key: parkings
+    verdict: safe

@@ -1,0 +1,15 @@
+name: placeholder-without-value
+code: placeholder_unresolved
+description: the maps base URL becomes ${MAPS_BASE_URL}, which the target environment does not define
+seed:
+  valuesSet:
+    - CRM_BASE_URL
+patch:
+  - op: set
+    file: connectors/maps/connector.yaml
+    path: baseUrl
+    value: ${MAPS_BASE_URL}
+expect:
+  verdict: blocks
+  code: placeholder_unresolved
+  unchanged: true

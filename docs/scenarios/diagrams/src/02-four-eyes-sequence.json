@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Scenario 2 sequence: four-eyes refusal",
+    "subtitle": "The same decideTransition rule hides invoice from My tasks and refuses it on fire",
+    "output": "02-four-eyes-sequence.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    },
+    "viewBox": [
+      1080,
+      640
+    ],
+    "column_fit": "spread"
+  },
+  "participants": [
+    {
+      "id": "finance",
+      "type": "external",
+      "label": "Finance",
+      "sublabel": "completed it too",
+      "sources": [
+        {
+          "path": "examples/sample-ops/workspace/roles/finance.yaml",
+          "line": 1,
+          "end_line": 9,
+          "label": "finance role"
+        }
+      ]
+    },
+    {
+      "id": "tasks",
+      "type": "backend",
+      "label": "Tasks",
+      "sublabel": "TasksService",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/tasks.service.ts",
+          "line": 119,
+          "end_line": 122,
+          "label": "myTasks"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/tasks.service.ts",
+          "line": 311,
+          "end_line": 319,
+          "label": "availableMany"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/tasks.service.ts",
+          "line": 325,
+          "end_line": 333,
+          "label": "#available fallback"
+        }
+      ]
+    },
+    {
+      "id": "controller",
+      "type": "backend",
+      "label": "Controller",
+      "sublabel": "TransitionsController",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/transitions/transitions.controller.ts",
+          "line": 43,
+          "end_line": 55,
+          "label": "fire"
+        }
+      ]
+    },
+    {
+      "id": "pipeline",
+      "type": "backend",
+      "label": "Pipeline",
+      "sublabel": "PipelineService",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.service.ts",
+          "line": 765,
+          "end_line": 772,
+          "label": "available loop"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.service.ts",
+          "line": 397,
+          "end_line": 398,
+          "label": "mayFire"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/may-fire.ts",
+          "line": 35,
+          "end_line": 39,
+          "label": "user trigger"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "type": "security",
+      "label": "Access",
+      "sublabel": "decideTransition",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/transition-decision.ts",
+          "line": 129,
+          "end_line": 140,
+          "label": "four-eyes block"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/available-batch.ts",
+          "line": 145,
+          "end_line": 145,
+          "label": "decideTransition per run"
+        },
+        {
+          "path": "apps/server/src/modules/access/workflow-access.service.ts",
+          "line": 124,
+          "end_line": 140,
+          "label": "transitionAccess loop"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "run_history",
+      "sublabel": "per-run step log",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/transition-facts.ts",
+          "line": 68,
+          "end_line": 74,
+          "label": "lookup query"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/available-batch.ts",
+          "line": 201,
+          "end_line": 205,
+          "label": "one query for many runs"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "from": "finance",
+      "to": "tasks",
+      "y": 166,
+      "label": "GET my-tasks",
+      "variant": "default"
+    },
+    {
+      "from": "tasks",
+      "to": "access",
+      "y": 194,
+      "label": "availableMany(runIds): decideTransition per run",
+      "variant": "security"
+    },
+    {
+      "from": "access",
+      "to": "db",
+      "y": 222,
+      "label": "newest run_history row per run, transition_key complete",
+      "variant": "default"
+    },
+    {
+      "from": "db",
+      "to": "access",
+      "y": 250,
+      "label": "actor_id of the completer",
+      "variant": "return"
+    },
+    {
+      "from": "access",
+      "to": "tasks",
+      "y": 278,
+      "label": "same user: four_eyes, invoice not offered",
+      "variant": "return"
+    },
+    {
+      "from": "tasks",
+      "to": "finance",
+      "y": 306,
+      "label": "run omitted if none",
+      "variant": "return"
+    },
+    {
+      "from": "finance",
+      "to": "controller",
+      "y": 334,
+      "label": "POST /v1/runs/:runId/transitions/invoice",
+      "variant": "emphasis"
+    },
+    {
+      "from": "controller",
+      "to": "pipeline",
+      "y": 362,
+      "label": "fire: canRead, mayFire(user)",
+      "variant": "emphasis"
+    },
+    {
+      "from": "pipeline",
+      "to": "access",
+      "y": 390,
+      "label": "stage 1 accessStage: same transitionAccess",
+      "variant": "security"
+    },
+    {
+      "from": "access",
+      "to": "db",
+      "y": 418,
+      "label": "same history lookup",
+      "variant": "default"
+    },
+    {
+      "from": "db",
+      "to": "access",
+      "y": 446,
+      "label": "actor_id",
+      "variant": "return"
+    },
+    {
+      "from": "access",
+      "to": "pipeline",
+      "y": 474,
+      "label": "403 four_eyes",
+      "variant": "return"
+    },
+    {
+      "from": "pipeline",
+      "to": "controller",
+      "y": 502,
+      "label": "error: no stage 2 to 5 ran",
+      "variant": "return"
+    },
+    {
+      "from": "controller",
+      "to": "finance",
+      "y": 530,
+      "label": "403 four_eyes; run unchanged",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "One rule, two doors",
+      "items": [
+        "My tasks (availableMany, batched) and stage 1 (transitionAccess) both apply decideTransition with the transition's fourEyes setting, so the list and the fire cannot disagree.",
+        "If invoice is the only action from Done, My tasks omits the run for that user. A batch that fails falls back to the per-run available() call."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Not drawn",
+      "items": [
+        "The notify handler: no traced code path sends a notification when four_eyes refuses.",
+        "The other refusal text, when complete has not run yet (no history entry).",
+        "Success for a different finance user: stages 2 to 5 as in the assign sequence."
+      ]
+    }
+  ]
+}

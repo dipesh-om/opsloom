@@ -1,0 +1,10 @@
+key: technician
+name: Technician
+description: Works the jobs of their own region
+permissions: []
+moduleAccess:
+  - actions:
+      - edit
+      - view
+    module: field_service
+    scopes: {}

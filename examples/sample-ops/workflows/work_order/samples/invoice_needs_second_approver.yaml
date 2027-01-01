@@ -1,0 +1,11 @@
+key: invoice_needs_second_approver
+name: The person who completed cannot also invoice
+transition: invoice
+actor:
+  attributes: {}
+  id: person-one
+  roles:
+    - finance
+input: {}
+expected:
+  committed: false

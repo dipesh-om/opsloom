@@ -1,0 +1,40 @@
+key: service_band
+name: Service band
+description: How soon a car is due for service
+kind: decision_table
+effectiveFrom: "2026-01-01"
+inputs:
+  km:
+    required: true
+    type: number
+params:
+  overdue:
+    type: number
+    value: 10000
+  soon:
+    type: number
+    value: 8000
+output:
+  type: text
+body:
+  default:
+    - ok
+  hitPolicy: first
+  inputs:
+    - expr:
+        var: km
+      name: km
+  outputs:
+    - name: band
+      type: text
+  rows:
+    - outputs:
+        - overdue
+      tests:
+        - ">=":
+            - param: overdue
+    - outputs:
+        - soon
+      tests:
+        - ">=":
+            - param: soon

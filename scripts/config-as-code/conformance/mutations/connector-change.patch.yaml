@@ -1,0 +1,14 @@
+name: connector-change
+kind: connector
+change: change
+description: The maps connector gets a longer timeout
+edits:
+  - op: set
+    file: connectors/maps/connector.yaml
+    path: timeoutMs
+    value: 8000
+expect:
+  - op: change
+    kind: connector
+    key: maps
+    verdict: safe

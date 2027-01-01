@@ -1,0 +1,511 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Package: @wb/types",
+    "subtitle": "Zod DTO schemas, the error and permission catalogs, the column-type registry and the filter model every other package imports",
+    "output": "l3-pkg-types.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "barrel",
+      "type": "backend",
+      "label": "Package entry",
+      "sublabel": "src/index.ts, export * barrel",
+      "pos": [
+        60,
+        240
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/types/src/index.ts",
+          "line": 4,
+          "end_line": 59,
+          "label": "re-exports every module"
+        }
+      ]
+    },
+    {
+      "id": "errors",
+      "type": "security",
+      "label": "Error catalog",
+      "sublabel": "ERROR_CODES, PlatformHttpError",
+      "pos": [
+        350,
+        60
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/types/src/errors.ts",
+          "line": 4,
+          "end_line": 55,
+          "label": "codes by family give the HTTP status"
+        },
+        {
+          "path": "packages/types/src/errors.ts",
+          "line": 71,
+          "end_line": 83,
+          "label": "PlatformHttpError"
+        }
+      ]
+    },
+    {
+      "id": "perms",
+      "type": "security",
+      "label": "Permission keys",
+      "sublabel": "PERMISSION_KEYS, system roles",
+      "pos": [
+        350,
+        160
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/types/src/permissions.ts",
+          "line": 3,
+          "end_line": 23,
+          "label": "keys, role key pattern, PermissionInfoDTO"
+        }
+      ]
+    },
+    {
+      "id": "dto",
+      "type": "backend",
+      "label": "DTO schemas",
+      "sublabel": "columns, tables, rows, views, forms ...",
+      "pos": [
+        350,
+        260
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/types/src/columns.ts",
+          "line": 80,
+          "end_line": 107,
+          "label": "ColumnDTOSchema"
+        },
+        {
+          "path": "packages/types/src/index.ts",
+          "line": 7,
+          "end_line": 47,
+          "label": "one file per domain"
+        }
+      ]
+    },
+    {
+      "id": "query",
+      "type": "backend",
+      "label": "Filter and cursor model",
+      "sublabel": "FilterClause, SortSpec, keyset cursors",
+      "pos": [
+        350,
+        360
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/types/src/query/filters.ts",
+          "line": 20,
+          "end_line": 104,
+          "label": "filters, sorts, Page"
+        },
+        {
+          "path": "packages/types/src/query/cursor.ts",
+          "line": 6,
+          "end_line": 35,
+          "label": "encodeCursor, decodeCursor"
+        },
+        {
+          "path": "packages/types/src/query/filter-ops.ts",
+          "line": 5,
+          "end_line": 8,
+          "label": "FILTER_OP_LIST"
+        }
+      ]
+    },
+    {
+      "id": "schema",
+      "type": "backend",
+      "label": "TypeSchema tools",
+      "sublabel": "validate, isAssignable, toTypeScript",
+      "pos": [
+        350,
+        460
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/types/src/schema/validate.ts",
+          "line": 222,
+          "label": "validate"
+        },
+        {
+          "path": "packages/types/src/schema/assignable.ts",
+          "line": 239,
+          "label": "isAssignable"
+        },
+        {
+          "path": "packages/types/src/schema/typescript.ts",
+          "line": 26,
+          "label": "toTypeScript"
+        }
+      ]
+    },
+    {
+      "id": "registry",
+      "type": "backend",
+      "label": "COLUMN_TYPES registry",
+      "sublabel": "get, has, list, register",
+      "pos": [
+        640,
+        260
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/types/src/column-types/registry.ts",
+          "line": 22,
+          "end_line": 47,
+          "label": "createRegistry, built-ins registered at load"
+        },
+        {
+          "path": "packages/types/src/column-types/descriptor.ts",
+          "line": 16,
+          "end_line": 45,
+          "label": "ColumnTypeDescriptor, ColumnTypeRegistry"
+        }
+      ]
+    },
+    {
+      "id": "builtins",
+      "type": "backend",
+      "label": "Built-in column types",
+      "sublabel": "BUILTIN_COLUMN_TYPES descriptors",
+      "pos": [
+        640,
+        410
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/types/src/column-types/builtins.ts",
+          "line": 296,
+          "label": "the built-in descriptor list"
+        }
+      ]
+    },
+    {
+      "id": "ids",
+      "type": "backend",
+      "label": "Ids",
+      "sublabel": "uuidv7, uuidv5, isUuid",
+      "pos": [
+        60,
+        390
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/types/src/ids.ts",
+          "line": 6,
+          "end_line": 12,
+          "label": "uuidv7, isUuid"
+        },
+        {
+          "path": "packages/types/src/ids.ts",
+          "line": 46,
+          "label": "uuidv5"
+        }
+      ]
+    },
+    {
+      "id": "zod",
+      "type": "external",
+      "label": "zod",
+      "sublabel": "runtime schemas",
+      "pos": [
+        640,
+        60
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/types/package.json",
+          "line": 16,
+          "end_line": 19,
+          "label": "zod and uuidv7 dependencies"
+        }
+      ]
+    },
+    {
+      "id": "server",
+      "type": "external",
+      "label": "apps/server",
+      "sublabel": "maps code to HTTP status",
+      "pos": [
+        930,
+        60
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/common/error.filter.ts",
+          "line": 46,
+          "label": "ERROR_CODES[code].status"
+        },
+        {
+          "path": "apps/server/src/common/errors.ts",
+          "line": 17,
+          "label": "status from ERROR_CODES"
+        }
+      ]
+    },
+    {
+      "id": "core",
+      "type": "external",
+      "label": "@wb/core",
+      "sublabel": "platform client, permissions",
+      "pos": [
+        930,
+        190
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/core/src/platform/client.ts",
+          "line": 179,
+          "end_line": 184,
+          "label": "toHttpError builds PlatformHttpError for non-2xx"
+        },
+        {
+          "path": "packages/core/src/permissions.ts",
+          "line": 3,
+          "end_line": 5,
+          "label": "re-exports PERMISSION_KEYS"
+        }
+      ]
+    },
+    {
+      "id": "forms",
+      "type": "external",
+      "label": "@wb/forms",
+      "sublabel": "publish checks bind columns",
+      "pos": [
+        930,
+        320
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/forms/src/logic/check.ts",
+          "line": 4,
+          "end_line": 4,
+          "label": "columnTypeSchema import"
+        },
+        {
+          "path": "packages/forms/src/logic/check.ts",
+          "line": 507,
+          "end_line": 507,
+          "label": "ctx.isAssignable(from, columnTypeSchema(column))"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "packages/types",
+      "wraps": [
+        "barrel",
+        "errors",
+        "perms",
+        "dto",
+        "query",
+        "schema",
+        "registry",
+        "builtins",
+        "ids"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "barrel-errors",
+      "from": "barrel",
+      "to": "errors",
+      "label": "export *"
+    },
+    {
+      "id": "barrel-perms",
+      "from": "barrel",
+      "to": "perms",
+      "label": "export *"
+    },
+    {
+      "id": "barrel-dto",
+      "from": "barrel",
+      "to": "dto",
+      "label": "export *"
+    },
+    {
+      "id": "barrel-query",
+      "from": "barrel",
+      "to": "query",
+      "label": "export *"
+    },
+    {
+      "id": "barrel-schema",
+      "from": "barrel",
+      "to": "schema",
+      "label": "named exports"
+    },
+    {
+      "id": "barrel-registry",
+      "from": "barrel",
+      "to": "registry",
+      "label": "COLUMN_TYPES"
+    },
+    {
+      "id": "barrel-ids",
+      "from": "barrel",
+      "to": "ids",
+      "label": "export *"
+    },
+    {
+      "id": "errors-zod",
+      "from": "errors",
+      "to": "zod",
+      "label": "ErrorCodeEnum",
+      "variant": "dashed"
+    },
+    {
+      "id": "perms-zod",
+      "from": "perms",
+      "to": "zod",
+      "label": "PermissionKeyEnum",
+      "variant": "dashed"
+    },
+    {
+      "id": "dto-registry",
+      "from": "dto",
+      "to": "registry",
+      "label": "refine: COLUMN_TYPES.has"
+    },
+    {
+      "id": "query-registry",
+      "from": "query",
+      "to": "registry",
+      "label": "FILTER_OPS from list()"
+    },
+    {
+      "id": "schema-registry",
+      "from": "schema",
+      "to": "registry",
+      "label": "columnTypeSchema, validateCell"
+    },
+    {
+      "id": "registry-builtins",
+      "from": "registry",
+      "to": "builtins",
+      "label": "register at load"
+    },
+    {
+      "id": "errors-server",
+      "from": "errors",
+      "to": "server",
+      "label": "status per code",
+      "variant": "security"
+    },
+    {
+      "id": "errors-core",
+      "from": "errors",
+      "to": "core",
+      "label": "PlatformHttpError",
+      "variant": "security"
+    },
+    {
+      "id": "perms-core",
+      "from": "perms",
+      "to": "core",
+      "label": "PERMISSION_KEYS",
+      "variant": "security"
+    },
+    {
+      "id": "schema-forms",
+      "from": "schema",
+      "to": "forms",
+      "label": "columnTypeSchema",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "How the package is built",
+      "items": [
+        "src/index.ts is a barrel: one export line per domain file, so every consumer imports from @wb/types",
+        "COLUMN_TYPES is the one registry of column behaviour; zod column enums, FILTER_OPS, columnTypeSchema and validateCell are views over it",
+        "ERROR_CODES derives each code's HTTP status from its family key (PT404 gives 404), so the server and the client share one catalog"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "The per-domain DTO files (workspace, rules, reports, ledger, ...) are shown as one box; each follows the same zod schema plus inferred type pattern",
+        "Only some consumers are drawn: cli, config-format, functions, logic, rules-tests and the apps also import @wb/types"
+      ]
+    }
+  ]
+}

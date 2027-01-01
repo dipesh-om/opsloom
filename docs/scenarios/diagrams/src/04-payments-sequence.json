@@ -1,0 +1,301 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Scenario 4 sequence: a payment link is paid",
+    "subtitle": "Dashed steps are not wired in Sample Ops: no link is created, and with no ledger config there is no provider lookup and no post",
+    "output": "04-payments-sequence.html",
+    "locale": "en",
+    "viewBox": [
+      1080,
+      612
+    ],
+    "animation": "trace",
+    "column_fit": "spread",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    },
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "inv",
+      "type": "backend",
+      "label": "Invoice",
+      "sublabel": "transition, finance",
+      "sources": [
+        {
+          "path": "examples/sample-ops/workflows/work_order/transitions/invoice.yaml",
+          "line": 10,
+          "end_line": 16,
+          "label": "roles, no preCalls or effects"
+        },
+        {
+          "path": "examples/sample-ops/workflows/work_order/transitions/invoice.yaml",
+          "line": 19,
+          "end_line": 20,
+          "label": "four-eyes"
+        },
+        {
+          "path": "examples/sample-ops/tables/invoices/table.yaml",
+          "line": 23,
+          "end_line": 31,
+          "label": "paid and payment_link"
+        }
+      ]
+    },
+    {
+      "id": "ops",
+      "type": "backend",
+      "label": "Create op",
+      "sublabel": "create_payment_link",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/razorpay/razorpay.operations.ts",
+          "line": 377,
+          "end_line": 424,
+          "label": "prepare: payment_requests row"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/install.service.ts",
+          "line": 71,
+          "end_line": 125,
+          "label": "install connector"
+        }
+      ]
+    },
+    {
+      "id": "prov",
+      "type": "external",
+      "label": "Razorpay mock",
+      "sublabel": "scripts/mocks",
+      "sources": [
+        {
+          "path": "scripts/mocks/routes/razorpay.mjs",
+          "line": 71,
+          "end_line": 76,
+          "label": "create link"
+        },
+        {
+          "path": "scripts/mocks/routes/razorpay.mjs",
+          "line": 397,
+          "end_line": 412,
+          "label": "pay a link"
+        },
+        {
+          "path": "scripts/mocks/routes/razorpay.mjs",
+          "line": 423,
+          "end_line": 454,
+          "label": "signed delivery"
+        }
+      ]
+    },
+    {
+      "id": "hook",
+      "type": "backend",
+      "label": "Webhook",
+      "sublabel": "controller, service",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/webhook.controller.ts",
+          "line": 29,
+          "end_line": 44,
+          "label": "receive route"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/webhook.service.ts",
+          "line": 74,
+          "end_line": 129,
+          "label": "receive"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/webhook.service.ts",
+          "line": 131,
+          "end_line": 161,
+          "label": "#verify: ask the provider"
+        }
+      ]
+    },
+    {
+      "id": "adapter",
+      "type": "security",
+      "label": "Adapter",
+      "sublabel": "razorpay.webhook",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/razorpay/razorpay.webhook.ts",
+          "line": 22,
+          "end_line": 33,
+          "label": "razorpayVerify"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/razorpay/razorpay.webhook.ts",
+          "line": 47,
+          "end_line": 58,
+          "label": "event key"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/providers.ts",
+          "line": 30,
+          "end_line": 38,
+          "label": "registry entry"
+        }
+      ]
+    },
+    {
+      "id": "apply",
+      "type": "database",
+      "label": "Applier",
+      "sublabel": "requests, events",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-apply.ts",
+          "line": 77,
+          "end_line": 116,
+          "label": "apply with capture"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-apply.ts",
+          "line": 118,
+          "end_line": 166,
+          "label": "decide and update"
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "type": "database",
+      "label": "Ledger",
+      "sublabel": "PaymentLedger, poster",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-ledger.ts",
+          "line": 173,
+          "end_line": 203,
+          "label": "postCaptures"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-poster.ts",
+          "line": 86,
+          "end_line": 104,
+          "label": "LedgerPoster.post"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "from": "inv",
+      "to": "ops",
+      "y": 166,
+      "label": "preCalls is empty: nothing asks for a link",
+      "variant": "dashed"
+    },
+    {
+      "from": "ops",
+      "to": "prov",
+      "y": 194,
+      "label": "POST payment_links, reference",
+      "variant": "dashed"
+    },
+    {
+      "from": "prov",
+      "to": "ops",
+      "y": 222,
+      "label": "short_url, link id",
+      "variant": "dashed"
+    },
+    {
+      "from": "prov",
+      "to": "hook",
+      "y": 250,
+      "label": "POST /v1/integrations/webhooks/:connectorId",
+      "variant": "emphasis"
+    },
+    {
+      "from": "hook",
+      "to": "adapter",
+      "y": 278,
+      "label": "x-razorpay-signature on raw bytes",
+      "variant": "security"
+    },
+    {
+      "from": "adapter",
+      "to": "hook",
+      "y": 306,
+      "label": "valid, else 401",
+      "variant": "return"
+    },
+    {
+      "from": "hook",
+      "to": "prov",
+      "y": 334,
+      "label": "fetch_payment_link, if ledger set",
+      "variant": "dashed"
+    },
+    {
+      "from": "prov",
+      "to": "hook",
+      "y": 362,
+      "label": "status, paid amount, payments[]",
+      "variant": "dashed"
+    },
+    {
+      "from": "hook",
+      "to": "apply",
+      "y": 390,
+      "label": "apply(status, cumulative paid)",
+      "variant": "emphasis"
+    },
+    {
+      "from": "apply",
+      "to": "ledger",
+      "y": 418,
+      "label": "post each captured payment",
+      "variant": "dashed"
+    },
+    {
+      "from": "ledger",
+      "to": "apply",
+      "y": 446,
+      "label": "entry pay:connector:payment id",
+      "variant": "dashed"
+    },
+    {
+      "from": "apply",
+      "to": "hook",
+      "y": 474,
+      "label": "applied, duplicate or stale",
+      "variant": "return"
+    },
+    {
+      "from": "hook",
+      "to": "prov",
+      "y": 502,
+      "label": "200 {ok: true}",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Provider answers, not the body",
+      "items": [
+        "With a ledger config the amount and status come from the lookup, not the webhook body",
+        "If the lookup fails the event is stored as pending and reconcile applies it",
+        "With no ledger config there is no lookup: the body status and amount are applied, nothing is posted"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Not wired in Sample Ops",
+      "items": [
+        "invoice has no preCalls, so no link is ever created by the package",
+        "No payment binding or ledger accounts are installed, so no row write-back and no ledger post"
+      ]
+    }
+  ]
+}

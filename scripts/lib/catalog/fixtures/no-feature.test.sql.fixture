@@ -1,0 +1,6 @@
+-- @description a suite without a feature line
+begin;
+select plan(1);
+select pass('one');
+select * from finish();
+rollback;

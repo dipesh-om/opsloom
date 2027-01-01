@@ -1,0 +1,5 @@
+key: region_editor
+name: Region editor
+description: Holds edit on the sites of their own region, but may change no column
+permissions: []
+moduleAccess: []

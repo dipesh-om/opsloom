@@ -1,0 +1,14 @@
+key: by_region
+name: Sites by region
+isDefault: true
+filters: []
+sorts:
+  - column: name
+    dir: asc
+search: null
+groupBy: region
+columns:
+  - key: name
+    position: 2
+  - key: region
+    position: 1

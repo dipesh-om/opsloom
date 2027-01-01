@@ -1,0 +1,32 @@
+key: receive_form
+name: Receive form
+description: Hub staff record the odometer on return
+table: car_handovers
+settings:
+  layout: single
+  store_at: null
+  submit_label: Receive
+sections:
+  - columns: 1
+    description: null
+    fields:
+      - column: odometer_out
+        key: odometer_out
+        label: Odometer out
+        required: true
+        type: number
+      - column: notes
+        key: notes
+        label: Notes
+        type: textarea
+    id: main
+    title: Return details
+    visible_if: null
+actions:
+  - id: lookup
+    inputs: {}
+    map: {}
+    on_error: ignore
+    operation: crm.search_lead
+    trigger:
+      on_load: true

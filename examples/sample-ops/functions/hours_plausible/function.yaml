@@ -1,0 +1,23 @@
+key: hours_plausible
+name: Hours plausible
+description: Labour hours of one visit are between 0 and 24
+inputSchema:
+  properties:
+    form:
+      type: object
+      x-wb-type: object
+  required:
+    - form
+  type: object
+  x-wb-type: object
+outputSchema:
+  properties:
+    ok:
+      type: boolean
+      x-wb-type: boolean
+  required:
+    - ok
+  type: object
+  x-wb-type: object
+usedBy:
+  - transition:work_order.complete

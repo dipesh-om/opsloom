@@ -1,0 +1,19 @@
+name: function-throws-on-empty-odometer
+code: transition_errors
+description: odo_check now throws on an empty odometer; two of 340 pending handovers have none
+seed:
+  records:
+    car_handovers:
+      state: pending_receive
+      total: 340
+      odometer_out_empty: 2
+patch:
+  - op: write_file
+    file: functions/odo_check/index.js
+    value: |
+      (input) => { if (input.odometer_out === null) throw new Error('empty'); return { ok: input.odometer_out >= input.odometer_in }; }
+expect:
+  verdict: blocks
+  code: transition_errors
+  count: 2
+  unchanged: true

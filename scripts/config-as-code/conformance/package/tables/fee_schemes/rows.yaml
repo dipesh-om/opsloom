@@ -1,0 +1,7 @@
+rows:
+  - daily_fee: 900
+    grace_days: 0
+    scheme: slab_premium
+  - daily_fee: 500
+    grace_days: 1
+    scheme: slab_standard

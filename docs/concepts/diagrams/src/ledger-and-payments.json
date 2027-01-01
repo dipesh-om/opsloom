@@ -1,0 +1,421 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "How money reaches the ledger",
+    "output": "ledger-and-payments.html",
+    "viewBox": [
+      1060,
+      640
+    ],
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    },
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Who asks"
+    },
+    {
+      "label": "Checks"
+    },
+    {
+      "label": "Single writer"
+    },
+    {
+      "label": "Stored"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "wf",
+      "type": "backend",
+      "label": "Workflow effect",
+      "sublabel": "ledger_post in a move",
+      "stage": 0,
+      "row": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/effects/commit-effects.ts",
+          "line": 387,
+          "end_line": 389,
+          "label": "calls the ledger_post effect"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/effects/ledger-post-effect.ts",
+          "line": 81,
+          "end_line": 101,
+          "label": "runLedgerPost"
+        }
+      ]
+    },
+    {
+      "id": "manual",
+      "type": "external",
+      "label": "Requests, imports",
+      "sublabel": "manual, openings, history",
+      "stage": 0,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-manual.service.ts",
+          "line": 102,
+          "end_line": 134,
+          "label": "approve posts"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-opening.service.ts",
+          "line": 82,
+          "end_line": 159,
+          "label": "recompute posts an opening"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-history.service.ts",
+          "line": 39,
+          "end_line": 72,
+          "label": "importEntries"
+        }
+      ]
+    },
+    {
+      "id": "provider",
+      "type": "external",
+      "label": "Payment provider",
+      "sublabel": "Razorpay, Cashfree",
+      "stage": 0,
+      "row": 3,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/webhook.controller.ts",
+          "line": 29,
+          "end_line": 44,
+          "label": "its events arrive here"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/razorpay/razorpay.operations.ts",
+          "line": 377,
+          "end_line": 509,
+          "label": "we create its links"
+        }
+      ],
+      "yOffset": 7
+    },
+    {
+      "id": "birthday",
+      "type": "backend",
+      "label": "Birthday rule",
+      "sublabel": "every 30 minutes",
+      "stage": 0,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/birthday/birthday-rule.service.ts",
+          "line": 177,
+          "end_line": 190,
+          "label": "posts a waiver per person"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/system-schedulers.ts",
+          "line": 64,
+          "label": "wb_birthday"
+        }
+      ]
+    },
+    {
+      "id": "shape",
+      "type": "security",
+      "label": "Shape and refs",
+      "sublabel": "checked at publish",
+      "stage": 1,
+      "row": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-post-validate.ts",
+          "line": 54,
+          "label": "ledgerPostShapeProblems"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-post-validate.ts",
+          "line": 113,
+          "label": "ledgerPostRefProblems"
+        }
+      ]
+    },
+    {
+      "id": "webhook",
+      "type": "backend",
+      "label": "Webhook checks",
+      "sublabel": "signature, provider read",
+      "stage": 1,
+      "row": 3,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/webhook.controller.ts",
+          "line": 29,
+          "end_line": 44,
+          "label": "route, flood limit, raw body"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/webhook.service.ts",
+          "line": 74,
+          "end_line": 124,
+          "label": "receive"
+        }
+      ],
+      "yOffset": 7
+    },
+    {
+      "id": "reconcile",
+      "type": "backend",
+      "label": "Reconcile job",
+      "sublabel": "read-only lookups",
+      "stage": 1,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/system-schedulers.ts",
+          "line": 45,
+          "label": "every 5 minutes"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/reconcile.job.ts",
+          "line": 202,
+          "end_line": 209,
+          "label": "perform"
+        }
+      ],
+      "yOffset": 40
+    },
+    {
+      "id": "poster",
+      "type": "backend",
+      "label": "LedgerPoster",
+      "sublabel": "one writer",
+      "stage": 2,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-poster.ts",
+          "line": 86,
+          "end_line": 104,
+          "label": "post"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-poster.ts",
+          "line": 280,
+          "end_line": 364,
+          "label": "insert in a savepoint"
+        }
+      ],
+      "yOffset": 45
+    },
+    {
+      "id": "applier",
+      "type": "backend",
+      "label": "Payment applier",
+      "sublabel": "status and captures",
+      "stage": 2,
+      "row": 3,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-apply.ts",
+          "line": 77,
+          "end_line": 116,
+          "label": "apply"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-ledger.ts",
+          "line": 173,
+          "end_line": 203,
+          "label": "postCaptures"
+        }
+      ]
+    },
+    {
+      "id": "entries",
+      "type": "database",
+      "label": "Ledger tables",
+      "sublabel": "entries, lines, balances",
+      "stage": 3,
+      "row": 0,
+      "sources": [
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 9012,
+          "end_line": 9047,
+          "label": "ledger_entry_before"
+        },
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 9092,
+          "end_line": 9134,
+          "label": "ledger_line_before upserts balances"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-read.service.ts",
+          "line": 259,
+          "label": "balances read",
+          "end_line": 272
+        }
+      ]
+    },
+    {
+      "id": "records",
+      "type": "database",
+      "label": "Payment records",
+      "sublabel": "requests, events, refunds",
+      "stage": 3,
+      "row": 3,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-apply.ts",
+          "line": 36,
+          "end_line": 44,
+          "label": "insertPaymentEvent dedupes"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-apply.ts",
+          "line": 118,
+          "end_line": 166,
+          "label": "decide updates the request"
+        }
+      ],
+      "yOffset": -30
+    },
+    {
+      "id": "row",
+      "type": "database",
+      "label": "Bound row",
+      "sublabel": "status write-back",
+      "stage": 3,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/writeback.ts",
+          "line": 103,
+          "end_line": 119,
+          "label": "apply"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-apply.ts",
+          "line": 154,
+          "end_line": 159,
+          "label": "write-back call"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "f1",
+      "from": "wf",
+      "to": "shape",
+      "label": "checked once",
+      "variant": "security"
+    },
+    {
+      "id": "f2b",
+      "from": "birthday",
+      "to": "poster",
+      "label": "waivers",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f2",
+      "from": "shape",
+      "to": "poster",
+      "label": "valid effect",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f3",
+      "from": "manual",
+      "to": "poster",
+      "label": "approved, opened, imported",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f5",
+      "from": "poster",
+      "to": "entries",
+      "label": "entry, lines, balances",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f7",
+      "from": "provider",
+      "to": "webhook",
+      "label": "signed event",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f8",
+      "from": "webhook",
+      "to": "applier",
+      "label": "verified",
+      "variant": "emphasis",
+      "labelDx": -40,
+      "labelDy": -28
+    },
+    {
+      "id": "f9",
+      "from": "applier",
+      "to": "records",
+      "label": "status, events",
+      "variant": "default",
+      "labelDy": 30
+    },
+    {
+      "id": "f10",
+      "from": "applier",
+      "to": "row",
+      "label": "write back",
+      "variant": "default"
+    },
+    {
+      "id": "f11",
+      "from": "applier",
+      "to": "poster",
+      "label": "captures, refunds",
+      "variant": "emphasis",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "f13",
+      "from": "reconcile",
+      "to": "applier",
+      "label": "lookups, same code",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "One writer",
+      "items": [
+        "Every producer, the birthday rule included, goes through LedgerPoster, which writes inside a savepoint and lets the database check balance.",
+        "Balances are a cache the triggers keep."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Money has its own path",
+      "items": [
+        "A signed webhook is applied under the request lock. For a Razorpay or Cashfree connector with ledger accounts it is first checked read-only against the provider.",
+        "A refused post rolls back the whole event, which is stored as ledger_failed and retried."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Reconcile never writes to the provider",
+      "items": [
+        "It only reads, and applies what it finds through the webhook code."
+      ]
+    }
+  ]
+}

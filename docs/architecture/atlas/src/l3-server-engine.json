@@ -1,0 +1,743 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Server: Engine, Transitions, Migration",
+    "subtitle": "The engine facade, its inner modules and the modules that call or bind into it",
+    "output": "l3-server-engine.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "transitions",
+      "type": "backend",
+      "label": "Transitions module",
+      "sublabel": "fire, available, bulk fire routes",
+      "pos": [
+        70,
+        90
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/transitions/transitions.module.ts",
+          "line": 14,
+          "end_line": 16,
+          "label": "imports EngineModule; controller and bulk"
+        },
+        {
+          "path": "apps/server/src/modules/transitions/transitions.controller.ts",
+          "line": 22,
+          "end_line": 26,
+          "label": "TransitionsController over EngineService"
+        },
+        {
+          "path": "apps/server/src/modules/transitions/bulk-transitions.service.ts",
+          "line": 72,
+          "end_line": 76,
+          "label": "EngineService, IdempotencyService, RUN_SUMMARY"
+        }
+      ]
+    },
+    {
+      "id": "migration",
+      "type": "backend",
+      "label": "Migration module",
+      "sublabel": "window, batches, members, overdue",
+      "pos": [
+        70,
+        290
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/migration/migration.module.ts",
+          "line": 15,
+          "end_line": 15,
+          "label": "controllers, MemberWriter, MigrationService"
+        },
+        {
+          "path": "apps/server/src/modules/migration/migration.service.ts",
+          "line": 44,
+          "end_line": 52,
+          "label": "EngineService, RowWriter, TableCatalog, ledger"
+        }
+      ]
+    },
+    {
+      "id": "facade",
+      "type": "backend",
+      "label": "Engine facade",
+      "sublabel": "EngineService: start, fire, adopt",
+      "pos": [
+        410,
+        90
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/engine.module.ts",
+          "line": 28,
+          "end_line": 30,
+          "label": "imports the four engine modules, exports only"
+        },
+        {
+          "path": "apps/server/src/modules/engine/engine.service.ts",
+          "line": 51,
+          "end_line": 60,
+          "label": "starts, pipeline, ledger, adoption, publisher"
+        },
+        {
+          "path": "apps/server/src/modules/engine/engine.service.ts",
+          "line": 21,
+          "end_line": 43,
+          "label": "re-exports for config, tables and tracks"
+        }
+      ]
+    },
+    {
+      "id": "adoption",
+      "type": "backend",
+      "label": "Adoption",
+      "sublabel": "adopt runs and import history",
+      "pos": [
+        410,
+        290
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/adoption/adoption.module.ts",
+          "line": 9,
+          "end_line": 10,
+          "label": "AdoptRunService, ImportHistoryService"
+        },
+        {
+          "path": "apps/server/src/modules/engine/adoption/adopt-run.service.ts",
+          "line": 111,
+          "end_line": 115,
+          "label": "uses TimersService for the adopted state"
+        }
+      ]
+    },
+    {
+      "id": "defs",
+      "type": "backend",
+      "label": "Workflow definitions",
+      "sublabel": "workflows, validate, publish, bindings",
+      "pos": [
+        750,
+        90
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/engine-core.module.ts",
+          "line": 34,
+          "end_line": 37,
+          "label": "definition controllers, services, GraphRepo"
+        },
+        {
+          "path": "apps/server/src/modules/engine/bindings.service.ts",
+          "line": 54,
+          "end_line": 67,
+          "label": "AccessService canManage check"
+        },
+        {
+          "path": "apps/server/src/modules/engine/workflows.service.ts",
+          "line": 76,
+          "end_line": 78,
+          "label": "DbService"
+        }
+      ]
+    },
+    {
+      "id": "pipeline",
+      "type": "backend",
+      "label": "Transition pipeline",
+      "sublabel": "runs, starts, stages, tasks",
+      "pos": [
+        750,
+        290
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.module.ts",
+          "line": 47,
+          "end_line": 48,
+          "label": "imports and run, task, sample controllers"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.service.ts",
+          "line": 170,
+          "end_line": 185,
+          "label": "DbService, AccessService, FormsService"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-move.ts",
+          "line": 52,
+          "end_line": 72,
+          "label": "RunMoveHook registry ordered by hook order"
+        }
+      ]
+    },
+    {
+      "id": "automation",
+      "type": "backend",
+      "label": "Automation",
+      "sublabel": "outbox, invokers, webhook, handlers",
+      "pos": [
+        1090,
+        90
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/automation/automation.module.ts",
+          "line": 35,
+          "end_line": 36,
+          "label": "imports PipelineModule; invoker, event-type"
+        },
+        {
+          "path": "apps/server/src/modules/engine/automation/automation.module.ts",
+          "line": 38,
+          "end_line": 40,
+          "label": "outbox hook joins applyMove"
+        },
+        {
+          "path": "apps/server/src/modules/engine/automation/outbox.ts",
+          "line": 98,
+          "end_line": 99,
+          "label": "insert into events"
+        }
+      ]
+    },
+    {
+      "id": "consumer",
+      "type": "messagebus",
+      "label": "Row-event consumer",
+      "sublabel": "EventBus subscriber engine.initiators",
+      "pos": [
+        1430,
+        90
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/automation/row-events.consumer.ts",
+          "line": 450,
+          "end_line": 466,
+          "label": "EventBus.subscribe row.* and rows.upserted"
+        },
+        {
+          "path": "apps/server/src/modules/engine/automation/row-events.consumer.ts",
+          "line": 454,
+          "end_line": 455,
+          "label": "EngineJobsService, JobsService"
+        }
+      ]
+    },
+    {
+      "id": "timers",
+      "type": "backend",
+      "label": "Timers",
+      "sublabel": "state timers, timer job handler",
+      "pos": [
+        1090,
+        290
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/timers/timers.module.ts",
+          "line": 15,
+          "end_line": 25,
+          "label": "imports PipelineModule; cancel and schedule"
+        },
+        {
+          "path": "apps/server/src/modules/engine/timers/timer.handler.ts",
+          "line": 77,
+          "end_line": 85,
+          "label": "registers the timer job kind"
+        }
+      ]
+    },
+    {
+      "id": "runner",
+      "type": "messagebus",
+      "label": "Job ledger and runner",
+      "sublabel": "jobs ledger, wb_jobs consumer",
+      "pos": [
+        1090,
+        490
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/jobs/engine-job-runner.ts",
+          "line": 164,
+          "end_line": 170,
+          "label": "QueueConsumer wb_jobs, EngineJobsService"
+        },
+        {
+          "path": "apps/server/src/modules/engine/jobs/engine-jobs.service.ts",
+          "line": 73,
+          "end_line": 73,
+          "label": "BullmqTransport"
+        },
+        {
+          "path": "apps/server/src/modules/engine/jobs/engine-jobs.service.ts",
+          "line": 69,
+          "end_line": 76,
+          "label": "ledger row then JobsService enqueue"
+        }
+      ]
+    },
+    {
+      "id": "jobsmod",
+      "type": "messagebus",
+      "label": "Jobs module",
+      "sublabel": "queues, EventBus, outbox relay",
+      "pos": [
+        1430,
+        490
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/jobs/engine-jobs.service.ts",
+          "line": 10,
+          "end_line": 10,
+          "label": "JobsService import"
+        },
+        {
+          "path": "apps/server/src/modules/engine/automation/row-events.consumer.ts",
+          "line": 11,
+          "end_line": 13,
+          "label": "EventBus and JobsService imports"
+        },
+        {
+          "path": "apps/server/src/modules/engine/jobs/engine-job-runner.ts",
+          "line": 165,
+          "end_line": 166,
+          "label": "wb_jobs queue consumer"
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "type": "backend",
+      "label": "Tables, rows, access, forms",
+      "sublabel": "sibling modules via their exports",
+      "pos": [
+        410,
+        490
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.service.ts",
+          "line": 13,
+          "end_line": 26,
+          "label": "AccessService, RowWriter, TableCatalog"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/start-run.service.ts",
+          "line": 14,
+          "end_line": 19,
+          "label": "AccessService, RowWriter, FormsService"
+        }
+      ]
+    },
+    {
+      "id": "logic",
+      "type": "backend",
+      "label": "Rules, functions, ledger",
+      "sublabel": "and integrations, via their exports",
+      "pos": [
+        750,
+        490
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.module.ts",
+          "line": 48,
+          "end_line": 48,
+          "label": "FunctionsModule, IntegrationsModule"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.service.ts",
+          "line": 9,
+          "end_line": 27,
+          "label": "LedgerWorkflowPost, RulesService"
+        },
+        {
+          "path": "apps/server/src/modules/engine/automation/automation.module.ts",
+          "line": 45,
+          "end_line": 45,
+          "label": "POST_ACTION_EXECUTOR is IntegrationsService"
+        }
+      ]
+    },
+    {
+      "id": "callers",
+      "type": "backend",
+      "label": "Other callers",
+      "sublabel": "config, platform, tables rename, payments",
+      "pos": [
+        70,
+        490
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/config.module.ts",
+          "line": 5,
+          "end_line": 27,
+          "label": "imports EngineModule, uses re-exports"
+        },
+        {
+          "path": "apps/server/src/modules/platform/jobs.service.ts",
+          "line": 40,
+          "end_line": 40,
+          "label": "EngineService"
+        },
+        {
+          "path": "apps/server/src/modules/tables/rename-column.ts",
+          "line": 112,
+          "end_line": 119,
+          "label": "EngineService and GraphRepo via ModuleRef"
+        }
+      ]
+    },
+    {
+      "id": "ports",
+      "type": "backend",
+      "label": "Bound ports",
+      "sublabel": "RUN_SUMMARY, hooks, RUN_READ_ACCESS",
+      "pos": [
+        410,
+        690
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/engine.module.ts",
+          "line": 42,
+          "end_line": 46,
+          "label": "binds rows and integrations ports"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.module.ts",
+          "line": 64,
+          "end_line": 64,
+          "label": "RowCreateHookImpl binds ROW_CREATE_HOOK"
+        },
+        {
+          "path": "apps/server/src/modules/transitions/bulk-transitions.service.ts",
+          "line": 76,
+          "end_line": 76,
+          "label": "RUN_SUMMARY injected"
+        }
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "workflows, runs, events, jobs",
+      "pos": [
+        750,
+        690
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.service.ts",
+          "line": 171,
+          "end_line": 171,
+          "label": "DbService"
+        },
+        {
+          "path": "apps/server/src/modules/engine/jobs/engine-job-runner.ts",
+          "line": 195,
+          "end_line": 195,
+          "label": "update public.jobs"
+        },
+        {
+          "path": "apps/server/src/modules/engine/automation/outbox.ts",
+          "line": 98,
+          "end_line": 99,
+          "label": "insert into public.events"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "engine (EngineModule)",
+      "wraps": [
+        "facade",
+        "defs",
+        "pipeline",
+        "automation",
+        "consumer",
+        "timers",
+        "runner",
+        "adoption"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "transitions-facade",
+      "from": "transitions",
+      "to": "facade",
+      "label": "fire, available, bulk",
+      "variant": "emphasis"
+    },
+    {
+      "id": "transitions-ports",
+      "from": "transitions",
+      "to": "ports",
+      "label": "RUN_SUMMARY",
+      "variant": "dashed"
+    },
+    {
+      "id": "callers-facade",
+      "from": "callers",
+      "to": "facade",
+      "label": "publish, retry, graph",
+      "variant": "emphasis"
+    },
+    {
+      "id": "facade-ports",
+      "from": "facade",
+      "to": "ports",
+      "label": "bind in onModuleInit",
+      "variant": "dashed"
+    },
+    {
+      "id": "consumer-pipeline",
+      "from": "consumer",
+      "to": "pipeline",
+      "label": "start runs, move"
+    },
+    {
+      "id": "migration-data",
+      "from": "migration",
+      "to": "data",
+      "label": "RowWriter, TableCatalog"
+    },
+    {
+      "id": "migration-logic",
+      "from": "migration",
+      "to": "logic",
+      "label": "ledger history"
+    },
+    {
+      "id": "adoption-timers",
+      "from": "adoption",
+      "to": "timers",
+      "label": "schedule timers"
+    },
+    {
+      "id": "migration-facade",
+      "from": "migration",
+      "to": "facade",
+      "label": "adopt, import history",
+      "variant": "emphasis"
+    },
+    {
+      "id": "facade-pipeline",
+      "from": "facade",
+      "to": "pipeline",
+      "label": "start, fire, available"
+    },
+    {
+      "id": "facade-adoption",
+      "from": "facade",
+      "to": "adoption",
+      "label": "adoptRuns"
+    },
+    {
+      "id": "facade-defs",
+      "from": "facade",
+      "to": "defs",
+      "label": "publish"
+    },
+    {
+      "id": "adoption-pipeline",
+      "from": "adoption",
+      "to": "pipeline",
+      "label": "start and move runs"
+    },
+    {
+      "id": "defs-postgres",
+      "from": "defs",
+      "to": "postgres",
+      "label": "definitions"
+    },
+    {
+      "id": "pipeline-defs",
+      "from": "pipeline",
+      "to": "defs",
+      "label": "graph, publish pins"
+    },
+    {
+      "id": "pipeline-postgres",
+      "from": "pipeline",
+      "to": "postgres",
+      "label": "runs, moves"
+    },
+    {
+      "id": "pipeline-data",
+      "from": "pipeline",
+      "to": "data",
+      "label": "row writes, checks"
+    },
+    {
+      "id": "pipeline-logic",
+      "from": "pipeline",
+      "to": "logic",
+      "label": "rules, calls, ledger post"
+    },
+    {
+      "id": "pipeline-runner",
+      "from": "pipeline",
+      "to": "runner",
+      "label": "fire_transition handler",
+      "variant": "dashed"
+    },
+    {
+      "id": "automation-pipeline",
+      "from": "automation",
+      "to": "pipeline",
+      "label": "run-move hook, signal fire"
+    },
+    {
+      "id": "automation-runner",
+      "from": "automation",
+      "to": "runner",
+      "label": "post-action handlers",
+      "variant": "dashed"
+    },
+    {
+      "id": "automation-postgres",
+      "from": "automation",
+      "to": "postgres",
+      "label": "emitter events"
+    },
+    {
+      "id": "timers-pipeline",
+      "from": "timers",
+      "to": "pipeline",
+      "label": "run-move hooks"
+    },
+    {
+      "id": "timers-runner",
+      "from": "timers",
+      "to": "runner",
+      "label": "timer handler",
+      "variant": "dashed"
+    },
+    {
+      "id": "runner-jobsmod",
+      "from": "runner",
+      "to": "jobsmod",
+      "label": "enqueue, consume",
+      "variant": "dashed"
+    },
+    {
+      "id": "runner-postgres",
+      "from": "runner",
+      "to": "postgres",
+      "label": "jobs ledger"
+    },
+    {
+      "id": "jobsmod-consumer",
+      "from": "jobsmod",
+      "to": "consumer",
+      "label": "row events",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Engine layering",
+      "items": [
+        "The Nest module exports only EngineService, but engine.service.ts also re-exports GraphRepo, PublishService, BindingsService and more for config, platform, tables and integrations",
+        "Core definitions are imported by the pipeline; automation and timers import the pipeline and join applyMove through ordered run-move hooks, so the pipeline never imports them",
+        "Every engine job kind (fire_transition, timer, connector and the rest) registers on one wb_jobs consumer through registerEngineHandler"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "The engine has no storage client and no Redis client of its own: the job ledger sends through BullmqTransport of the jobs module",
+        "The inner detail of tables, access and forms is in their own L3 diagrams"
+      ]
+    }
+  ]
+}

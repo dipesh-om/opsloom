@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Package: functions",
+    "subtitle": "@wb/functions: sandboxed user-function execution, entry to QuickJS",
+    "output": "l3-pkg-functions.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "pool",
+      "type": "backend",
+      "label": "Server function pool",
+      "sublabel": "apps/server, caller",
+      "pos": [
+        20,
+        150
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/functions/pool.ts",
+          "line": 34,
+          "label": "creates the node host"
+        }
+      ]
+    },
+    {
+      "id": "execute",
+      "type": "backend",
+      "label": "executeFunction",
+      "sublabel": "schema-checked run",
+      "pos": [
+        270,
+        150
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/functions/src/execute.ts",
+          "line": 28,
+          "end_line": 42,
+          "label": "validates input, runs host, validates output"
+        },
+        {
+          "path": "packages/functions/src/index.ts",
+          "line": 4,
+          "end_line": 18,
+          "label": "package entry exports"
+        }
+      ]
+    },
+    {
+      "id": "node",
+      "type": "backend",
+      "label": "Node host",
+      "sublabel": "worker_threads pool",
+      "pos": [
+        520,
+        40
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/functions/src/hosts/node.ts",
+          "line": 32,
+          "end_line": 50,
+          "label": "worker pool, size min(4, cpus), timeouts"
+        }
+      ]
+    },
+    {
+      "id": "browser",
+      "type": "frontend",
+      "label": "Browser host",
+      "sublabel": "one Web Worker",
+      "pos": [
+        520,
+        150
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/functions/src/hosts/browser.ts",
+          "line": 11,
+          "end_line": 27,
+          "label": "Web Worker, pool size 1"
+        }
+      ]
+    },
+    {
+      "id": "inproc",
+      "type": "backend",
+      "label": "In-process host",
+      "sublabel": "caller thread, tests/tools",
+      "pos": [
+        520,
+        300
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/functions/src/hosts/in-process.ts",
+          "line": 5,
+          "end_line": 11,
+          "label": "run calls runFunction directly"
+        }
+      ]
+    },
+    {
+      "id": "workerhost",
+      "type": "backend",
+      "label": "Worker pool",
+      "sublabel": "queue, timeouts, respawn",
+      "pos": [
+        770,
+        95
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/functions/src/hosts/worker-host.ts",
+          "line": 55,
+          "end_line": 62,
+          "label": "slots and FIFO queue"
+        },
+        {
+          "path": "packages/functions/src/hosts/worker-host.ts",
+          "line": 117,
+          "end_line": 141,
+          "label": "hard timeout replaces worker"
+        },
+        {
+          "path": "packages/functions/src/hosts/worker-host.ts",
+          "line": 185,
+          "end_line": 200,
+          "label": "a call waiting too long for a worker fails"
+        }
+      ]
+    },
+    {
+      "id": "entry",
+      "type": "backend",
+      "label": "Worker entry",
+      "sublabel": "message loop, ready signal",
+      "pos": [
+        770,
+        225
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/functions/src/worker/entry.ts",
+          "line": 12,
+          "end_line": 27,
+          "label": "announces ready, handles requests"
+        },
+        {
+          "path": "packages/functions/src/worker/entry.ts",
+          "line": 38,
+          "end_line": 44,
+          "label": "Node or Web Worker port"
+        }
+      ]
+    },
+    {
+      "id": "sandbox",
+      "type": "backend",
+      "label": "runFunction",
+      "sublabel": "fresh QuickJS runtime per call",
+      "pos": [
+        1020,
+        225
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/functions/src/sandbox.ts",
+          "line": 122,
+          "end_line": 206,
+          "label": "limits, evaluation, marshalling, disposal"
+        },
+        {
+          "path": "packages/functions/src/sandbox.ts",
+          "line": 12,
+          "end_line": 17,
+          "label": "default limits"
+        }
+      ]
+    },
+    {
+      "id": "prelude",
+      "type": "backend",
+      "label": "Prelude and helpers",
+      "sublabel": "lockdown, frozen h",
+      "pos": [
+        1020,
+        350
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/functions/src/sandbox.ts",
+          "line": 39,
+          "end_line": 39,
+          "label": "prelude source"
+        },
+        {
+          "path": "packages/functions/src/sandbox.ts",
+          "line": 167,
+          "end_line": 173,
+          "label": "evaluated before user code"
+        }
+      ]
+    },
+    {
+      "id": "quickjs",
+      "type": "external",
+      "label": "QuickJS WASM",
+      "sublabel": "quickjs-emscripten module",
+      "pos": [
+        1310,
+        225
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/functions/src/sandbox.ts",
+          "line": 77,
+          "end_line": 92,
+          "label": "module loaded once per memory cap"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "packages/functions (@wb/functions)",
+      "wraps": [
+        "execute",
+        "node",
+        "browser",
+        "inproc",
+        "workerhost",
+        "entry",
+        "sandbox",
+        "prelude"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "pool-execute",
+      "from": "pool",
+      "to": "execute",
+      "label": "executeFunction",
+      "variant": "emphasis"
+    },
+    {
+      "id": "execute-node",
+      "from": "execute",
+      "to": "node",
+      "label": "host.run"
+    },
+    {
+      "id": "execute-browser",
+      "from": "execute",
+      "to": "browser",
+      "label": "host.run"
+    },
+    {
+      "id": "execute-inproc",
+      "from": "execute",
+      "to": "inproc",
+      "label": "host.run",
+      "variant": "dashed"
+    },
+    {
+      "id": "node-workerhost",
+      "from": "node",
+      "to": "workerhost",
+      "label": "createWorkerHost"
+    },
+    {
+      "id": "browser-workerhost",
+      "from": "browser",
+      "to": "workerhost",
+      "label": "createWorkerHost"
+    },
+    {
+      "id": "workerhost-entry",
+      "from": "workerhost",
+      "to": "entry",
+      "label": "WorkerRequest",
+      "variant": "emphasis"
+    },
+    {
+      "id": "entry-sandbox",
+      "from": "entry",
+      "to": "sandbox",
+      "label": "runFunction",
+      "variant": "emphasis"
+    },
+    {
+      "id": "inproc-sandbox",
+      "from": "inproc",
+      "to": "sandbox",
+      "label": "runFunction",
+      "variant": "dashed"
+    },
+    {
+      "id": "sandbox-prelude",
+      "from": "sandbox",
+      "to": "prelude",
+      "label": "eval first"
+    },
+    {
+      "id": "sandbox-quickjs",
+      "from": "sandbox",
+      "to": "quickjs",
+      "label": "runtime"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What it does",
+      "items": [
+        "Public surface is src/index.ts: executeFunction validates input and output schemas around a FunctionHost.run call",
+        "Hosts differ only in where runFunction executes; the worker hosts add a pool, FIFO queue and hard timeout",
+        "Each call gets a fresh QuickJS runtime, a deep-frozen helper object and CPU, memory, stack and output limits",
+        "The worker hosts wait for the worker to boot and bound the queue wait; both fail as infrastructure errors, not as the function's own error"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "Helper library internals (src/helpers) and the parity and test runners (src/tests.ts, src/cases.json)",
+        "How callers outside the package build the request; see the server functions module",
+        "Whether the browser host has a caller in the apps is not traced here"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+key: lead_intake
+name: Lead intake
+table: leads
+stream: payload
+params: {}
+filters: null
+trigger: webhook
+scheduleCron: null
+upsertKey: lead_ref
+mode: incremental
+cursorField: null
+onDelete: keep
+enabled: true
+asOf: null
+requireApproval: false
+webhookSignature: null

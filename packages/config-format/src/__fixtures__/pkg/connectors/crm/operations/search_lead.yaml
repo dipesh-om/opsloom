@@ -1,0 +1,21 @@
+key: search_lead
+name: Search lead
+description: null
+method: GET
+path: /leads
+query:
+  q: "{{inputs.term}}"
+headers: {}
+body: null
+inputs:
+  - key: term
+    label: Query
+    required: true
+    type: string
+outputMapping:
+  id: $.leads[0].id
+outputSchema: null
+successCondition: null
+errorMessage: null
+readOnly: true
+idempotent: true

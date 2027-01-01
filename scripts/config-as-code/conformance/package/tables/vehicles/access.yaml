@@ -1,0 +1,16 @@
+grants:
+  - actions:
+      - view
+    role: driver
+  - actions:
+      - create
+      - edit
+      - view
+    role: hub_manager
+columns:
+  - column: owner_email
+    level: masked
+    role: driver
+  - column: rc_scan
+    level: hidden
+    role: driver

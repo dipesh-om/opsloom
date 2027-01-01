@@ -1,0 +1,24 @@
+name: transition-rename
+kind: transition
+change: rename
+description: service_flow.finish becomes service_flow.complete
+edits:
+  - op: move_file
+    file: workflows/service_flow/transitions/finish.yaml
+    to: workflows/service_flow/transitions/complete.yaml
+  - op: set
+    file: workflows/service_flow/transitions/complete.yaml
+    path: key
+    value: complete
+  - op: journal
+    entry:
+      kind: transition
+      from: service_flow.finish
+      to: service_flow.complete
+expect:
+  - op: change
+    kind: workflow
+    key: service_flow
+    fields:
+      - renames.transition.finish
+    verdict: safe

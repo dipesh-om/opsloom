@@ -1,0 +1,8 @@
+key: region_viewer_cannot_edit_sites
+description: A region viewer reads sites and holds no edit
+role: region_viewer
+table: sites
+actions:
+  edit: false
+  view: true
+columns: {}

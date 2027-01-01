@@ -1,0 +1,9 @@
+key: technician_cannot_unmask_phone
+description: A technician never gets a customer phone in full
+role: technician
+table: work_orders
+actions:
+  delete: false
+  view: true
+columns:
+  customer_phone: hidden

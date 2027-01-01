@@ -1,0 +1,13 @@
+name: column-remove
+kind: column
+change: remove
+description: vehicles.notes is dropped
+edits:
+  - op: remove
+    file: tables/vehicles/table.yaml
+    path: columns[key=notes]
+expect:
+  - op: remove
+    kind: column
+    key: vehicles.notes
+    verdict: safe

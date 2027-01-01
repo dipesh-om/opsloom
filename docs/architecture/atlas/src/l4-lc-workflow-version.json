@@ -1,0 +1,255 @@
+{
+  "schema_version": 2,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "L4 Lifecycle: Workflow version",
+    "subtitle": "workflow_versions.status: draft, published, archived and retired; only a draft can change",
+    "output": "l4-lc-workflow-version.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "lanes": [
+    {
+      "id": "main",
+      "label": "Editable and live"
+    },
+    {
+      "id": "terminal",
+      "label": "Replaced"
+    }
+  ],
+  "states": [
+    {
+      "id": "draft",
+      "type": "start",
+      "label": "Draft",
+      "sublabel": "editable graph",
+      "tag": "one per workflow",
+      "lane": "main",
+      "col": 0,
+      "sources": [
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 2623,
+          "end_line": 2643,
+          "label": "no status check constraint"
+        },
+        {
+          "path": "apps/server/src/modules/engine/graph.repo.ts",
+          "line": 438,
+          "end_line": 455,
+          "label": "insertDraft"
+        },
+        {
+          "path": "apps/server/src/modules/engine/graph-check.ts",
+          "line": 52,
+          "end_line": 62,
+          "label": "save-time mapping checks"
+        }
+      ]
+    },
+    {
+      "id": "copy",
+      "type": "external",
+      "label": "New draft row",
+      "sublabel": "insert at max + 1, a Draft",
+      "tag": "copy",
+      "lane": "main",
+      "col": 4,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/graph.repo.ts",
+          "line": 438,
+          "end_line": 455,
+          "label": "insertDraft"
+        },
+        {
+          "path": "apps/server/src/modules/engine/workflows.service.ts",
+          "line": 331,
+          "end_line": 359,
+          "label": "createDraft"
+        },
+        {
+          "path": "apps/server/src/modules/engine/workflows.service.ts",
+          "line": 207,
+          "end_line": 224,
+          "label": "rollbackTo guards"
+        }
+      ]
+    },
+    {
+      "id": "published",
+      "type": "success",
+      "label": "Published",
+      "sublabel": "locked, runs start on it",
+      "tag": "live",
+      "lane": "main",
+      "col": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/publish.service.ts",
+          "line": 138,
+          "end_line": 196,
+          "label": "#publishInTx"
+        },
+        {
+          "path": "apps/server/src/modules/engine/graph.repo.ts",
+          "line": 318,
+          "end_line": 324,
+          "label": "version row lock"
+        },
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 9601,
+          "end_line": 9620,
+          "label": "lock_published_graph"
+        }
+      ]
+    },
+    {
+      "id": "archived",
+      "type": "neutral",
+      "label": "Archived",
+      "sublabel": "locked, open runs finish on it",
+      "tag": "no way out",
+      "lane": "terminal",
+      "col": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/publish.service.ts",
+          "line": 33,
+          "end_line": 37,
+          "label": "hasOpenRuns"
+        },
+        {
+          "path": "apps/server/src/modules/engine/publish.service.ts",
+          "line": 171,
+          "end_line": 172,
+          "label": "previous version archived"
+        },
+        {
+          "path": "apps/server/src/modules/engine/publish.service.ts",
+          "line": 31,
+          "end_line": 31,
+          "label": "workflow_locked"
+        }
+      ]
+    },
+    {
+      "id": "retired",
+      "type": "failure",
+      "label": "Retired",
+      "sublabel": "taken out of service, locked",
+      "tag": "no way out",
+      "lane": "terminal",
+      "col": 3,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/unpublish.service.ts",
+          "line": 94,
+          "end_line": 134,
+          "label": "unpublishInTx retires the published version"
+        },
+        {
+          "path": "apps/server/src/modules/engine/unpublish.service.ts",
+          "line": 106,
+          "end_line": 119,
+          "label": "a retired version: changed false"
+        },
+        {
+          "path": "apps/server/src/modules/engine/bindings.controller.ts",
+          "line": 53,
+          "end_line": 53,
+          "label": "POST workflow-versions/:id/unpublish"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "draft-published",
+      "from": "draft",
+      "to": "published",
+      "label": "publish: valid, pinned, one tx",
+      "variant": "emphasis"
+    },
+    {
+      "id": "published-archived",
+      "from": "published",
+      "to": "archived",
+      "label": "a newer version publishes",
+      "variant": "dashed"
+    },
+    {
+      "id": "published-copy",
+      "from": "published",
+      "to": "copy",
+      "label": "createDraft: copied",
+      "variant": "dashed"
+    },
+    {
+      "id": "archived-copy",
+      "from": "archived",
+      "to": "copy",
+      "label": "rollbackTo: copied",
+      "variant": "dashed"
+    },
+    {
+      "id": "published-retired",
+      "from": "published",
+      "to": "retired",
+      "label": "unpublish: retired, pointer moves",
+      "variant": "security"
+    },
+    {
+      "id": "archived-published",
+      "from": "archived",
+      "to": "published",
+      "label": "unpublish fallback: highest earlier archived",
+      "variant": "dashed"
+    },
+    {
+      "id": "retired-copy",
+      "from": "retired",
+      "to": "copy",
+      "label": "rollbackTo: copied",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Publish guards",
+      "items": [
+        "The version row is locked for update and must be a draft, else 409 workflow_locked.",
+        "Needs publish_workflows or publish access; every error-level problem is 422 invalid_definition.",
+        "Forms, functions and rules are pinned and timers materialised in the same transaction."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Locking and retiring",
+      "items": [
+        "States, transitions, emitters and timers of a non-draft version are locked by a database trigger (workflow_locked).",
+        "Draft saves are type-checked (type_mismatch, invalid_definition) before they are stored.",
+        "Unpublish retires the published version in one transaction. The pointer moves to the highest earlier archived version that passes the publish gates (a fallback), else to none; open runs finish on the retired version."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Copies, not returns",
+      "items": [
+        "createDraft and rollbackTo insert a new draft row at max + 1; the source version keeps its status. createDraft copies the published version, else the latest non-draft one, and returns the existing draft if there is one; rollbackTo refuses (409).",
+        "rollbackTo accepts a published, archived or retired version and refuses only a draft (409).",
+        "The status column has no database check constraint; only unpublish sets retired, and nothing leaves it.",
+        "No traced code deletes or discards a draft."
+      ]
+    }
+  ]
+}

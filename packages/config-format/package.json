@@ -1,0 +1,25 @@
+{
+  "name": "@wb/config-format",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "schemas": "node scripts/json-schemas.ts",
+    "test": "mkdir -p ../../.test-results && node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=../../.test-results/config-format.xml 'src/**/*.test.ts'",
+    "lint": "echo 'no lint for @wb/config-format'"
+  },
+  "dependencies": {
+    "@wb/types": "*",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
+  }
+}

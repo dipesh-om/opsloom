@@ -1,0 +1,21 @@
+key: complete_work
+name: Complete work
+description: The technician records hours and the customer's signature
+table: work_orders
+settings:
+  layout: single
+  store_at: null
+  submit_label: Complete
+sections:
+  - columns: 1
+    description: null
+    fields:
+      - column: labour_hours
+        key: labour_hours
+        label: Labour hours
+        required: true
+        type: number
+    id: main
+    title: Work done
+    visible_if: null
+actions: []

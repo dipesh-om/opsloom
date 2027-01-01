@@ -1,0 +1,8 @@
+key: maps
+name: Maps
+description: A fictional geocoder
+baseUrl: https://maps.example.test
+authType: none
+authConfig: {}
+defaultHeaders: {}
+timeoutMs: 5000

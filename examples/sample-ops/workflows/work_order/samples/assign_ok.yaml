@@ -1,0 +1,10 @@
+key: assign_ok
+name: Dispatcher assigns an open order
+transition: assign
+actor:
+  attributes: {}
+  roles:
+    - dispatcher
+input: {}
+expected:
+  committed: true

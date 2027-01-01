@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "@wb/ui/styles/globals.css";
+
+/* Tailwind only scans this app by default; the shared packages ship classes too. */
+@source "../../../../packages/ui/src";
+@source "../../../../packages/core/src";

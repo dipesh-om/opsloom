@@ -1,0 +1,20 @@
+name: choice-removed-in-use
+code: choice_in_use
+description: the cng fuel choice is removed while two vehicles use it
+seed:
+  tables:
+    vehicles:
+      - reg_no: KA01AB1001
+        fuel: cng
+      - reg_no: KA01AB1002
+        fuel: cng
+patch:
+  - op: remove
+    file: tables/vehicles/table.yaml
+    path: columns[key=fuel].options.choices[value=cng]
+expect:
+  verdict: blocks
+  code: choice_in_use
+  count: 2
+  hint: "archived: true"
+  unchanged: true

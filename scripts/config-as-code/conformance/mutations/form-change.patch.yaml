@@ -1,0 +1,14 @@
+name: form-change
+kind: form
+change: change
+description: The return form gets a new submit label
+edits:
+  - op: set
+    file: forms/return_form.yaml
+    path: settings.submit_label
+    value: Save vehicle
+expect:
+  - op: change
+    kind: form
+    key: return_form
+    verdict: safe

@@ -1,0 +1,3 @@
+connector: csv
+name: CRM leads
+config: {}

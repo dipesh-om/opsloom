@@ -1,0 +1,14 @@
+name: column-change
+kind: column
+change: change
+description: The seats column gets a new label
+edits:
+  - op: set
+    file: tables/vehicles/table.yaml
+    path: columns[key=seats].label
+    value: Seat count
+expect:
+  - op: change
+    kind: column
+    key: vehicles.seats
+    verdict: safe

@@ -1,0 +1,407 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "How one workspace is kept apart from another",
+    "output": "workspaces-and-tenancy.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Caller",
+      "sublabel": "browser or API client",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tenant/tenant.guard.ts",
+          "line": 43,
+          "end_line": 53,
+          "label": "workspace named in the route"
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "type": "security",
+      "label": "Tenant guard",
+      "sublabel": "finds the workspace, checks membership",
+      "pos": [
+        330,
+        40
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "tag": "404 if not a member",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tenant/tenant.guard.ts",
+          "line": 37,
+          "end_line": 84,
+          "label": "canActivate"
+        }
+      ]
+    },
+    {
+      "id": "context",
+      "type": "backend",
+      "label": "Request context",
+      "sublabel": "workspace id, roles, attributes",
+      "pos": [
+        640,
+        40
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tenant/tenant.guard.ts",
+          "line": 76,
+          "end_line": 83,
+          "label": "roles and workspace set"
+        }
+      ]
+    },
+    {
+      "id": "special",
+      "type": "security",
+      "label": "Keys, system, break-glass",
+      "sublabel": "each tied to one workspace",
+      "pos": [
+        330,
+        170
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tenant/tenant.guard.ts",
+          "line": 93,
+          "end_line": 150,
+          "label": "break-glass: read only"
+        },
+        {
+          "path": "apps/server/src/modules/tenant/tenant.guard.ts",
+          "line": 158,
+          "end_line": 177,
+          "label": "API key: own workspace only"
+        },
+        {
+          "path": "apps/server/src/modules/tenant/tenant.guard.ts",
+          "line": 186,
+          "end_line": 199,
+          "label": "system token: its workspace"
+        }
+      ]
+    },
+    {
+      "id": "dbsvc",
+      "type": "backend",
+      "label": "Database service",
+      "sublabel": "one transaction, role wb_app",
+      "pos": [
+        640,
+        170
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/db/db.service.ts",
+          "line": 113,
+          "end_line": 124,
+          "label": "claims for the actor"
+        },
+        {
+          "path": "apps/server/src/db/db.service.ts",
+          "line": 199,
+          "end_line": 207,
+          "label": "withTenant"
+        }
+      ]
+    },
+    {
+      "id": "rls",
+      "type": "security",
+      "label": "Row wall in Postgres",
+      "sublabel": "tenant_wall policy: is_member",
+      "pos": [
+        950,
+        170
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 8652,
+          "end_line": 8686,
+          "label": "private.is_member"
+        },
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 13465,
+          "label": "tenant_wall on data_tables"
+        }
+      ]
+    },
+    {
+      "id": "meta",
+      "type": "database",
+      "label": "Shared design tables",
+      "sublabel": "every row has workspace_id",
+      "pos": [
+        950,
+        300
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 13465,
+          "label": "tenant_wall on data_tables"
+        },
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 14777,
+          "label": "tenant_wall on workspaces"
+        }
+      ]
+    },
+    {
+      "id": "ddl",
+      "type": "backend",
+      "label": "Design-time path",
+      "sublabel": "withDdl, role wb_ddl",
+      "pos": [
+        640,
+        300
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/db/db.service.ts",
+          "line": 286,
+          "end_line": 335,
+          "label": "withDdl"
+        },
+        {
+          "path": "apps/server/src/db/ddl-pool.ts",
+          "line": 95,
+          "end_line": 104,
+          "label": "session set to wb_ddl"
+        }
+      ]
+    },
+    {
+      "id": "names",
+      "type": "backend",
+      "label": "Schema namer",
+      "sublabel": "reads data_ plus the workspace key",
+      "pos": [
+        950,
+        430
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/workspace-schemas.ts",
+          "line": 11,
+          "end_line": 27,
+          "label": "WorkspaceSchemas.of"
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "type": "database",
+      "label": "Workspace data schema",
+      "sublabel": "data_<key>, generated tables",
+      "pos": [
+        640,
+        430
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "tag": "own wall per table",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/ddl/ddl-builder.ts",
+          "line": 52,
+          "end_line": 59,
+          "label": "schema owned by wb_ddl"
+        },
+        {
+          "path": "apps/server/src/modules/tables/ddl/ddl-builder.ts",
+          "line": 75,
+          "end_line": 106,
+          "label": "table gets tenant_wall"
+        },
+        {
+          "path": "apps/server/src/modules/tables/tables.service.ts",
+          "line": 390,
+          "end_line": 399,
+          "label": "createWorkspaceSchema"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "API server, one request",
+      "wraps": [
+        "guard",
+        "context",
+        "special",
+        "dbsvc",
+        "ddl",
+        "names"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Postgres",
+      "wraps": [
+        "rls",
+        "meta",
+        "data"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "client",
+      "to": "guard",
+      "label": "workspace in route",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c2",
+      "from": "guard",
+      "to": "context",
+      "label": "member",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c3",
+      "from": "guard",
+      "to": "special",
+      "label": "other callers",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "c4",
+      "from": "context",
+      "to": "dbsvc",
+      "label": "workspace + actor",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "c5",
+      "from": "dbsvc",
+      "to": "rls",
+      "label": "every query",
+      "variant": "security"
+    },
+    {
+      "id": "c6",
+      "from": "rls",
+      "to": "meta",
+      "label": "only this workspace",
+      "variant": "security",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "c7",
+      "from": "dbsvc",
+      "to": "ddl",
+      "label": "design change",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "c8",
+      "from": "ddl",
+      "to": "data",
+      "label": "create and alter",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "c9",
+      "from": "meta",
+      "to": "names",
+      "label": "workspace key",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "c10",
+      "from": "names",
+      "to": "data",
+      "label": "schema name",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Two walls",
+      "items": [
+        "The guard stops a non-member before any query runs",
+        "Postgres checks membership again on every row",
+        "A suspended workspace answers 403 suspended"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Unknown here",
+      "items": [
+        "Read-replica routing exists but is not drawn here"
+      ]
+    }
+  ]
+}

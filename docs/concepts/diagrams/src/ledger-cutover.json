@@ -1,0 +1,359 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "From opening balances to cut-over",
+    "output": "ledger-cutover.html",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    },
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "before",
+      "label": "Before cut-over"
+    },
+    {
+      "id": "cut",
+      "label": "Cut over"
+    },
+    {
+      "id": "after",
+      "label": "Result"
+    }
+  ],
+  "mainPath": [
+    "perm",
+    "lock",
+    "quiesce",
+    "rederive",
+    "stamp",
+    "frozen"
+  ],
+  "nodes": [
+    {
+      "id": "history",
+      "lane": "before",
+      "col": 0,
+      "type": "backend",
+      "label": "Import history",
+      "sublabel": "hist: keys",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-history.service.ts",
+          "line": 39,
+          "end_line": 72,
+          "label": "importEntries"
+        },
+        {
+          "path": "apps/server/src/modules/migration/migration.controller.ts",
+          "line": 246,
+          "end_line": 254,
+          "label": "POST :id/ledger"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "recompute",
+      "lane": "before",
+      "col": 1,
+      "type": "backend",
+      "label": "Recompute opening",
+      "sublabel": "open:{account}:{n}",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-opening.service.ts",
+          "line": 82,
+          "end_line": 159,
+          "label": "recompute"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "drift",
+      "lane": "before",
+      "col": 2,
+      "type": "backend",
+      "label": "Opening drift",
+      "sublabel": "derived against posted",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-opening.service.ts",
+          "line": 165,
+          "end_line": 215,
+          "label": "derive"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-opening-admin.service.ts",
+          "line": 140,
+          "end_line": 190,
+          "label": "review"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "perm",
+      "lane": "cut",
+      "col": 0,
+      "type": "security",
+      "label": "Permission",
+      "sublabel": "ledger_manage_settings",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-cutover.service.ts",
+          "line": 34,
+          "end_line": 50,
+          "label": "cutOver checks it"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "lock",
+      "lane": "cut",
+      "col": 1,
+      "type": "database",
+      "label": "Lock settings",
+      "sublabel": "for update",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-cutover.service.ts",
+          "line": 50,
+          "end_line": 54,
+          "label": "row lock, no-op if done"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "quiesce",
+      "lane": "cut",
+      "col": 2,
+      "type": "database",
+      "label": "Quiesce",
+      "sublabel": "lock live openings",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-cutover.service.ts",
+          "line": 55,
+          "end_line": 57,
+          "label": "locks, ledger_quiesce"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "rederive",
+      "lane": "cut",
+      "col": 3,
+      "type": "backend",
+      "label": "Re-derive",
+      "sublabel": "every opening",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-cutover.service.ts",
+          "line": 63,
+          "end_line": 67,
+          "label": "dryRun, cutover_opening_stale"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "stamp",
+      "lane": "cut",
+      "col": 4,
+      "type": "database",
+      "label": "Set cut-over time",
+      "sublabel": "and audit",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-cutover.service.ts",
+          "line": 71,
+          "end_line": 74,
+          "label": "cutover_at in a savepoint"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-cutover.service.ts",
+          "line": 84,
+          "end_line": 89,
+          "label": "ledger.cutover audit"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "noop",
+      "lane": "after",
+      "col": 1,
+      "type": "external",
+      "label": "Already cut over",
+      "sublabel": "no-op",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-cutover.service.ts",
+          "line": 50,
+          "end_line": 54,
+          "label": "returns early"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "stale",
+      "lane": "after",
+      "col": 3,
+      "type": "security",
+      "label": "Refused",
+      "sublabel": "cutover_opening_stale",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-cutover.service.ts",
+          "line": 67,
+          "label": "throws"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "frozen",
+      "lane": "after",
+      "col": 4,
+      "type": "security",
+      "label": "History frozen",
+      "sublabel": "imports and openings refused",
+      "sources": [
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 9332,
+          "label": "cutover_frozen",
+          "end_line": 9335
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-history.service.ts",
+          "line": 74,
+          "end_line": 78,
+          "label": "assertNotCutOver"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-poster.ts",
+          "line": 145,
+          "end_line": 147,
+          "label": "history_after_cutover"
+        }
+      ],
+      "width": 124
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "history",
+      "to": "recompute",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e2",
+      "from": "recompute",
+      "to": "drift",
+      "label": "derive",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "drift",
+      "to": "perm",
+      "label": "a person decides",
+      "role": "main",
+      "variant": "emphasis",
+      "toSide": "top"
+    },
+    {
+      "id": "e4",
+      "from": "perm",
+      "to": "lock",
+      "label": "allowed",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e5",
+      "from": "lock",
+      "to": "quiesce",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e6",
+      "from": "quiesce",
+      "to": "rederive",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e7",
+      "from": "rederive",
+      "to": "stamp",
+      "label": "unchanged",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e8",
+      "from": "stamp",
+      "to": "frozen",
+      "label": "committed",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e9",
+      "from": "lock",
+      "to": "noop",
+      "label": "already done",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "id": "e10",
+      "from": "rederive",
+      "to": "stale",
+      "label": "an opening moved",
+      "role": "branch",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Openings are derived, not typed",
+      "items": [
+        "Recompute posts an opening, and reverses the old one when the figures change.",
+        "The same figures are a no-op."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Cut-over re-checks",
+      "items": [
+        "It re-derives every opening under locks, and refuses if any changed."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Then it is final",
+      "items": [
+        "After cut-over, history imports and openings are refused, and a reversal of history too."
+      ]
+    }
+  ]
+}

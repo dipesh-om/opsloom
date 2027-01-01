@@ -1,0 +1,3 @@
+connector: csv
+name: Site import
+config: {}

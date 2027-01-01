@@ -1,0 +1,372 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Scenario 2 workflow: four-eyes invoice",
+    "subtitle": "invoice is refused to whoever performed complete; the check reads run_history",
+    "output": "02-four-eyes-workflow.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    },
+    "animation": "trace"
+  },
+  "lanes": [
+    {
+      "id": "complete",
+      "label": "Completion"
+    },
+    {
+      "id": "invoice",
+      "label": "Invoice attempt"
+    },
+    {
+      "id": "refused",
+      "label": "Refused",
+      "variant": "exception"
+    },
+    {
+      "id": "visibility",
+      "label": "Who sees the wait"
+    }
+  ],
+  "mainPath": [
+    "finance",
+    "roles",
+    "lookup",
+    "decide",
+    "invoiced"
+  ],
+  "nodes": [
+    {
+      "id": "tech",
+      "lane": "complete",
+      "col": 0,
+      "type": "backend",
+      "label": "Tech completes",
+      "sublabel": "role technician",
+      "sources": [
+        {
+          "path": "examples/sample-ops/workflows/work_order/transitions/complete.yaml",
+          "line": 3,
+          "end_line": 11,
+          "label": "complete transition"
+        }
+      ],
+      "width": 150,
+      "tag": "step 1"
+    },
+    {
+      "id": "hist",
+      "lane": "complete",
+      "col": 1,
+      "type": "database",
+      "label": "run_history row",
+      "sublabel": "key + actor_id",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-move.ts",
+          "line": 160,
+          "end_line": 176,
+          "label": "history insert"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/stages/commit.stage.ts",
+          "line": 251,
+          "end_line": 262,
+          "label": "applyMove"
+        }
+      ],
+      "width": 150,
+      "tag": "written"
+    },
+    {
+      "id": "finance",
+      "lane": "invoice",
+      "col": 0,
+      "type": "external",
+      "label": "Finance invoices",
+      "sublabel": "done to invoiced",
+      "sources": [
+        {
+          "path": "examples/sample-ops/workflows/work_order/transitions/invoice.yaml",
+          "line": 3,
+          "end_line": 11,
+          "label": "invoice transition"
+        },
+        {
+          "path": "examples/sample-ops/workspace/roles/finance.yaml",
+          "line": 1,
+          "end_line": 9,
+          "label": "finance role"
+        }
+      ],
+      "width": 150,
+      "tag": "step 2"
+    },
+    {
+      "id": "roles",
+      "lane": "invoice",
+      "col": 1,
+      "type": "security",
+      "label": "Role check",
+      "sublabel": "role finance",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/transition-decision.ts",
+          "line": 66,
+          "end_line": 72,
+          "label": "transition_role"
+        },
+        {
+          "path": "examples/sample-ops/workflows/work_order/transitions/invoice.yaml",
+          "line": 10,
+          "end_line": 11,
+          "label": "allowedRoles"
+        }
+      ],
+      "width": 150,
+      "tag": "stage 1"
+    },
+    {
+      "id": "lookup",
+      "lane": "invoice",
+      "col": 2,
+      "type": "database",
+      "label": "Last complete",
+      "sublabel": "newest first",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/transition-decision.ts",
+          "line": 129,
+          "end_line": 135,
+          "label": "history lookup and no-entry refusal"
+        },
+        {
+          "path": "apps/server/src/modules/access/transition-facts.ts",
+          "line": 68,
+          "end_line": 74,
+          "label": "loadLastFourEyes query"
+        }
+      ],
+      "width": 150,
+      "tag": "fail closed"
+    },
+    {
+      "id": "decide",
+      "lane": "invoice",
+      "col": 3,
+      "type": "security",
+      "label": "Same user?",
+      "sublabel": "actor_id match",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/transition-decision.ts",
+          "line": 136,
+          "end_line": 138,
+          "label": "same actor refusal"
+        },
+        {
+          "path": "examples/sample-ops/workflows/work_order/transitions/invoice.yaml",
+          "line": 19,
+          "end_line": 20,
+          "label": "fourEyes notActorOf complete"
+        }
+      ],
+      "width": 150,
+      "tag": "notActorOf"
+    },
+    {
+      "id": "invoiced",
+      "lane": "invoice",
+      "col": 4,
+      "type": "backend",
+      "label": "Checks, commit",
+      "sublabel": "run completes",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/stages/access.stage.ts",
+          "line": 64,
+          "end_line": 64,
+          "label": "passed step"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-move.ts",
+          "line": 138,
+          "end_line": 138,
+          "label": "final completes the run"
+        }
+      ],
+      "width": 150,
+      "tag": "passed"
+    },
+    {
+      "id": "noentry",
+      "lane": "refused",
+      "col": 2,
+      "type": "security",
+      "label": "403 four_eyes",
+      "sublabel": "complete not done",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/transition-decision.ts",
+          "line": 133,
+          "end_line": 135,
+          "label": "no entry"
+        }
+      ],
+      "width": 150,
+      "tag": "no history"
+    },
+    {
+      "id": "same",
+      "lane": "refused",
+      "col": 3,
+      "type": "security",
+      "label": "403 four_eyes",
+      "sublabel": "other user needed",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/transition-decision.ts",
+          "line": 136,
+          "end_line": 138,
+          "label": "same user"
+        }
+      ],
+      "width": 150,
+      "tag": "same actor"
+    },
+    {
+      "id": "notimer",
+      "lane": "visibility",
+      "col": 1,
+      "type": "external",
+      "label": "Done: no timer",
+      "sublabel": "only Assigned has",
+      "sources": [
+        {
+          "path": "examples/sample-ops/workflows/work_order/workflow.yaml",
+          "line": 55,
+          "end_line": 64,
+          "label": "timer stateKey assigned"
+        }
+      ],
+      "width": 150,
+      "tag": "no SLA row"
+    },
+    {
+      "id": "slaview",
+      "lane": "visibility",
+      "col": 3,
+      "type": "backend",
+      "label": "SLA view",
+      "sublabel": "live timers only",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-sla.service.ts",
+          "line": 30,
+          "end_line": 35,
+          "label": "definition"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-sla.service.ts",
+          "line": 71,
+          "end_line": 71,
+          "label": "join on live run_timers"
+        }
+      ],
+      "width": 150,
+      "tag": "read-only"
+    }
+  ],
+  "edges": [
+    {
+      "from": "tech",
+      "to": "hist",
+      "label": "commit",
+      "role": "main"
+    },
+    {
+      "from": "hist",
+      "to": "lookup",
+      "label": "read later",
+      "role": "async",
+      "variant": "dashed"
+    },
+    {
+      "from": "finance",
+      "to": "roles",
+      "label": "POST invoice",
+      "role": "main"
+    },
+    {
+      "from": "roles",
+      "to": "lookup",
+      "role": "main"
+    },
+    {
+      "from": "lookup",
+      "to": "decide",
+      "label": "entry found",
+      "role": "main"
+    },
+    {
+      "from": "decide",
+      "to": "invoiced",
+      "label": "other user, or system actor",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "from": "lookup",
+      "to": "noentry",
+      "label": "none",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "from": "decide",
+      "to": "same",
+      "label": "same user",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "from": "notimer",
+      "to": "slaview",
+      "label": "never listed",
+      "role": "branch",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "What the rule compares",
+      "items": [
+        "The newest run_history row of the run whose transition_key is complete; its actor_id is compared with the caller.",
+        "A system-performed entry (null actor) counts as someone else."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "What it does not do",
+      "items": [
+        "It does not name supervisor: the invoice grant is finance only. Supervisor has run-view access and receives the sla_chase notice.",
+        "An owner skips the role and condition checks only; four-eyes still applies.",
+        "A second invoice by the same person fails the same way; the rule keys on the person, not the role."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Visibility gap",
+      "items": [
+        "Done declares no timer, so a completed order waiting for a second person is absent from the SLA view."
+      ]
+    }
+  ]
+}

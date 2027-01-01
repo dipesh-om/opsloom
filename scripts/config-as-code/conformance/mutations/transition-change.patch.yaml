@@ -1,0 +1,16 @@
+name: transition-change
+kind: transition
+change: change
+description: The finish transition gets a new name
+edits:
+  - op: set
+    file: workflows/service_flow/transitions/finish.yaml
+    path: name
+    value: Complete service
+expect:
+  - op: change
+    kind: workflow
+    key: service_flow
+    fields:
+      - transitions.finish.name
+    verdict: safe

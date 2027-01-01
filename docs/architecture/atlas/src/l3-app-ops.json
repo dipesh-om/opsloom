@@ -1,0 +1,548 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Ops app",
+    "subtitle": "Route groups, data access, auth and the /v1 areas the ops panel calls",
+    "output": "l3-app-ops.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "proxy",
+      "type": "security",
+      "label": "proxy.ts",
+      "sublabel": "session cookie gate; /invite also public",
+      "pos": [
+        60,
+        40
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/ops/src/proxy.ts",
+          "line": 8,
+          "end_line": 10,
+          "label": "authProxy, public: /login /auth /invite /api"
+        },
+        {
+          "path": "packages/core/src/auth/proxy.ts",
+          "line": 16
+        }
+      ]
+    },
+    {
+      "id": "auth-routes",
+      "type": "frontend",
+      "label": "Auth and invite pages",
+      "sublabel": "login, auth/*, update-password, invite, account/security",
+      "pos": [
+        60,
+        170
+      ],
+      "size": [
+        290,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/ops/src/app/login/page.tsx",
+          "line": 10,
+          "label": "LoginPage, loadLoginBranding"
+        },
+        {
+          "path": "apps/ops/src/app/auth/callback/route.ts",
+          "line": 4,
+          "label": "GET handleAuthCallback"
+        },
+        {
+          "path": "apps/ops/src/app/invite/[token]/page.tsx",
+          "line": 21,
+          "label": "GET /v1/invitations/:token"
+        }
+      ]
+    },
+    {
+      "id": "picker",
+      "type": "frontend",
+      "label": "Workspace picker",
+      "sublabel": "app/page.tsx",
+      "pos": [
+        60,
+        300
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/ops/src/app/page.tsx",
+          "line": 14,
+          "end_line": 15,
+          "label": "listMyWorkspaces('ops')"
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "type": "backend",
+      "label": "Workspace layout",
+      "sublabel": "[ws]/layout.tsx, gate, nav, theme",
+      "pos": [
+        380,
+        170
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/ops/src/app/[ws]/layout.tsx",
+          "line": 26,
+          "end_line": 30,
+          "label": "loadWorkspaceContext, busy page"
+        },
+        {
+          "path": "apps/ops/src/app/[ws]/layout.tsx",
+          "line": 33,
+          "end_line": 35,
+          "label": "GET modules for the sidebar"
+        },
+        {
+          "path": "apps/ops/src/lib/workspace-theme.ts",
+          "line": 14,
+          "label": "themeOf, workspace theme from settings"
+        }
+      ]
+    },
+    {
+      "id": "tables",
+      "type": "frontend",
+      "label": "Tables and records",
+      "sublabel": "[ws]/t/[table], r/[row], m/[module]",
+      "pos": [
+        380,
+        300
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/ops/src/app/[ws]/t/[table]/page.tsx"
+        },
+        {
+          "path": "apps/ops/src/app/[ws]/t/[table]/r/[row]/page.tsx"
+        },
+        {
+          "path": "apps/ops/src/app/[ws]/m/[module]/page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "type": "frontend",
+      "label": "Work screens",
+      "sublabel": "tasks, runs, reports, notifications, team",
+      "pos": [
+        380,
+        430
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/ops/src/app/[ws]/tasks/page.tsx"
+        },
+        {
+          "path": "apps/ops/src/app/[ws]/runs/page.tsx"
+        },
+        {
+          "path": "apps/ops/src/app/[ws]/runs/[run]/page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "hooks",
+      "type": "backend",
+      "label": "Client data access",
+      "sublabel": "platform.get/post via react-query in components",
+      "pos": [
+        700,
+        300
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/ops/src/components/record/collab-data.ts",
+          "line": 15,
+          "label": "GET /v1/tables/:id/rows/:rowId"
+        },
+        {
+          "path": "apps/ops/src/components/runs/run-view.tsx",
+          "line": 29,
+          "label": "GET /v1/runs/:id"
+        },
+        {
+          "path": "apps/ops/src/components/tasks/my-tasks.tsx",
+          "line": 32,
+          "end_line": 33,
+          "label": "GET my-tasks"
+        }
+      ]
+    },
+    {
+      "id": "provider",
+      "type": "frontend",
+      "label": "Platform provider",
+      "sublabel": "root layout, client 'ops'",
+      "pos": [
+        700,
+        170
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/ops/src/components/platform-provider.tsx",
+          "line": 23,
+          "end_line": 29,
+          "label": "createPlatformClient and configureRealtime"
+        },
+        {
+          "path": "apps/ops/src/app/layout.tsx",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "id": "corelib",
+      "type": "backend",
+      "label": "@wb/core",
+      "sublabel": "platformServer, table-grid, record, runs, shell",
+      "pos": [
+        700,
+        40
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/core/src/platform/server.ts",
+          "line": 22
+        },
+        {
+          "path": "packages/core/src/platform/client.ts",
+          "line": 208
+        },
+        {
+          "path": "packages/core/src/server/workspace.ts",
+          "line": 86,
+          "label": "loadWorkspaceContext"
+        }
+      ]
+    },
+    {
+      "id": "rtcore",
+      "type": "messagebus",
+      "label": "Realtime client",
+      "sublabel": "packages/core/src/realtime/socket.ts",
+      "pos": [
+        1030,
+        430
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/core/src/realtime/socket.ts",
+          "line": 91,
+          "label": "createRealtime"
+        },
+        {
+          "path": "packages/core/src/realtime/socket.ts",
+          "line": 359,
+          "label": "configureRealtime"
+        },
+        {
+          "path": "apps/ops/src/components/record/use-record-changes.ts",
+          "line": 40,
+          "label": "useTableChanges on an open record"
+        }
+      ]
+    },
+    {
+      "id": "rewrite",
+      "type": "security",
+      "label": "/api/auth rewrite",
+      "sublabel": "next.config.ts, first-party cookie",
+      "pos": [
+        1030,
+        40
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/ops/next.config.ts",
+          "line": 44,
+          "end_line": 46,
+          "label": "/api/auth/:path* to /v1/auth/:path*"
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "type": "security",
+      "label": "Identity",
+      "sublabel": "/v1/auth",
+      "pos": [
+        1380,
+        40
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/app.module.ts",
+          "line": 81,
+          "label": "IdentityModule"
+        }
+      ]
+    },
+    {
+      "id": "v1",
+      "type": "backend",
+      "label": "/v1 areas",
+      "sublabel": "workspaces, tables, rows, runs, reports, comments",
+      "pos": [
+        1030,
+        300
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/app.module.ts",
+          "line": 54,
+          "end_line": 118,
+          "label": "domain modules"
+        },
+        {
+          "path": "apps/ops/src/components/record/attachments-tab.tsx",
+          "line": 72
+        },
+        {
+          "path": "apps/ops/src/components/record/follow-button.tsx",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "id": "rtgw",
+      "type": "messagebus",
+      "label": "Realtime gateway",
+      "sublabel": "socket.io, /v1/realtime",
+      "pos": [
+        1380,
+        430
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/realtime/realtime.gateway.ts",
+          "line": 59
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "apps/ops (Next.js, src/app)",
+      "wraps": [
+        "picker",
+        "layout",
+        "tables",
+        "work",
+        "auth-routes"
+      ],
+      "pad": 26
+    },
+    {
+      "kind": "region",
+      "label": "apps/server (NestJS)",
+      "wraps": [
+        "identity",
+        "v1",
+        "rtgw"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "proxy-auth-routes",
+      "from": "proxy",
+      "to": "auth-routes",
+      "label": "public paths pass",
+      "variant": "dashed"
+    },
+    {
+      "id": "proxy-layout",
+      "from": "proxy",
+      "to": "layout",
+      "label": "cookie present"
+    },
+    {
+      "id": "auth-routes-corelib",
+      "from": "auth-routes",
+      "to": "corelib",
+      "label": "callback, signOut, invite",
+      "variant": "security"
+    },
+    {
+      "id": "picker-corelib",
+      "from": "picker",
+      "to": "corelib",
+      "label": "listMyWorkspaces"
+    },
+    {
+      "id": "layout-corelib",
+      "from": "layout",
+      "to": "corelib",
+      "label": "loadWorkspaceContext"
+    },
+    {
+      "id": "layout-tables",
+      "from": "layout",
+      "to": "tables",
+      "label": "children"
+    },
+    {
+      "id": "layout-work",
+      "from": "layout",
+      "to": "work",
+      "label": "children"
+    },
+    {
+      "id": "tables-hooks",
+      "from": "tables",
+      "to": "hooks",
+      "label": "queries"
+    },
+    {
+      "id": "work-hooks",
+      "from": "work",
+      "to": "hooks",
+      "label": "react-query"
+    },
+    {
+      "id": "tables-rtcore",
+      "from": "tables",
+      "to": "rtcore",
+      "label": "row_changed",
+      "variant": "dashed"
+    },
+    {
+      "id": "hooks-provider",
+      "from": "hooks",
+      "to": "provider",
+      "label": "usePlatform"
+    },
+    {
+      "id": "provider-v1",
+      "from": "provider",
+      "to": "v1",
+      "label": "bearer token, /v1",
+      "variant": "emphasis"
+    },
+    {
+      "id": "provider-rtcore",
+      "from": "provider",
+      "to": "rtcore",
+      "label": "configureRealtime",
+      "variant": "dashed"
+    },
+    {
+      "id": "corelib-v1",
+      "from": "corelib",
+      "to": "v1",
+      "label": "platformServer, SSR reads",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rtcore-rtgw",
+      "from": "rtcore",
+      "to": "rtgw",
+      "label": "private topics",
+      "variant": "dashed"
+    },
+    {
+      "id": "rewrite-identity",
+      "from": "rewrite",
+      "to": "identity",
+      "label": "/v1/auth",
+      "variant": "security"
+    },
+    {
+      "id": "auth-routes-rewrite",
+      "from": "auth-routes",
+      "to": "rewrite",
+      "label": "sign in from the browser",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Ops app",
+      "items": [
+        "proxy.ts gates private pages on the session cookie only; /login, /auth, /invite and /api pass, so an invitee can read an invite before signing in",
+        "The [ws] layout loads the workspace, the caller's permissions, the module navigation and the workspace theme on the server; later updates go through TanStack Query",
+        "Record, run and report screens call the platform from the browser with x-wb-client ops; an open record listens for row_changed and refetches by id"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "The builder link in the sidebar, shown to owners and admins and to members holding a permission only the builder serves",
+        "Server module internals: see the L3 diagrams per server module"
+      ]
+    }
+  ]
+}

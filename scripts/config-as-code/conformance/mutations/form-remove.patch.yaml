@@ -1,0 +1,12 @@
+name: form-remove
+kind: form
+change: remove
+description: The return form is removed
+edits:
+  - op: delete_file
+    file: forms/return_form.yaml
+expect:
+  - op: remove
+    kind: form
+    key: return_form
+    verdict: safe

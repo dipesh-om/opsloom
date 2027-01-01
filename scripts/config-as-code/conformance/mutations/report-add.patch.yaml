@@ -1,0 +1,39 @@
+name: report-add
+kind: report
+change: add
+description: A new trip-load report with a morning refresh
+edits:
+  - op: create_file
+    file: reports/trip_load.yaml
+    value:
+      key: trip_load
+      name: Trip load
+      definition:
+        dimensions:
+          - key: scheme
+            label: Scheme
+            ref: scheme
+        filters: []
+        joins: []
+        measures:
+          - fn: count
+            key: cars
+            label: Cars
+        source:
+          kind: table
+          table: vehicles
+        version: 1
+      schedule: 0 7 * * *
+      refreshOnChange: false
+      debounceSeconds: 300
+      access:
+        grants:
+          - actions:
+              - view
+            role: hub_manager
+        overrides: []
+expect:
+  - op: add
+    kind: report
+    key: trip_load
+    verdict: safe

@@ -1,0 +1,13 @@
+key: qa
+server: https://qa.example.test
+workspace: car-handover-qa
+lock: locked
+values:
+  CRM_BASE_URL: https://crm.qa.example.test
+secrets:
+  - CRM_KEY
+schedules:
+  - "workflow: car_handover.daily_chase"
+allowedHosts:
+  - crm.qa.example.test
+mocks: []

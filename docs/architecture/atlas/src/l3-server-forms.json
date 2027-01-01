@@ -1,0 +1,459 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Server: Forms",
+    "subtitle": "The forms library, submission validation and the row form path",
+    "output": "l3-server-forms.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "fctl",
+      "type": "backend",
+      "label": "Forms controller",
+      "sublabel": "library, drafts, check, publish",
+      "pos": [
+        70,
+        90
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/forms.controller.ts",
+          "line": 24,
+          "end_line": 26,
+          "label": "FormsController over FormsService"
+        },
+        {
+          "path": "apps/server/src/modules/forms/forms.controller.ts",
+          "line": 30,
+          "end_line": 109,
+          "label": "workspace form and form-version routes"
+        }
+      ]
+    },
+    {
+      "id": "fsvc",
+      "type": "backend",
+      "label": "Forms service",
+      "sublabel": "validate submission, row form path",
+      "pos": [
+        410,
+        90
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 59,
+          "end_line": 72,
+          "label": "dependencies: repo, catalog, ROW_ACCESS"
+        },
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 514,
+          "end_line": 514,
+          "label": "RowWriter write on submit"
+        }
+      ]
+    },
+    {
+      "id": "repo",
+      "type": "backend",
+      "label": "Forms repo",
+      "sublabel": "forms and form_versions rows",
+      "pos": [
+        750,
+        90
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/forms.repo.ts",
+          "line": 40,
+          "end_line": 40,
+          "label": "FormsRepo"
+        },
+        {
+          "path": "apps/server/src/modules/forms/forms.repo.ts",
+          "line": 5,
+          "end_line": 5,
+          "label": "Forms and FormVersions tables"
+        }
+      ]
+    },
+    {
+      "id": "checks",
+      "type": "backend",
+      "label": "Server checks",
+      "sublabel": "predicates, unique, caller checks",
+      "pos": [
+        410,
+        290
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/form-server-checks.ts",
+          "line": 12,
+          "end_line": 33,
+          "label": "filter compiler, predicates, unique mode, deps"
+        },
+        {
+          "path": "apps/server/src/modules/forms/form-rules.ts",
+          "line": 183,
+          "end_line": 184,
+          "label": "FormCallerChecks over RuleCallerChecks"
+        }
+      ]
+    },
+    {
+      "id": "callers",
+      "type": "backend",
+      "label": "Engine and rows controller",
+      "sublabel": "engine, rows, tables rename",
+      "pos": [
+        70,
+        290
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/rename-column.ts",
+          "line": 119,
+          "end_line": 119,
+          "label": "FormsService via ModuleRef"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.service.ts",
+          "line": 182,
+          "end_line": 182,
+          "label": "FormsService"
+        },
+        {
+          "path": "apps/server/src/modules/rows/rows.controller.ts",
+          "line": 107,
+          "end_line": 111,
+          "label": "FormsService resolved lazily through ModuleRef"
+        }
+      ]
+    },
+    {
+      "id": "rows",
+      "type": "backend",
+      "label": "Rows and tables",
+      "sublabel": "RowWriter, TableCatalog",
+      "pos": [
+        70,
+        490
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 21,
+          "end_line": 27,
+          "label": "row-mapper, RowWriter, state-locks, TableCatalog"
+        },
+        {
+          "path": "apps/server/src/modules/forms/forms.module.ts",
+          "line": 19,
+          "end_line": 19,
+          "label": "imports TablesModule and RowsModule"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "type": "security",
+      "label": "Access",
+      "sublabel": "ROW_ACCESS column levels",
+      "pos": [
+        410,
+        490
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 10,
+          "end_line": 11,
+          "label": "column levels and ROW_ACCESS"
+        },
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 64,
+          "end_line": 64,
+          "label": "ROW_ACCESS"
+        }
+      ]
+    },
+    {
+      "id": "logic",
+      "type": "backend",
+      "label": "Rules and functions",
+      "sublabel": "RuleResolver, RuleUsages, FunctionsService",
+      "pos": [
+        750,
+        490
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 18,
+          "end_line": 20,
+          "label": "FunctionsService, RuleResolver, RuleUsages"
+        },
+        {
+          "path": "apps/server/src/modules/forms/form-rules.ts",
+          "line": 10,
+          "end_line": 13,
+          "label": "rule caller checks and explain"
+        }
+      ]
+    },
+    {
+      "id": "integrations",
+      "type": "backend",
+      "label": "Integrations",
+      "sublabel": "IntegrationsService lookups",
+      "pos": [
+        1090,
+        490
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 16,
+          "end_line": 16,
+          "label": "IntegrationsService"
+        },
+        {
+          "path": "apps/server/src/modules/forms/form-server-checks.ts",
+          "line": 66,
+          "end_line": 66,
+          "label": "IntegrationsService dependency"
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "type": "cloud",
+      "label": "Object storage",
+      "sublabel": "form file answers",
+      "pos": [
+        1090,
+        290
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 15,
+          "end_line": 15,
+          "label": "StorageService"
+        },
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 398,
+          "end_line": 398,
+          "label": "storage passed to the server checks"
+        },
+        {
+          "path": "apps/server/src/modules/forms/forms.module.ts",
+          "line": 19,
+          "end_line": 19,
+          "label": "imports StorageModule"
+        }
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "forms, versions, tenant rows",
+      "pos": [
+        1090,
+        90
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 17,
+          "end_line": 17,
+          "label": "DbService"
+        },
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 61,
+          "end_line": 61,
+          "label": "db injected"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "forms",
+      "wraps": [
+        "fctl",
+        "fsvc",
+        "repo",
+        "checks"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "fctl-fsvc",
+      "from": "fctl",
+      "to": "fsvc",
+      "label": "form routes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "callers-fsvc",
+      "from": "callers",
+      "to": "fsvc",
+      "label": "validate and submit",
+      "variant": "emphasis"
+    },
+    {
+      "id": "fsvc-repo",
+      "from": "fsvc",
+      "to": "repo",
+      "label": "load and save"
+    },
+    {
+      "id": "fsvc-checks",
+      "from": "fsvc",
+      "to": "checks",
+      "label": "build checks"
+    },
+    {
+      "id": "fsvc-rows",
+      "from": "fsvc",
+      "to": "rows",
+      "label": "write the row"
+    },
+    {
+      "id": "fsvc-access",
+      "from": "fsvc",
+      "to": "access",
+      "label": "column levels"
+    },
+    {
+      "id": "fsvc-logic",
+      "from": "fsvc",
+      "to": "logic",
+      "label": "rule versions, calls"
+    },
+    {
+      "id": "fsvc-storage",
+      "from": "fsvc",
+      "to": "storage",
+      "label": "file answers"
+    },
+    {
+      "id": "fsvc-postgres",
+      "from": "fsvc",
+      "to": "postgres",
+      "label": "transactions"
+    },
+    {
+      "id": "repo-postgres",
+      "from": "repo",
+      "to": "postgres",
+      "label": "forms tables"
+    },
+    {
+      "id": "checks-rows",
+      "from": "checks",
+      "to": "rows",
+      "label": "filters, unique reads"
+    },
+    {
+      "id": "checks-integrations",
+      "from": "checks",
+      "to": "integrations",
+      "label": "call checks"
+    },
+    {
+      "id": "checks-logic",
+      "from": "checks",
+      "to": "logic",
+      "label": "caller checks"
+    },
+    {
+      "id": "fsvc-integrations",
+      "from": "fsvc",
+      "to": "integrations",
+      "label": "connector lookups"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Forms",
+      "items": [
+        "FormsController manages the library, drafts, versions, checks and publish; FormsService owns validateSubmission and the rows form path",
+        "The engine calls FormsService to validate start and transition forms; the rows controller reaches it lazily through ModuleRef to avoid a rows, forms, functions cycle",
+        "Submitted answers become a row through RowWriter, so access, masking and unique checks match any other write"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "Forms hold no Redis client and no queue consumer",
+        "Rule and function internals are in the rules and functions diagrams"
+      ]
+    }
+  ]
+}

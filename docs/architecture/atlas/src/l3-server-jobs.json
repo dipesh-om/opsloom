@@ -1,0 +1,551 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Server: Jobs",
+    "subtitle": "JobsModule: transactional outbox, relay to BullMQ, worker delivery to queue consumers, event bus and system schedulers",
+    "output": "l3-server-jobs.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "deb5992ac72a9c1516234edb057bb097ecb24b19"
+    }
+  },
+  "components": [
+    {
+      "id": "prod",
+      "type": "external",
+      "label": "Producer modules",
+      "sublabel": "call JobsService.enqueue",
+      "pos": [
+        50,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/jobs.module.ts",
+          "line": 20,
+          "label": "@Global module, exports JobsService"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/jobs.service.ts",
+          "line": 66,
+          "label": "enqueue(tx, msg)"
+        }
+      ]
+    },
+    {
+      "id": "jobsvc",
+      "type": "backend",
+      "label": "JobsService",
+      "sublabel": "enqueue, assertCapacity",
+      "pos": [
+        325,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/jobs.module.ts",
+          "line": 23,
+          "label": "providers"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/jobs.service.ts",
+          "line": 33,
+          "end_line": 37,
+          "label": "deps"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/jobs.service.ts",
+          "line": 78,
+          "label": "transport.send"
+        }
+      ]
+    },
+    {
+      "id": "metrics",
+      "type": "external",
+      "label": "MetricsService",
+      "sublabel": "backpressure counter",
+      "pos": [
+        600,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/jobs.service.ts",
+          "line": 9,
+          "label": "import from HealthModule"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/jobs.service.ts",
+          "line": 53,
+          "label": "metrics.backpressure"
+        }
+      ]
+    },
+    {
+      "id": "sched",
+      "type": "backend",
+      "label": "SystemSchedulers",
+      "sublabel": "cron ticks, wb_queue_repair",
+      "pos": [
+        1150,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/system-schedulers.ts",
+          "line": 38,
+          "end_line": 46,
+          "label": "SYSTEM_SCHEDULERS"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/system-schedulers.ts",
+          "line": 80,
+          "label": "upsertJobScheduler"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/system-schedulers.ts",
+          "line": 172,
+          "label": "runTick"
+        }
+      ]
+    },
+    {
+      "id": "pga",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "queue_outbox, pg_notify",
+      "pos": [
+        325,
+        195
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/bullmq-transport.ts",
+          "line": 231,
+          "end_line": 234,
+          "label": "insert queue_outbox, notify"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/backpressure.ts",
+          "line": 18,
+          "label": "outbox depth count"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/outbox-relay.ts",
+          "line": 138,
+          "label": "queue_outbox_claim"
+        }
+      ]
+    },
+    {
+      "id": "relay",
+      "type": "backend",
+      "label": "OutboxRelay",
+      "sublabel": "LISTEN wb_outbox, claim, add",
+      "pos": [
+        600,
+        195
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/outbox-relay.ts",
+          "line": 32,
+          "end_line": 35,
+          "label": "deps"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/outbox-relay.ts",
+          "line": 106,
+          "label": "LISTEN wb_outbox"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/outbox-relay.ts",
+          "line": 148,
+          "label": "transport.addBulk"
+        }
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "database",
+      "label": "Redis (BullMQ)",
+      "sublabel": "one Queue per outbox queue",
+      "pos": [
+        875,
+        195
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/jobs.module.ts",
+          "line": 29,
+          "end_line": 31,
+          "label": "REDIS_URL required"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/bullmq-transport.ts",
+          "line": 146,
+          "label": "new Queue"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/bullmq-transport.ts",
+          "line": 184,
+          "label": "q.addBulk"
+        }
+      ]
+    },
+    {
+      "id": "pgc",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "scheduler runs, outbox repair",
+      "pos": [
+        1150,
+        195
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/system-schedulers.ts",
+          "line": 182,
+          "label": "withQueue record"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/system-schedulers.ts",
+          "line": 244,
+          "end_line": 250,
+          "label": "repair_outbox_candidates"
+        }
+      ]
+    },
+    {
+      "id": "bull",
+      "type": "messagebus",
+      "label": "BullmqRunner",
+      "sublabel": "Worker per consumer queue",
+      "pos": [
+        875,
+        330
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/bullmq-runner.ts",
+          "line": 57,
+          "end_line": 62,
+          "label": "deps"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/bullmq-runner.ts",
+          "line": 102,
+          "label": "new Worker"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/bullmq-runner.ts",
+          "line": 213,
+          "label": "runner.deliver"
+        }
+      ]
+    },
+    {
+      "id": "subs",
+      "type": "external",
+      "label": "Event subscribers",
+      "sublabel": "other modules, via subscribe",
+      "pos": [
+        325,
+        465
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/event-bus.ts",
+          "line": 143,
+          "label": "subscribe(kind, listener)"
+        }
+      ]
+    },
+    {
+      "id": "bus",
+      "type": "messagebus",
+      "label": "EventBus, WbEventsConsumer",
+      "sublabel": "wb_events fan-out",
+      "pos": [
+        600,
+        465
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/event-bus.ts",
+          "line": 143,
+          "label": "subscribe"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/event-bus.ts",
+          "line": 168,
+          "label": "dispatch"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/event-bus.ts",
+          "line": 242,
+          "end_line": 251,
+          "label": "WbEventsConsumer"
+        }
+      ]
+    },
+    {
+      "id": "runner",
+      "type": "backend",
+      "label": "JobsRunner",
+      "sublabel": "discover consumers, handle, ack",
+      "pos": [
+        875,
+        465
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 254,
+          "end_line": 262,
+          "label": "deps"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 315,
+          "label": "discovery.getProviders"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 388,
+          "end_line": 391,
+          "label": "handle then ack"
+        }
+      ]
+    },
+    {
+      "id": "handlers",
+      "type": "external",
+      "label": "Queue consumers",
+      "sublabel": "QueueConsumer providers",
+      "pos": [
+        1150,
+        465
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/consumer.decorator.ts",
+          "line": 84,
+          "label": "QueueConsumer"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 311,
+          "end_line": 326,
+          "label": "consumers discovered"
+        }
+      ]
+    },
+    {
+      "id": "pgb",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "jobs ledger, ack, event_deliveries",
+      "pos": [
+        875,
+        600
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 391,
+          "label": "transport.ack"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 405,
+          "label": "update jobs"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/event-bus.ts",
+          "line": 70,
+          "label": "insert event_deliveries"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "prod-jobsvc",
+      "from": "prod",
+      "to": "jobsvc",
+      "label": "enqueue",
+      "variant": "emphasis"
+    },
+    {
+      "id": "jobsvc-pga",
+      "from": "jobsvc",
+      "to": "pga",
+      "label": "outbox insert, depth",
+      "variant": "emphasis"
+    },
+    {
+      "id": "jobsvc-metrics",
+      "from": "jobsvc",
+      "to": "metrics",
+      "label": "backpressure"
+    },
+    {
+      "id": "relay-pga",
+      "from": "relay",
+      "to": "pga",
+      "label": "claim, mark"
+    },
+    {
+      "id": "relay-redis",
+      "from": "relay",
+      "to": "redis",
+      "label": "addBulk",
+      "variant": "emphasis"
+    },
+    {
+      "id": "redis-bull",
+      "from": "redis",
+      "to": "bull",
+      "label": "job delivered",
+      "variant": "dashed"
+    },
+    {
+      "id": "sched-redis",
+      "from": "sched",
+      "to": "redis",
+      "label": "cron schedulers"
+    },
+    {
+      "id": "sched-pgc",
+      "from": "sched",
+      "to": "pgc",
+      "label": "tick, repair"
+    },
+    {
+      "id": "bull-runner",
+      "from": "bull",
+      "to": "runner",
+      "label": "deliver",
+      "variant": "emphasis"
+    },
+    {
+      "id": "runner-handlers",
+      "from": "runner",
+      "to": "handlers",
+      "label": "handle"
+    },
+    {
+      "id": "runner-bus",
+      "from": "runner",
+      "to": "bus",
+      "label": "wb_events"
+    },
+    {
+      "id": "bus-subs",
+      "from": "bus",
+      "to": "subs",
+      "label": "listeners"
+    },
+    {
+      "id": "runner-pgb",
+      "from": "runner",
+      "to": "pgb",
+      "label": "ack, ledger"
+    },
+    {
+      "id": "bus-pgb",
+      "from": "bus",
+      "to": "pgb",
+      "label": "deliveries"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Reading the diagram",
+      "items": [
+        "A producer calls JobsService.enqueue inside its own transaction; the message is inserted into queue_outbox and pg_notify wakes the relay, so a rollback drops the message too",
+        "OutboxRelay claims due rows (also on a poll), adds them to the BullMQ queue in Redis and marks them dispatched; a failed add rolls the claim back",
+        "BullmqRunner runs a Worker per consumer queue and hands each job to JobsRunner, which runs the handler and the ack in one worker transaction",
+        "Messages of kind wb_events go to WbEventsConsumer, which dispatches to the EventBus listeners and records event_deliveries",
+        "SystemSchedulers registers cron schedulers in Redis and runs each tick as a SQL call or a registered handler"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "The three-phase handler path (prepare, perform, finish), retries, dead letters and the per-workspace concurrency limiter are inside JobsRunner and BullmqRunner and are not traced step by step",
+        "BullmqRunner also reads and writes Postgres (the fence and outcome transactions, bullmq-runner.ts 130 and 225); no separate edge is drawn",
+        "WorkspaceConcurrencyLimiter uses Redis directly; its keys were not traced",
+        "Which module registers which QueueConsumer or EventBus listener is not drawn; they are discovered at startup",
+        "SystemSchedulers handlers registered by other modules (wb_config_drift, wb_host_reverify) and the SQL bodies of the private.enqueue_* and wb_housekeeping calls were not read",
+        "JobsConfig (JOBS_CONFIG, routes and limits) and BullmqTransport are providers wired into every box here and have no box of their own",
+        "WORKER_MODE decides whether the workers run in a process; poller start-up per mode was not traced"
+      ]
+    }
+  ]
+}

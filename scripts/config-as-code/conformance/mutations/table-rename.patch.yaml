@@ -1,0 +1,26 @@
+name: table-rename
+kind: table
+change: rename
+description: parkings becomes bays, with its files
+edits:
+  - op: move_file
+    file: tables/parkings/table.yaml
+    to: tables/bays/table.yaml
+  - op: move_file
+    file: tables/parkings/access.yaml
+    to: tables/bays/access.yaml
+  - op: set
+    file: tables/bays/table.yaml
+    path: key
+    value: bays
+  - op: journal
+    entry:
+      kind: table
+      from: parkings
+      to: bays
+expect:
+  - op: rename
+    kind: table
+    key: bays
+    fromKey: parkings
+    verdict: safe

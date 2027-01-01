@@ -1,0 +1,342 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Scenario 1 sequence: firing assign",
+    "subtitle": "The user path of POST /runs/:runId/transitions/assign for the Sample Ops work order",
+    "output": "01-work-order-fire-transition.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    },
+    "viewBox": [
+      1080,
+      696
+    ],
+    "column_fit": "spread"
+  },
+  "participants": [
+    {
+      "id": "caller",
+      "type": "external",
+      "label": "Caller",
+      "sublabel": "dispatcher",
+      "sources": [
+        {
+          "path": "examples/sample-ops/workflows/work_order/transitions/assign.yaml",
+          "line": 10,
+          "end_line": 11,
+          "label": "allowedRoles dispatcher"
+        }
+      ]
+    },
+    {
+      "id": "controller",
+      "type": "backend",
+      "label": "Controller",
+      "sublabel": "transitions API",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/transitions/transitions.controller.ts",
+          "line": 43,
+          "end_line": 55,
+          "label": "fire"
+        },
+        {
+          "path": "apps/server/src/modules/engine/engine.service.ts",
+          "line": 89,
+          "end_line": 91,
+          "label": "engine.fire"
+        }
+      ]
+    },
+    {
+      "id": "pipeline",
+      "type": "backend",
+      "label": "Pipeline",
+      "sublabel": "fire, stages",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.service.ts",
+          "line": 397,
+          "end_line": 398,
+          "label": "mayFire"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/stages/checks.stage.ts",
+          "line": 208,
+          "end_line": 245,
+          "label": "checksStage"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/may-fire.ts",
+          "line": 35,
+          "end_line": 39,
+          "label": "user trigger"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "type": "security",
+      "label": "Access",
+      "sublabel": "stage 1",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/stages/access.stage.ts",
+          "line": 32,
+          "end_line": 65,
+          "label": "accessStage"
+        },
+        {
+          "path": "examples/sample-ops/workflows/work_order/transitions/assign.yaml",
+          "line": 10,
+          "end_line": 19,
+          "label": "roles, fourEyes null"
+        }
+      ]
+    },
+    {
+      "id": "commit",
+      "type": "backend",
+      "label": "Commit",
+      "sublabel": "stage 5",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/stages/commit.stage.ts",
+          "line": 111,
+          "end_line": 124,
+          "label": "commitStage"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/stages/commit.stage.ts",
+          "line": 227,
+          "end_line": 239,
+          "label": "status write"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/stages/commit.stage.ts",
+          "line": 251,
+          "end_line": 262,
+          "label": "applyMove"
+        }
+      ]
+    },
+    {
+      "id": "hooks",
+      "type": "messagebus",
+      "label": "Hooks",
+      "sublabel": "order 10, 20, 30",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-move.ts",
+          "line": 134,
+          "end_line": 182,
+          "label": "applyMove and hooks"
+        },
+        {
+          "path": "apps/server/src/modules/engine/timers/timers.service.ts",
+          "line": 130,
+          "end_line": 139,
+          "label": "schedule hook"
+        },
+        {
+          "path": "apps/server/src/modules/engine/automation/outbox.ts",
+          "line": 176,
+          "end_line": 215,
+          "label": "OutboxRunMoveHook"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "rows and runs",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/stages/commit.stage.ts",
+          "line": 199,
+          "end_line": 204,
+          "label": "row version read"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-move.ts",
+          "line": 160,
+          "end_line": 176,
+          "label": "run_history insert"
+        }
+      ]
+    },
+    {
+      "id": "notify",
+      "type": "messagebus",
+      "label": "Notify job",
+      "sublabel": "needs to, title",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/automation/handlers/notify.handler.ts",
+          "line": 67,
+          "end_line": 74,
+          "label": "required config"
+        },
+        {
+          "path": "examples/sample-ops/workflows/work_order/workflow.yaml",
+          "line": 65,
+          "end_line": 83,
+          "label": "emitter on assign"
+        }
+      ]
+    },
+    {
+      "id": "jobs",
+      "type": "messagebus",
+      "label": "Fire job",
+      "sublabel": "not this path",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/fire-transition.handler.ts",
+          "line": 93,
+          "end_line": 104,
+          "label": "perform calls fire"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "from": "caller",
+      "to": "controller",
+      "y": 166,
+      "label": "POST transitions/assign",
+      "variant": "emphasis"
+    },
+    {
+      "from": "controller",
+      "to": "pipeline",
+      "y": 195,
+      "label": "engine.fire(run, assign)",
+      "variant": "emphasis"
+    },
+    {
+      "from": "pipeline",
+      "to": "db",
+      "y": 224,
+      "label": "load run, row; canRead",
+      "variant": "default"
+    },
+    {
+      "from": "pipeline",
+      "to": "access",
+      "y": 253,
+      "label": "stage 1: role dispatcher",
+      "variant": "security"
+    },
+    {
+      "from": "access",
+      "to": "db",
+      "y": 282,
+      "label": "row view and edit scope",
+      "variant": "default"
+    },
+    {
+      "from": "access",
+      "to": "pipeline",
+      "y": 311,
+      "label": "ok, or 403 role / scope",
+      "variant": "return"
+    },
+    {
+      "from": "pipeline",
+      "to": "commit",
+      "y": 340,
+      "label": "stages 2-4b: none declared",
+      "variant": "default"
+    },
+    {
+      "from": "commit",
+      "to": "db",
+      "y": 369,
+      "label": "lock row, run; status = assigned",
+      "variant": "emphasis"
+    },
+    {
+      "from": "commit",
+      "to": "hooks",
+      "y": 398,
+      "label": "applyMove: run, history, hooks",
+      "variant": "emphasis"
+    },
+    {
+      "from": "hooks",
+      "to": "db",
+      "y": 427,
+      "label": "run_timers, queue_outbox",
+      "variant": "default"
+    },
+    {
+      "from": "commit",
+      "to": "pipeline",
+      "y": 456,
+      "label": "committed",
+      "variant": "return"
+    },
+    {
+      "from": "pipeline",
+      "to": "controller",
+      "y": 485,
+      "label": "TransitionResult",
+      "variant": "return"
+    },
+    {
+      "from": "controller",
+      "to": "caller",
+      "y": 514,
+      "label": "200 committed: true",
+      "variant": "return"
+    },
+    {
+      "from": "hooks",
+      "to": "notify",
+      "y": 543,
+      "label": "emitter job (async)",
+      "variant": "dashed"
+    },
+    {
+      "from": "jobs",
+      "to": "pipeline",
+      "y": 572,
+      "label": "fallback / timer: same fire()",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Order of the user path",
+      "items": [
+        "Load and canRead, run status, key availability and mayFire('user') come before stage 1.",
+        "Then access, input, checks, pre-calls, post checks, transforms, and the commit."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Stated unknowns",
+      "items": [
+        "The assign emitter config declares title, body and to (role technician), which the notify handler requires (config.to kind and value, config.title); delivery to the technician was not run here.",
+        "fire_transition.handler.ts serves the fallback and timer triggers; the package declares neither for work_order."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "After the commit",
+      "items": [
+        "notifyAfterCommit and runAutomatic run outside the transaction; no automatic transition is declared."
+      ]
+    }
+  ]
+}

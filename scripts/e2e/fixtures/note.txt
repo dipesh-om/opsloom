@@ -1,0 +1,3 @@
+Handover note
+Vehicle handed over at 10:15, odometer 42100, fuel 60%.
+Keys: 2. Documents: RC, insurance.

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "globalEnv": [
+    "NEXT_PUBLIC_BUILDER_URL",
+    "NEXT_PUBLIC_OPS_URL",
+    "NEXT_PUBLIC_ADMIN_URL",
+    "NEXT_PUBLIC_COOKIE_DOMAIN",
+    "NEXT_PUBLIC_PLATFORM_URL",
+    "WB_RELEASE_BUILD"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+    },
+    "typecheck": {
+      "dependsOn": ["^typecheck"]
+    },
+    "lint": {},
+    "test": {
+      "cache": false,
+      "passThroughEnv": ["WB_TEST_REDIS_PORT"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

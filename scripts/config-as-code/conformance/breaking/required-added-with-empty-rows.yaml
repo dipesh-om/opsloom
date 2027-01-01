@@ -1,0 +1,18 @@
+name: required-added-with-empty-rows
+code: required_violations
+description: vehicles.seats becomes required while two vehicles have no value
+seed:
+  tables:
+    vehicles:
+      - reg_no: KA01AB1001
+      - reg_no: KA01AB1002
+patch:
+  - op: set
+    file: tables/vehicles/table.yaml
+    path: columns[key=seats].required
+    value: true
+expect:
+  verdict: blocks
+  code: required_violations
+  count: 2
+  unchanged: true

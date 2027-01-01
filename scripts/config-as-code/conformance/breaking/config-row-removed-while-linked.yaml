@@ -1,0 +1,20 @@
+name: config-row-removed-while-linked
+code: config_row_linked
+description: the slab_premium scheme row is removed while two vehicles link to it
+seed:
+  tables:
+    vehicles:
+      - reg_no: KA01AB1001
+        scheme: slab_premium
+      - reg_no: KA01AB1002
+        scheme: slab_premium
+patch:
+  - op: remove
+    file: tables/fee_schemes/rows.yaml
+    path: rows[scheme=slab_premium]
+expect:
+  verdict: blocks
+  code: config_row_linked
+  count: 2
+  hint: "archived: true"
+  unchanged: true

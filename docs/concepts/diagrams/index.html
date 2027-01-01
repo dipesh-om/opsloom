@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagrams</title>
+<style>
+:root { --bg: #ffffff; --fg: #1a1d21; --muted: #5b6470; --accent: #2a5bd7; --line: #d9dde3; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14171a; --fg: #e6e8eb; --muted: #9aa3ad; --accent: #7aa2ff; --line: #2c3239; } }
+body { margin: 0 auto; max-width: 52rem; padding: 2rem 1rem; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
+h1 { margin-top: 0; }
+h2 { border-bottom: 1px solid var(--line); padding-bottom: .25rem; }
+ul { list-style: none; padding: 0; }
+li { margin: .75rem 0; }
+a { color: var(--accent); }
+p { margin: .1rem 0 0; color: var(--muted); }
+.type { color: var(--muted); font-size: .85em; border: 1px solid var(--line); border-radius: 4px; padding: 0 .35em; margin-left: .35em; }
+</style>
+</head>
+<body>
+<h1>Diagrams</h1>
+<ul>
+<li><a href="connectors-and-inflow.html"><strong>How outside data reaches a table, and how a connector call goes out</strong></a> <span class="type">dataflow</span></li>
+<li><a href="config-as-code.html"><strong>How config as code plans and applies a package</strong></a> <span class="type">architecture</span></li>
+<li><a href="environments.html"><strong>How an environment file points the CLI at a workspace</strong></a> <span class="type">architecture</span></li>
+<li><a href="workspaces-and-tenancy.html"><strong>How one workspace is kept apart from another</strong></a> <span class="type">architecture</span></li>
+<li><a href="tables-and-columns.html"><strong>From a designer&#39;s request to a real Postgres table</strong></a> <span class="type">dataflow</span></li>
+<li><a href="access-and-masking.html"><strong>Who may see what: access, masking and reveal</strong></a> <span class="type">workflow</span></li>
+<li><a href="workflows-and-transitions.html"><strong>What happens when a workflow run changes state</strong></a> <span class="type">workflow</span></li>
+<li><a href="forms.html"><strong>Forms: from definition to checked row</strong></a> <span class="type">dataflow</span></li>
+<li><a href="functions.html"><strong>Functions: one call from bindings to audit</strong></a> <span class="type">sequence</span></li>
+<li><a href="rules.html"><strong>Rules</strong></a> <span class="type">architecture</span><p>How a rule is saved, published, run and recomputed</p></li>
+<li><a href="reports.html"><strong>How a report definition becomes rows you can read</strong></a> <span class="type">dataflow</span></li>
+<li><a href="ledger-and-payments.html"><strong>How money reaches the ledger</strong></a> <span class="type">dataflow</span></li>
+<li><a href="ledger-posting.html"><strong>How one entry is posted</strong></a> <span class="type">sequence</span></li>
+<li><a href="ledger-workflow-post.html"><strong>How a workflow posts to the ledger</strong></a> <span class="type">workflow</span></li>
+<li><a href="ledger-manual-requests.html"><strong>The life of a manual ledger request</strong></a> <span class="type">lifecycle</span></li>
+<li><a href="ledger-cutover.html"><strong>From opening balances to cut-over</strong></a> <span class="type">workflow</span></li>
+<li><a href="ledger-payment-status.html"><strong>The status of a payment request</strong></a> <span class="type">lifecycle</span></li>
+<li><a href="ledger-payment-capture.html"><strong>How a captured payment reaches the ledger</strong></a> <span class="type">sequence</span></li>
+<li><a href="ledger-refunds.html"><strong>How a refund is made and posted</strong></a> <span class="type">sequence</span></li>
+<li><a href="ledger-reconcile.html"><strong>What the payments reconcile job does</strong></a> <span class="type">workflow</span></li>
+</ul>
+</body>
+</html>

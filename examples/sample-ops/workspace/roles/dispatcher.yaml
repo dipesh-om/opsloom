@@ -1,0 +1,11 @@
+key: dispatcher
+name: Dispatcher
+description: Plans and assigns work orders
+permissions: []
+moduleAccess:
+  - actions:
+      - create
+      - edit
+      - view
+    module: field_service
+    scopes: {}

@@ -1,0 +1,9 @@
+key: viewer
+name: Viewer
+description: Reads, edits nothing
+permissions: []
+moduleAccess:
+  - actions:
+      - view
+    module: field_service
+    scopes: {}

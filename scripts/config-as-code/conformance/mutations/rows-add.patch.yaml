@@ -1,0 +1,17 @@
+name: rows-add
+kind: rows
+change: add
+description: A new fee scheme row
+edits:
+  - op: insert
+    file: tables/fee_schemes/rows.yaml
+    path: rows
+    value:
+      daily_fee: 300
+      grace_days: 2
+      scheme: slab_economy
+expect:
+  - op: change
+    kind: rows
+    key: fee_schemes
+    verdict: safe

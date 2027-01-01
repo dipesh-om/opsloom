@@ -1,0 +1,140 @@
+{
+  ".": {
+    "BATCH_SIZE": "value",
+    "BULK_MAX": "value",
+    "COMMANDS": "array/6",
+    "ConfigError": "class/1",
+    "ControlError": "class/1",
+    "DEFAULT_OVERLAP_MINUTES": "value",
+    "DEFAULT_WINDOW_WEEKS": "value",
+    "DeltaError": "class/1",
+    "HASH_BATCH_MAX": "value",
+    "HASH_KEY_LENGTH": "value",
+    "HASH_KEY_RULE": "value",
+    "HISTORY_MAX": "value",
+    "LogError": "class/1",
+    "OVERRIDES_MAX_BYTES": "value",
+    "OVERRIDES_MAX_ENTRIES": "value",
+    "OverrideError": "class/1",
+    "QUARANTINE_LIST_DEFAULT": "value",
+    "RECON_BATCH_MAX": "value",
+    "ReconError": "class/1",
+    "RunRefused": "class/1",
+    "SourceError": "class/1",
+    "SourceRefused": "class/1",
+    "TargetError": "class/3",
+    "TargetRefused": "class/1",
+    "applyOverrides": "function/4",
+    "checkHashKey": "function/1",
+    "createLogger": "function/0",
+    "defaultDeps": "function/0",
+    "defineStep": "function/1",
+    "deltaPlan": "function/4",
+    "failureCode": "function/1",
+    "hashRow": "function/3",
+    "initControl": "function/2",
+    "isLegacyHash": "function/1",
+    "loadConfig": "function/1",
+    "loadDriver": "function/1",
+    "loadOverrides": "function/1",
+    "main": "function/1",
+    "memoryControl": "function/1",
+    "openSource": "function/2",
+    "openTarget": "function/1",
+    "paiseToRupees": "function/1",
+    "parseArgs": "function/1",
+    "pgControl": "function/2",
+    "preChecksPass": "function/3",
+    "quarantineCommand": "function/2",
+    "recordSkip": "function/5",
+    "rowIdFor": "function/3",
+    "runChecks": "function/3",
+    "runGraph": "function/2",
+    "runMigration": "function/2",
+    "shiftTimestampText": "function/2",
+    "summary": "function/3",
+    "validateChecks": "function/1",
+    "validateGraph": "function/1",
+    "writeHtmlReport": "function/4"
+  },
+  "./cli": {
+    "COMMANDS": "array/6",
+    "defaultDeps": "function/0",
+    "main": "function/1",
+    "parseArgs": "function/1"
+  },
+  "./config": {
+    "ConfigError": "class/1",
+    "loadConfig": "function/1"
+  },
+  "./control": {
+    "ControlError": "class/1",
+    "HASH_BATCH_MAX": "value",
+    "QUARANTINE_LIST_DEFAULT": "value",
+    "RECON_BATCH_MAX": "value",
+    "initControl": "function/2",
+    "memoryControl": "function/1",
+    "pgControl": "function/2"
+  },
+  "./delta": {
+    "DEFAULT_OVERLAP_MINUTES": "value",
+    "DEFAULT_WINDOW_WEEKS": "value",
+    "DeltaError": "class/1",
+    "HASH_KEY_LENGTH": "value",
+    "HASH_KEY_RULE": "value",
+    "checkHashKey": "function/1",
+    "deltaPlan": "function/4",
+    "hashRow": "function/3",
+    "isLegacyHash": "function/1",
+    "shiftTimestampText": "function/2"
+  },
+  "./graph": {
+    "runGraph": "function/2",
+    "validateGraph": "function/1"
+  },
+  "./log": {
+    "LogError": "class/1",
+    "createLogger": "function/0"
+  },
+  "./quarantine": {
+    "OVERRIDES_MAX_BYTES": "value",
+    "OVERRIDES_MAX_ENTRIES": "value",
+    "OverrideError": "class/1",
+    "applyOverrides": "function/4",
+    "loadOverrides": "function/1",
+    "quarantineCommand": "function/2",
+    "recordSkip": "function/5"
+  },
+  "./recon": {
+    "ReconError": "class/1",
+    "preChecksPass": "function/3",
+    "runChecks": "function/3",
+    "summary": "function/3",
+    "writeHtmlReport": "function/4"
+  },
+  "./run": {
+    "RunRefused": "class/1",
+    "failureCode": "function/1",
+    "paiseToRupees": "function/1",
+    "rowIdFor": "function/3",
+    "runMigration": "function/2"
+  },
+  "./sources": {
+    "BATCH_SIZE": "value",
+    "SourceError": "class/1",
+    "SourceRefused": "class/1",
+    "loadDriver": "function/1",
+    "openSource": "function/2"
+  },
+  "./step": {
+    "defineStep": "function/1",
+    "validateChecks": "function/1"
+  },
+  "./target": {
+    "BULK_MAX": "value",
+    "HISTORY_MAX": "value",
+    "TargetError": "class/3",
+    "TargetRefused": "class/1",
+    "openTarget": "function/1"
+  }
+}

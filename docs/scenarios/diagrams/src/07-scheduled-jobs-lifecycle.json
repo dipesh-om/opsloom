@@ -1,0 +1,261 @@
+{
+  "schema_version": 2,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Scenario 7 lifecycle: a job in the ledger",
+    "subtitle": "jobs.status pending, failed, done or dead, with the in-flight phase between attempts",
+    "output": "07-scheduled-jobs-lifecycle.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "lanes": [
+    {
+      "id": "main",
+      "label": "Job attempt"
+    },
+    {
+      "id": "retry",
+      "label": "Waiting to retry"
+    },
+    {
+      "id": "terminal",
+      "label": "Dead"
+    }
+  ],
+  "states": [
+    {
+      "id": "pending",
+      "type": "start",
+      "label": "Pending",
+      "sublabel": "status and phase pending",
+      "tag": "queued",
+      "lane": "main",
+      "col": 0,
+      "sources": [
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 1172,
+          "end_line": 1182,
+          "label": "jobs defaults"
+        },
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 1200,
+          "end_line": 1201,
+          "label": "phase and status checks"
+        }
+      ]
+    },
+    {
+      "id": "in_flight",
+      "type": "active",
+      "label": "In flight",
+      "sublabel": "phase set by prepare",
+      "tag": "attempt",
+      "lane": "main",
+      "col": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 494,
+          "end_line": 531,
+          "label": "preparePhase"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/three-phase.ts",
+          "line": 54,
+          "end_line": 54,
+          "label": "JobPhase"
+        }
+      ]
+    },
+    {
+      "id": "done",
+      "type": "success",
+      "label": "Done",
+      "sublabel": "status and phase done",
+      "tag": "final",
+      "lane": "main",
+      "col": 3,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 645,
+          "end_line": 650,
+          "label": "finish to done"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 404,
+          "end_line": 407,
+          "label": "single-phase to done"
+        }
+      ]
+    },
+    {
+      "id": "failed",
+      "type": "waiting",
+      "label": "Failed",
+      "sublabel": "run_after = now + delay",
+      "tag": "backoff",
+      "lane": "retry",
+      "col": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 804,
+          "end_line": 810,
+          "label": "failed with run_after"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/finish-retry.ts",
+          "line": 7,
+          "end_line": 14,
+          "label": "FinishRetry"
+        },
+        {
+          "path": "apps/server/src/modules/engine/jobs/retry-policy.ts",
+          "line": 16,
+          "end_line": 22,
+          "label": "policyDelay"
+        }
+      ]
+    },
+    {
+      "id": "dead",
+      "type": "failure",
+      "label": "Dead",
+      "sublabel": "dead_reason set, DLQ copy",
+      "tag": "dead letter",
+      "lane": "terminal",
+      "col": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 758,
+          "end_line": 779,
+          "label": "dead decision and update"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/finish-retry.ts",
+          "line": 16,
+          "end_line": 24,
+          "label": "FinishDead"
+        },
+        {
+          "path": "apps/server/src/modules/platform/dlq.service.ts",
+          "line": 51,
+          "end_line": 101,
+          "label": "replay"
+        }
+      ]
+    },
+    {
+      "id": "alert",
+      "type": "external",
+      "label": "WbDeadJobs alert",
+      "sublabel": "warning after 5 minutes",
+      "tag": "alerts.yml",
+      "lane": "terminal",
+      "col": 3,
+      "sources": [
+        {
+          "path": "ops/prometheus/alerts.yml",
+          "line": 19,
+          "end_line": 30,
+          "label": "WbDeadJobs"
+        },
+        {
+          "path": "ops/prometheus/alerts.yml",
+          "line": 32,
+          "end_line": 42,
+          "label": "WbCronFailed"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t-prepare",
+      "from": "pending",
+      "to": "in_flight",
+      "label": "prepare",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t-finish",
+      "from": "in_flight",
+      "to": "done",
+      "label": "finish ok",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t-fail",
+      "from": "in_flight",
+      "to": "failed",
+      "label": "throw or FinishRetry",
+      "variant": "default"
+    },
+    {
+      "id": "t-retry",
+      "from": "failed",
+      "to": "in_flight",
+      "label": "redelivered",
+      "variant": "default"
+    },
+    {
+      "id": "t-dead",
+      "from": "in_flight",
+      "to": "dead",
+      "label": "max_attempts or permanent",
+      "variant": "security"
+    },
+    {
+      "id": "t-replay",
+      "from": "dead",
+      "to": "pending",
+      "label": "replay or retry",
+      "variant": "dashed"
+    },
+    {
+      "id": "t-alert",
+      "from": "dead",
+      "to": "alert",
+      "label": "wb_jobs_total dead",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Retry rule",
+      "items": [
+        "Failure number n waits max(backoffSeconds(n), Retry-After); the exponential jitter is capped at 3600 s, a fixed or Retry-After delay is not.",
+        "A post-action retry policy can replace the backoff (replaceBackoff); no policy leaves the delay to the runner."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Ways to die",
+      "items": [
+        "dead_reason values read in the runner: max_attempts, max_age, dead_job, permanent, reconcile_failed, no_consumer.",
+        "A pause (RetryLaterError that does not count) re-sends the message and records no failure."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Not drawn or not traced",
+      "items": [
+        "The reconcile phase and the stale-finish discard path.",
+        "Whether the invoke job of daily_digest runs three-phase or single-phase; a single-phase job goes straight from claimed to done.",
+        "Replay of a failed (not dead) job also cancels its queued copy; only the dead path is drawn."
+      ]
+    }
+  ]
+}

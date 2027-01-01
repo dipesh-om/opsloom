@@ -1,0 +1,1913 @@
+[
+  {
+    "name": "date: now and today come from the call clock",
+    "code": "(i, h) => ({ now: h.date.now(), today: h.date.today() })",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "now": {
+          "type": "string",
+          "x-wb-type": "datetime",
+          "format": "date-time"
+        },
+        "today": {
+          "type": "string",
+          "x-wb-type": "date",
+          "format": "date"
+        }
+      },
+      "required": [
+        "now",
+        "today"
+      ]
+    },
+    "now": "2026-09-27T23:59:59.999Z",
+    "expect": {
+      "ok": true,
+      "output": {
+        "now": "2026-09-27T23:59:59.999Z",
+        "today": "2026-09-27"
+      }
+    }
+  },
+  {
+    "name": "date: addMonths clamps to the month end; endOfMonth knows leap years",
+    "code": "(i, h) => [\n    h.date.addMonths('2026-01-31', 1), h.date.addMonths('2024-01-31', 1), h.date.addMonths('2026-03-31', -1),\n    h.date.addMonths('2026-12-31', 2), h.date.endOfMonth('2026-02-10'), h.date.endOfMonth('2028-02-01'),\n    h.date.endOfMonth('2100-02-01'), h.date.startOfMonth('2026-09-27T10:00:00Z')]",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": "array",
+      "x-wb-type": "list",
+      "items": {
+        "type": "string",
+        "x-wb-type": "date",
+        "format": "date"
+      }
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": [
+        "2026-02-28",
+        "2024-02-29",
+        "2026-02-28",
+        "2027-02-28",
+        "2026-02-28",
+        "2028-02-29",
+        "2100-02-28",
+        "2026-09-01"
+      ]
+    }
+  },
+  {
+    "name": "date: addDays across month and year ends, instants normalised to UTC",
+    "code": "(i, h) => [\n    h.date.addDays('2026-12-31', 1), h.date.addDays('2026-03-01', -1), h.date.addDays('2026-09-27T10:30:00+05:30', 1)]",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": "array",
+      "x-wb-type": "list",
+      "items": {
+        "type": "string",
+        "x-wb-type": "text"
+      }
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": [
+        "2027-01-01",
+        "2026-02-28",
+        "2026-09-28T05:00:00.000Z"
+      ]
+    }
+  },
+  {
+    "name": "date: diffDays and isBefore in UTC",
+    "code": "(i, h) => ({\n    d1: h.date.diffDays('2026-10-01', '2026-09-27'), d2: h.date.diffDays('2026-01-01', '2025-01-01'), d3: h.date.diffDays('2024-03-01', '2024-02-01'),\n    b1: h.date.isBefore('2026-09-27', '2026-09-27T00:00:01Z'), b2: h.date.isBefore('2026-09-27T05:30:00+05:30', '2026-09-27') })",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "d1": {
+          "type": "number",
+          "x-wb-type": "number"
+        },
+        "d2": {
+          "type": "number",
+          "x-wb-type": "number"
+        },
+        "d3": {
+          "type": "number",
+          "x-wb-type": "number"
+        },
+        "b1": {
+          "type": "boolean",
+          "x-wb-type": "boolean"
+        },
+        "b2": {
+          "type": "boolean",
+          "x-wb-type": "boolean"
+        }
+      },
+      "required": [
+        "d1",
+        "d2",
+        "d3",
+        "b1",
+        "b2"
+      ]
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": {
+        "d1": 4,
+        "d2": 365,
+        "d3": 29,
+        "b1": true,
+        "b2": false
+      }
+    }
+  },
+  {
+    "name": "date: parse and format",
+    "code": "(i, h) => [\n    h.date.parse('2026-02-30'), h.date.parse('2026-09-27T10:30:00+05:30'), h.date.parse('2026-09-27'), h.date.parse('27/09/2026'),\n    h.date.format('2026-09-07', 'MMM D, YYYY'), h.date.format('2026-09-07', 'DD/MM/YYYY'), h.date.format('2026-12-31T23:30:00-01:00', 'YYYY-MM-DD')]",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": "array",
+      "x-wb-type": "list",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "x-wb-type": "text"
+      }
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": [
+        null,
+        "2026-09-27T05:00:00.000Z",
+        "2026-09-27",
+        null,
+        "Sep 7, 2026",
+        "07/09/2026",
+        "2027-01-01"
+      ]
+    }
+  },
+  {
+    "name": "date: VM local time is UTC; the clock and Math.random are locked",
+    "code": "() => {\n    const msg = (f) => { try { f(); return 'leak'; } catch (e) { return e.message; } };\n    return [msg(() => Date.now()), msg(() => new Date()), msg(() => Math.random()), new Date(2026, 0, 31).toISOString(),\n      new Date('2026-01-01T05:00').getHours(), new Date(0).getTimezoneOffset(), Date.UTC(2026, 1, 29) === Date.UTC(2026, 2, 1)];\n  }",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": "array",
+      "x-wb-type": "list"
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": [
+        "Use h.date.now()",
+        "Use h.date.now()",
+        "Use h.date.now()",
+        "2026-01-31T00:00:00.000Z",
+        5,
+        0,
+        true
+      ]
+    }
+  },
+  {
+    "name": "date: an invalid date is a function_error",
+    "code": "(i, h) => h.date.addDays('2026-13-01', 1)",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ],
+      "x-wb-type": "object"
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": false,
+      "code": "function_error"
+    }
+  },
+  {
+    "name": "math: rounding edges",
+    "code": "(i, h) => [\n    h.math.round(1.005, 2), h.math.round(-2.5), h.math.round(2.5), h.math.round(-0.5), h.math.round(1.45, 1),\n    h.math.round(0.285, 2), h.math.round(1234.5678, -2), h.math.round(-1.005, 2), h.math.round(-0.004, 2), Math.round(-2.5)]",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": "array",
+      "x-wb-type": "list",
+      "items": {
+        "type": "number",
+        "x-wb-type": "number"
+      }
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": [
+        1.01,
+        -3,
+        3,
+        -1,
+        1.5,
+        0.29,
+        1200,
+        -1.01,
+        0,
+        -2
+      ]
+    }
+  },
+  {
+    "name": "math: number to text is identical (toFixed, toExponential, shortest round-trip)",
+    "code": "() => [\n    String(0.1 + 0.2), String(1e21), String(1 / 3), String(-0), String(5e-7), (25).toString(2), (0.000001234).toExponential(2),\n    (1234.5678).toFixed(2), (1.005).toFixed(2), (0.5).toFixed(0), (1.5).toFixed(0), (2.5).toFixed(0)]",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": "array",
+      "x-wb-type": "list",
+      "items": {
+        "type": "string",
+        "x-wb-type": "text"
+      }
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": [
+        "0.30000000000000004",
+        "1e+21",
+        "0.3333333333333333",
+        "0",
+        "5e-7",
+        "11001",
+        "1.23e-6",
+        "1234.57",
+        "1.00",
+        "1",
+        "2",
+        "3"
+      ]
+    }
+  },
+  {
+    "name": "math: sum, avg, min, max, clamp (null for empty lists)",
+    "code": "(i, h) => ({\n    sum: h.math.sum([0.1, 0.2]), sumEmpty: h.math.sum([]), avg: h.math.avg([1, 2, 4]), avgEmpty: h.math.avg([]),\n    min: h.math.min([3, -1, 2]), maxEmpty: h.math.max([]), hi: h.math.clamp(15, 0, 10), lo: h.math.clamp(-5, 0, 10) })",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "sum": {
+          "type": "number",
+          "x-wb-type": "number"
+        },
+        "sumEmpty": {
+          "type": "number",
+          "x-wb-type": "number"
+        },
+        "avg": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-wb-type": "number"
+        },
+        "avgEmpty": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-wb-type": "number"
+        },
+        "min": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-wb-type": "number"
+        },
+        "maxEmpty": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-wb-type": "number"
+        },
+        "hi": {
+          "type": "number",
+          "x-wb-type": "number"
+        },
+        "lo": {
+          "type": "number",
+          "x-wb-type": "number"
+        }
+      },
+      "required": [
+        "sum",
+        "sumEmpty",
+        "avg",
+        "avgEmpty",
+        "min",
+        "maxEmpty",
+        "hi",
+        "lo"
+      ]
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": {
+        "sum": 0.30000000000000004,
+        "sumEmpty": 0,
+        "avg": 2.3333333333333335,
+        "avgEmpty": null,
+        "min": -1,
+        "maxEmpty": null,
+        "hi": 10,
+        "lo": 0
+      }
+    }
+  },
+  {
+    "name": "math: a non-number item is a function_error",
+    "code": "(i, h) => h.math.sum([1, '2'])",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ],
+      "x-wb-type": "object"
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": false,
+      "code": "function_error"
+    }
+  },
+  {
+    "name": "math: clamp with lo > hi is a function_error",
+    "code": "(i, h) => h.math.clamp(1, 10, 0)",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ],
+      "x-wb-type": "object"
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": false,
+      "code": "function_error"
+    }
+  },
+  {
+    "name": "number: intl grouping and decimals",
+    "code": "(i, h) => [\n    h.number.format(1234567.891, { decimals: 2 }), h.number.format(-1234.5, { decimals: 0 }), h.number.format(999.999, { decimals: 2 }),\n    h.number.format(0.5), h.number.format(1e6), h.number.format(12345, { grouping: 'none', decimals: 1 })]",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": "array",
+      "x-wb-type": "list",
+      "items": {
+        "type": "string",
+        "x-wb-type": "text"
+      }
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": [
+        "1,234,567.89",
+        "-1,235",
+        "1,000.00",
+        "0.5",
+        "1,000,000",
+        "12345.0"
+      ]
+    }
+  },
+  {
+    "name": "number: Indian grouping with a currency prefix",
+    "code": "(i, h) => [\n    h.number.format(1234567, { grouping: 'indian' }), h.number.format(123456789.5, { grouping: 'indian', decimals: 2, prefix: '₹' }),\n    h.number.format(-1000, { grouping: 'indian', prefix: '₹' }), h.number.format(100, { grouping: 'indian' }), h.number.format(100000, { grouping: 'indian' })]",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": "array",
+      "x-wb-type": "list",
+      "items": {
+        "type": "string",
+        "x-wb-type": "text"
+      }
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": [
+        "12,34,567",
+        "₹12,34,56,789.50",
+        "-₹1,000",
+        "100",
+        "1,00,000"
+      ]
+    }
+  },
+  {
+    "name": "number: parse accepts ASCII digits with commas only",
+    "code": "(i, h) => [\n    h.number.parse('1,234.50'), h.number.parse(' -12 '), h.number.parse('1.2.3'), h.number.parse('१२३'), h.number.parse(42),\n    h.number.parse('.5'), h.number.parse('-0'), h.number.parse('1e3')]",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": "array",
+      "x-wb-type": "list",
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "x-wb-type": "number"
+      }
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": [
+        1234.5,
+        -12,
+        null,
+        null,
+        null,
+        0.5,
+        0,
+        null
+      ]
+    }
+  },
+  {
+    "name": "number: no Intl; locale methods are locale-independent",
+    "code": "() => [typeof Intl, (1234567.891).toLocaleString('en-IN'), Math.sign('a'.localeCompare('B')), ['b', 'a', 'B', 'ä'].sort()]",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": "array",
+      "x-wb-type": "list"
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": [
+        "undefined",
+        "1234567.891",
+        1,
+        [
+          "B",
+          "a",
+          "b",
+          "ä"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "string: full Unicode case mapping",
+    "code": "(i, h) => [\n    h.string.upper('straße'), h.string.lower('İstanbul'), h.string.upper('ﬁ'), h.string.lower('ΣΑΣ'), h.string.upper('ǆ'),\n    h.string.lower('ÀÉÎ'), h.string.contains('Straße', 'STRASSE', { ci: true }), h.string.contains('Hello World', 'WORLD', { ci: true })]",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": "array",
+      "x-wb-type": "list"
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": [
+        "STRASSE",
+        "i̇stanbul",
+        "FI",
+        "σας",
+        "Ǆ",
+        "àéî",
+        false,
+        true
+      ]
+    }
+  },
+  {
+    "name": "string: slug, trim and pad",
+    "code": "(i, h) => [\n    h.string.slug('Crème Brûlée!'), h.string.slug('  Déjà Vu -- 2026 '), h.string.trim('\\u00a0 hi \\n'), h.string.pad('7', 3, '0'),\n    h.string.pad('ab', 5, '-', 'end'), h.string.pad('abc', 2)]",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": "array",
+      "x-wb-type": "list",
+      "items": {
+        "type": "string",
+        "x-wb-type": "text"
+      }
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": [
+        "creme-brulee",
+        "deja-vu-2026",
+        "hi",
+        "007",
+        "ab---",
+        "abc"
+      ]
+    }
+  },
+  {
+    "name": "string: template fills paths in one pass",
+    "code": "(i, h) => [\n    h.string.template('Hi {{ name }}, you owe {{amount}} for {{items.0.sku}}{{missing}}!', i),\n    h.string.template('{{a}}', { a: '{{b}}', b: 'x' }), h.string.template('{{o}}', { o: { x: 1 } }), h.string.template('[{{n}}]', { n: null })]",
+    "input": {
+      "name": "Asha",
+      "amount": 12.5,
+      "items": [
+        {
+          "sku": "A-1"
+        }
+      ]
+    },
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "x-wb-type": "text"
+        },
+        "amount": {
+          "type": "number",
+          "x-wb-type": "number"
+        },
+        "items": {
+          "type": "array",
+          "x-wb-type": "list",
+          "items": {
+            "type": "object",
+            "x-wb-type": "object",
+            "properties": {
+              "sku": {
+                "type": "string",
+                "x-wb-type": "text"
+              }
+            },
+            "required": [
+              "sku"
+            ]
+          }
+        }
+      },
+      "required": [
+        "name",
+        "amount",
+        "items"
+      ]
+    },
+    "outputSchema": {
+      "type": "array",
+      "x-wb-type": "list",
+      "items": {
+        "type": "string",
+        "x-wb-type": "text"
+      }
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": [
+        "Hi Asha, you owe 12.5 for A-1!",
+        "{{b}}",
+        "{\"x\":1}",
+        "[]"
+      ]
+    }
+  },
+  {
+    "name": "string: a non-string argument is a function_error",
+    "code": "(i, h) => h.string.upper(5)",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ],
+      "x-wb-type": "object"
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": false,
+      "code": "function_error"
+    }
+  },
+  {
+    "name": "json: get through own properties, pick and omit",
+    "code": "(i, h) => ({\n    a: h.json.get(i, 'a.b.1'), b: h.json.get(i, ['a', 'b', 0]), c: h.json.get(i, 'a.x', 'dflt'), d: h.json.get(i, '__proto__', 'safe'),\n    e: h.json.get(i, 'a.b.length', -1), f: h.json.get(i, 'a.toString', 'own-only'), p: h.json.pick({ a: 1, b: 2, c: 3 }, ['a', 'c', 'z']), o: h.json.omit({ a: 1, b: 2, c: 3 }, ['b']) })",
+    "input": {
+      "a": {
+        "b": [
+          10,
+          20
+        ]
+      }
+    },
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "a": {
+          "type": "object",
+          "x-wb-type": "object",
+          "properties": {
+            "b": {
+              "type": "array",
+              "x-wb-type": "list",
+              "items": {
+                "type": "number",
+                "x-wb-type": "number"
+              }
+            }
+          },
+          "required": [
+            "b"
+          ]
+        }
+      },
+      "required": [
+        "a"
+      ]
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ],
+      "x-wb-type": "object"
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": {
+        "a": 20,
+        "b": 10,
+        "c": "dflt",
+        "d": "safe",
+        "e": 2,
+        "f": "own-only",
+        "p": {
+          "a": 1,
+          "c": 3
+        },
+        "o": {
+          "a": 1,
+          "c": 3
+        }
+      }
+    }
+  },
+  {
+    "name": "json: merge replaces arrays and skips prototype keys; clone is deep",
+    "code": "(i, h) => {\n    const merged = h.json.merge({ a: { x: 1, y: [1, 2] }, k: 1 }, { a: { y: [3], z: 2 }, k: null });\n    const guarded = h.json.merge({ a: 1 }, JSON.parse('{\"__proto__\": {\"polluted\": true}, \"b\": 2}'));\n    const copy = h.json.clone(i); copy.list[0].v = 99;\n    return { merged, guarded, clean: ({}).polluted === undefined, orig: i.list[0].v, copy: copy.list[0].v };\n  }",
+    "input": {
+      "list": [
+        {
+          "v": 1
+        }
+      ]
+    },
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "list": {
+          "type": "array",
+          "x-wb-type": "list",
+          "items": {
+            "type": "object",
+            "x-wb-type": "object",
+            "properties": {
+              "v": {
+                "type": "number",
+                "x-wb-type": "number"
+              }
+            },
+            "required": [
+              "v"
+            ]
+          }
+        }
+      },
+      "required": [
+        "list"
+      ]
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ],
+      "x-wb-type": "object"
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": {
+        "merged": {
+          "a": {
+            "x": 1,
+            "y": [
+              3
+            ],
+            "z": 2
+          },
+          "k": null
+        },
+        "guarded": {
+          "a": 1,
+          "b": 2
+        },
+        "clean": true,
+        "orig": 1,
+        "copy": 99
+      }
+    }
+  },
+  {
+    "name": "output: __proto__, constructor and prototype keys are stripped",
+    "code": "() => JSON.parse('{\"__proto__\": {\"x\": 1}, \"constructor\": {\"y\": 2}, \"a\": {\"prototype\": 3, \"b\": 4}}')",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "a": {
+          "type": "object",
+          "x-wb-type": "object",
+          "properties": {
+            "b": {
+              "type": "number",
+              "x-wb-type": "number"
+            }
+          },
+          "required": [
+            "b"
+          ]
+        }
+      },
+      "required": [
+        "a"
+      ]
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": {
+        "a": {
+          "b": 4
+        }
+      }
+    }
+  },
+  {
+    "name": "output: undefined becomes null",
+    "code": "() => undefined",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "x-wb-type": "object"
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": null
+    }
+  },
+  {
+    "name": "output: NaN and Infinity become null; undefined fields are dropped; -0 is 0",
+    "code": "() => ({ a: NaN, b: Infinity, c: undefined, d: [undefined, NaN, -0] })",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "a": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-wb-type": "number"
+        },
+        "b": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-wb-type": "number"
+        },
+        "c": {
+          "type": "number",
+          "x-wb-type": "number"
+        },
+        "d": {
+          "type": "array",
+          "x-wb-type": "list",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-wb-type": "number"
+          }
+        }
+      },
+      "required": [
+        "a",
+        "b",
+        "d"
+      ]
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": {
+        "a": null,
+        "b": null,
+        "d": [
+          null,
+          null,
+          0
+        ]
+      }
+    }
+  },
+  {
+    "name": "output: NaN where a number is required is a type_mismatch",
+    "code": "() => ({ n: 0 / 0 })",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "n": {
+          "type": "number",
+          "x-wb-type": "number"
+        }
+      },
+      "required": [
+        "n"
+      ]
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": false,
+      "code": "type_mismatch"
+    }
+  },
+  {
+    "name": "output: BigInt is a function_error",
+    "code": "() => ({ n: 10n })",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ],
+      "x-wb-type": "object"
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": false,
+      "code": "function_error"
+    }
+  },
+  {
+    "name": "output: a cyclic object is a function_error",
+    "code": "() => { const a = {}; a.self = a; return a; }",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ],
+      "x-wb-type": "object"
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": false,
+      "code": "function_error"
+    }
+  },
+  {
+    "name": "errors: an async function is a function_error",
+    "code": "async () => 1",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ],
+      "x-wb-type": "object"
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": false,
+      "code": "function_error"
+    }
+  },
+  {
+    "name": "errors: a thrown error is a function_error",
+    "code": "() => { throw new Error(\"boom\"); }",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ],
+      "x-wb-type": "object"
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": false,
+      "code": "function_error"
+    }
+  },
+  {
+    "name": "errors: code that is not a function is a function_error",
+    "code": "42",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ],
+      "x-wb-type": "object"
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": false,
+      "code": "function_error"
+    }
+  },
+  {
+    "name": "timeout: an endless loop",
+    "code": "() => { while (true) {} }",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ],
+      "x-wb-type": "object"
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": false,
+      "code": "function_timeout"
+    }
+  },
+  {
+    "name": "timeout: catastrophic regex backtracking",
+    "code": "() => /(a+)+$/.test(\"a\".repeat(40) + \"!\")",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ],
+      "x-wb-type": "object"
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": false,
+      "code": "function_timeout"
+    }
+  },
+  {
+    "name": "input: a string where a number is expected is not run",
+    "code": "() => { throw new Error(\"ran\"); }",
+    "input": {
+      "qty": "3"
+    },
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "qty": {
+          "type": "number",
+          "x-wb-type": "number"
+        }
+      },
+      "required": [
+        "qty"
+      ]
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ],
+      "x-wb-type": "object"
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": false,
+      "code": "type_mismatch"
+    }
+  },
+  {
+    "name": "input: a missing required field is not run",
+    "code": "() => { throw new Error(\"ran\"); }",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "qty": {
+          "type": "number",
+          "x-wb-type": "number"
+        }
+      },
+      "required": [
+        "qty"
+      ]
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ],
+      "x-wb-type": "object"
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": false,
+      "code": "type_mismatch"
+    }
+  },
+  {
+    "name": "output: a value outside the select options",
+    "code": "() => ({ status: \"Archived\" })",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "x-wb-type": "select",
+          "x-wb-options": [
+            "Open",
+            "Closed"
+          ],
+          "enum": [
+            "Open",
+            "Closed"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": false,
+      "code": "type_mismatch"
+    }
+  },
+  {
+    "name": "select: an option maps to a number",
+    "code": "(i) => ({ priority: i.priority, slaDays: { High: 1, Medium: 3, Low: 7 }[i.priority] })",
+    "input": {
+      "priority": "High"
+    },
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "priority": {
+          "type": "string",
+          "x-wb-type": "select",
+          "x-wb-options": [
+            "Low",
+            "Medium",
+            "High"
+          ],
+          "enum": [
+            "Low",
+            "Medium",
+            "High"
+          ]
+        }
+      },
+      "required": [
+        "priority"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "priority": {
+          "type": "string",
+          "x-wb-type": "select",
+          "x-wb-options": [
+            "Low",
+            "Medium",
+            "High"
+          ],
+          "enum": [
+            "Low",
+            "Medium",
+            "High"
+          ]
+        },
+        "slaDays": {
+          "type": "number",
+          "x-wb-type": "number"
+        }
+      },
+      "required": [
+        "priority",
+        "slaDays"
+      ]
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": {
+        "priority": "High",
+        "slaDays": 1
+      }
+    }
+  },
+  {
+    "name": "select: multi_select values",
+    "code": "(i) => ({ count: i.tags.length, hasVip: i.tags.includes(\"vip\") })",
+    "input": {
+      "tags": [
+        "vip",
+        "new"
+      ]
+    },
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "tags": {
+          "type": "array",
+          "x-wb-type": "multi_select",
+          "x-wb-options": [
+            "vip",
+            "new",
+            "churned"
+          ],
+          "items": {
+            "type": "string",
+            "x-wb-type": "select",
+            "x-wb-options": [
+              "vip",
+              "new",
+              "churned"
+            ],
+            "enum": [
+              "vip",
+              "new",
+              "churned"
+            ]
+          }
+        }
+      },
+      "required": [
+        "tags"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "count": {
+          "type": "number",
+          "x-wb-type": "number"
+        },
+        "hasVip": {
+          "type": "boolean",
+          "x-wb-type": "boolean"
+        }
+      },
+      "required": [
+        "count",
+        "hasVip"
+      ]
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": {
+        "count": 2,
+        "hasVip": true
+      }
+    }
+  },
+  {
+    "name": "select: an unknown multi_select value is an input type_mismatch",
+    "code": "(i) => ({ count: i.tags.length })",
+    "input": {
+      "tags": [
+        "vip",
+        "unknown"
+      ]
+    },
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "tags": {
+          "type": "array",
+          "x-wb-type": "multi_select",
+          "x-wb-options": [
+            "vip",
+            "new"
+          ],
+          "items": {
+            "type": "string",
+            "x-wb-type": "select",
+            "x-wb-options": [
+              "vip",
+              "new"
+            ],
+            "enum": [
+              "vip",
+              "new"
+            ]
+          }
+        }
+      },
+      "required": [
+        "tags"
+      ]
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ],
+      "x-wb-type": "object"
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": false,
+      "code": "type_mismatch"
+    }
+  },
+  {
+    "name": "select: a nullable select accepts null",
+    "code": "(i) => ({ label: i.stage === null ? \"none\" : i.stage })",
+    "input": {
+      "stage": null
+    },
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "stage": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-wb-type": "select",
+          "x-wb-options": [
+            "Lead",
+            "Won"
+          ],
+          "enum": [
+            "Lead",
+            "Won",
+            null
+          ]
+        }
+      },
+      "required": [
+        "stage"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "x-wb-type": "text"
+        }
+      },
+      "required": [
+        "label"
+      ]
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": {
+        "label": "none"
+      }
+    }
+  },
+  {
+    "name": "nullable: a null input field",
+    "code": "(i) => ({ net: i.total - (i.discount ?? 0), discount: i.discount })",
+    "input": {
+      "total": 100,
+      "discount": null
+    },
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "total": {
+          "type": "number",
+          "x-wb-type": "number"
+        },
+        "discount": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-wb-type": "number"
+        }
+      },
+      "required": [
+        "total"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "net": {
+          "type": "number",
+          "x-wb-type": "number"
+        },
+        "discount": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-wb-type": "number"
+        }
+      },
+      "required": [
+        "net"
+      ]
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": {
+        "net": 100,
+        "discount": null
+      }
+    }
+  },
+  {
+    "name": "nullable: a missing optional field is absent from the output",
+    "code": "(i) => ({ net: i.total - (i.discount ?? 0), discount: i.discount })",
+    "input": {
+      "total": 100
+    },
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "total": {
+          "type": "number",
+          "x-wb-type": "number"
+        },
+        "discount": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-wb-type": "number"
+        }
+      },
+      "required": [
+        "total"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "net": {
+          "type": "number",
+          "x-wb-type": "number"
+        },
+        "discount": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-wb-type": "number"
+        }
+      },
+      "required": [
+        "net"
+      ]
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": {
+        "net": 100
+      }
+    }
+  },
+  {
+    "name": "nullable: null where the output is not nullable is a type_mismatch",
+    "code": "() => ({ net: null })",
+    "input": {},
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {},
+      "required": []
+    },
+    "outputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "net": {
+          "type": "number",
+          "x-wb-type": "number"
+        }
+      },
+      "required": [
+        "net"
+      ]
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": false,
+      "code": "type_mismatch"
+    }
+  },
+  {
+    "name": "list: invoice lines rounded per line and in total",
+    "code": "(i, h) => {\n    const lines = i.lines.map((l) => ({ sku: l.sku, total: h.math.round(l.qty * l.price, 2) }));\n    return { lines, total: h.math.round(h.math.sum(lines.map((l) => l.total)), 2) };\n  }",
+    "input": {
+      "lines": [
+        {
+          "sku": "A",
+          "qty": 2,
+          "price": 9.99
+        },
+        {
+          "sku": "B",
+          "qty": 1,
+          "price": 0.01
+        },
+        {
+          "sku": "C",
+          "qty": 3,
+          "price": 3.25
+        }
+      ]
+    },
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "lines": {
+          "type": "array",
+          "x-wb-type": "list",
+          "items": {
+            "type": "object",
+            "x-wb-type": "object",
+            "properties": {
+              "sku": {
+                "type": "string",
+                "x-wb-type": "text"
+              },
+              "qty": {
+                "type": "number",
+                "x-wb-type": "number"
+              },
+              "price": {
+                "type": "number",
+                "x-wb-type": "number"
+              }
+            },
+            "required": [
+              "sku",
+              "qty",
+              "price"
+            ]
+          }
+        }
+      },
+      "required": [
+        "lines"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "lines": {
+          "type": "array",
+          "x-wb-type": "list",
+          "items": {
+            "type": "object",
+            "x-wb-type": "object",
+            "properties": {
+              "sku": {
+                "type": "string",
+                "x-wb-type": "text"
+              },
+              "total": {
+                "type": "number",
+                "x-wb-type": "number"
+              }
+            },
+            "required": [
+              "sku",
+              "total"
+            ]
+          }
+        },
+        "total": {
+          "type": "number",
+          "x-wb-type": "number"
+        }
+      },
+      "required": [
+        "lines",
+        "total"
+      ]
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": true,
+      "output": {
+        "lines": [
+          {
+            "sku": "A",
+            "total": 19.98
+          },
+          {
+            "sku": "B",
+            "total": 0.01
+          },
+          {
+            "sku": "C",
+            "total": 9.75
+          }
+        ],
+        "total": 29.74
+      }
+    }
+  },
+  {
+    "name": "list: a wrong item deep in an output list is a type_mismatch",
+    "code": "(i) => ({ lines: i.lines.map((l, n) => ({ sku: l.sku, total: n === 1 ? String(l.qty) : l.qty })) })",
+    "input": {
+      "lines": [
+        {
+          "sku": "A",
+          "qty": 1
+        },
+        {
+          "sku": "B",
+          "qty": 2
+        }
+      ]
+    },
+    "inputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "lines": {
+          "type": "array",
+          "x-wb-type": "list",
+          "items": {
+            "type": "object",
+            "x-wb-type": "object",
+            "properties": {
+              "sku": {
+                "type": "string",
+                "x-wb-type": "text"
+              },
+              "qty": {
+                "type": "number",
+                "x-wb-type": "number"
+              }
+            },
+            "required": [
+              "sku",
+              "qty"
+            ]
+          }
+        }
+      },
+      "required": [
+        "lines"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "x-wb-type": "object",
+      "properties": {
+        "lines": {
+          "type": "array",
+          "x-wb-type": "list",
+          "items": {
+            "type": "object",
+            "x-wb-type": "object",
+            "properties": {
+              "sku": {
+                "type": "string",
+                "x-wb-type": "text"
+              },
+              "total": {
+                "type": "number",
+                "x-wb-type": "number"
+              }
+            },
+            "required": [
+              "sku",
+              "total"
+            ]
+          }
+        }
+      },
+      "required": [
+        "lines"
+      ]
+    },
+    "now": "2026-09-27T10:00:00.000Z",
+    "expect": {
+      "ok": false,
+      "code": "type_mismatch"
+    }
+  }
+]

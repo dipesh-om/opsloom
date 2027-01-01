@@ -1,0 +1,13 @@
+tests:
+  - expect:
+      ok: true
+    input:
+      form:
+        labour_hours: 3
+    name: accepts a normal visit
+  - expect:
+      ok: false
+    input:
+      form:
+        labour_hours: 30
+    name: rejects more than a day

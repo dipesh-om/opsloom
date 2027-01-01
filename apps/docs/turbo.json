@@ -1,0 +1,11 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "dependsOn": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docs/**", "$TURBO_ROOT$/examples/sample-ops/**", "$TURBO_ROOT$/packages/cli/src/**", "$TURBO_ROOT$/packages/config-format/src/**", "$TURBO_ROOT$/scripts/docs/demo-workspace.mjs"],
+      "outputs": ["build/**", ".docusaurus/**"],
+      "env": ["DOCS_SITE_URL", "DOCS_BASE_URL"]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+name: initial-state-removed-with-runs
+code: state_removed_with_records
+description: the open state of service_flow is removed while three runs sit in it
+seed:
+  runs:
+    - workflow: service_flow
+      state: open
+      count: 3
+patch:
+  - op: remove
+    file: workflows/service_flow/workflow.yaml
+    path: states[key=open]
+  - op: delete_file
+    file: workflows/service_flow/transitions/finish.yaml
+expect:
+  verdict: blocks
+  code: state_removed_with_records
+  count: 3
+  unchanged: true

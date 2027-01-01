@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagrams</title>
+<style>
+:root { --bg: #ffffff; --fg: #1a1d21; --muted: #5b6470; --accent: #2a5bd7; --line: #d9dde3; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14171a; --fg: #e6e8eb; --muted: #9aa3ad; --accent: #7aa2ff; --line: #2c3239; } }
+body { margin: 0 auto; max-width: 52rem; padding: 2rem 1rem; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
+h1 { margin-top: 0; }
+h2 { border-bottom: 1px solid var(--line); padding-bottom: .25rem; }
+ul { list-style: none; padding: 0; }
+li { margin: .75rem 0; }
+a { color: var(--accent); }
+p { margin: .1rem 0 0; color: var(--muted); }
+.type { color: var(--muted); font-size: .85em; border: 1px solid var(--line); border-radius: 4px; padding: 0 .35em; margin-left: .35em; }
+</style>
+</head>
+<body>
+<h1>Diagrams</h1>
+<h2>Level 1: context</h2><ul>
+<li><a href="l1-context.html"><strong>L1 System Context</strong></a> <span class="type">architecture</span><p>The platform, the people who use it and the systems around it</p></li>
+</ul>
+<h2>Level 2: containers</h2><ul>
+<li><a href="l2-containers.html"><strong>L2 Containers</strong></a> <span class="type">architecture</span><p>The three Next apps, the platform server and the stores it talks to</p></li>
+<li><a href="l2-deployment.html"><strong>L2 Deployment</strong></a> <span class="type">architecture</span><p>What the repository defines for a deployment VM, its alerts and CI</p></li>
+</ul>
+<h2>Level 3: components</h2><ul>
+<li><a href="l3-server-functions.html"><strong>L3 Server: Functions</strong></a> <span class="type">architecture</span><p>Function definitions, publish gating, binding resolution and the sandbox worker pool</p></li>
+<li><a href="l3-server-rules.html"><strong>L3 Server: Rules and Birthday</strong></a> <span class="type">architecture</span><p>Rule drafts, publish checks, evaluation, comparison and recompute jobs, plus the daily birthday tick</p></li>
+<li><a href="l3-server-reports.html"><strong>L3 Server: Reports</strong></a> <span class="type">architecture</span><p>Report definitions, build and refresh jobs, the report session pool and the read path</p></li>
+<li><a href="l3-server-ledger.html"><strong>L3 Server: Ledger</strong></a> <span class="type">architecture</span><p>The single ledger writer, its API services and the modules that post through it</p></li>
+<li><a href="l3-server-engine.html"><strong>L3 Server: Engine, Transitions, Migration</strong></a> <span class="type">architecture</span><p>The engine facade, its inner modules and the modules that call or bind into it</p></li>
+<li><a href="l3-server-tables.html"><strong>L3 Server: Tables and Rows</strong></a> <span class="type">architecture</span><p>Table definitions and DDL, row writes and reads, and the ports they share with other modules</p></li>
+<li><a href="l3-server-access.html"><strong>L3 Server: Access and Tenant</strong></a> <span class="type">architecture</span><p>The global tenant guard and the access service that resolves what a caller may read and write</p></li>
+<li><a href="l3-server-forms.html"><strong>L3 Server: Forms</strong></a> <span class="type">architecture</span><p>The forms library, submission validation and the row form path</p></li>
+<li><a href="l3-server-platform.html"><strong>L3 Server: platform, health, ratelimit, idempotency</strong></a> <span class="type">architecture</span><p>NestJS modules under apps/server/src/modules and their edges to Postgres, Redis and storage</p></li>
+<li><a href="l3-server-auth-identity.html"><strong>L3 Server: auth, identity, api-keys</strong></a> <span class="type">architecture</span><p>Modules auth, identity and api-keys in apps/server: guards, Better Auth, key checks and their stores</p></li>
+<li><a href="l3-server-workspace.html"><strong>L3 Server: workspace</strong></a> <span class="type">architecture</span><p>The workspace NestJS module: routes, services, audit export consumer and its edges</p></li>
+<li><a href="l3-server-realtime.html"><strong>L3 Server: realtime and collab</strong></a> <span class="type">architecture</span><p>NestJS modules realtime and collab: gateway, access checks, notifications, edges to Postgres, Redis and storage</p></li>
+<li><a href="l3-pkg-types.html"><strong>L3 Package: @wb/types</strong></a> <span class="type">architecture</span><p>Zod DTO schemas, the error and permission catalogs, the column-type registry and the filter model every other package imports</p></li>
+<li><a href="l3-pkg-core.html"><strong>L3 Package: @wb/core</strong></a> <span class="type">architecture</span><p>Shared auth, platform client, query and realtime plumbing used by the builder, ops and admin apps</p></li>
+<li><a href="l3-pkg-ui.html"><strong>L3 Package: @wb/ui</strong></a> <span class="type">architecture</span><p>shadcn-style components, app-level blocks and the shared design tokens</p></li>
+<li><a href="l3-pkg-forms.html"><strong>L3 Package: @wb/forms</strong></a> <span class="type">architecture</span><p>Form definitions (schema_version 3): one shared validator plus the React renderer</p></li>
+<li><a href="l3-server-integrations-payments.html"><strong>L3 Server: Integrations and Payments</strong></a> <span class="type">architecture</span><p>Connector execution, payment install, webhook and reconcile, and notification delivery in IntegrationsModule and PaymentsModule</p></li>
+<li><a href="l3-server-inflow.html"><strong>L3 Server: Inflow</strong></a> <span class="type">architecture</span><p>Sync runs, CSV import and inbound webhooks in InflowModule: run start, queued page and chunk workers, upsert and alerts</p></li>
+<li><a href="l3-server-config.html"><strong>L3 Server: Config as Code</strong></a> <span class="type">architecture</span><p>ConfigModule: export, plan, apply, verify, watch and drift for workspace configuration, and the plan and verify queue jobs</p></li>
+<li><a href="l3-server-jobs.html"><strong>L3 Server: Jobs</strong></a> <span class="type">architecture</span><p>JobsModule: transactional outbox, relay to BullMQ, worker delivery to queue consumers, event bus and system schedulers</p></li>
+<li><a href="l3-pkg-cli.html"><strong>L3 Package cli</strong></a> <span class="type">architecture</span><p>The wb command line: dispatcher, command groups, credentials and the /v1 API client</p></li>
+<li><a href="l3-pkg-config-format.html"><strong>L3 Package config-format</strong></a> <span class="type">architecture</span><p>Entry barrel, parse and render, and the pure checks over the package model</p></li>
+<li><a href="l3-pkg-test-kit.html"><strong>L3 Package test-kit</strong></a> <span class="type">architecture</span><p>The @wb/test-kit entry points, helper modules and their edges to the local stack, Postgres and the server API</p></li>
+<li><a href="l3-app-builder.html"><strong>L3 Builder app</strong></a> <span class="type">architecture</span><p>Route groups, data access, auth and the /v1 areas the builder calls</p></li>
+<li><a href="l3-app-ops.html"><strong>L3 Ops app</strong></a> <span class="type">architecture</span><p>Route groups, data access, auth and the /v1 areas the ops panel calls</p></li>
+<li><a href="l3-app-admin.html"><strong>L3 Admin app</strong></a> <span class="type">architecture</span><p>Route groups, data access, auth and the /v1/platform areas the console calls</p></li>
+<li><a href="l3-pkg-logic.html"><strong>L3 Package: @wb/logic</strong></a> <span class="type">architecture</span><p>Expression and rule evaluation with decimal arithmetic, no I/O</p></li>
+<li><a href="l3-pkg-functions.html"><strong>L3 Package: functions</strong></a> <span class="type">architecture</span><p>@wb/functions: sandboxed user-function execution, entry to QuickJS</p></li>
+<li><a href="l3-pkg-migrate-kit.html"><strong>L3 migrate-kit</strong></a> <span class="type">architecture</span><p>The @wb/migrate-kit package: CLI, config, step graph, runner, delta engine, read-only sources, staging-only target client, control schema, quarantine and reconciliation</p></li>
+</ul>
+<h2>Level 4: flows</h2><ul>
+<li><a href="l4-seq-fire-transition.html"><strong>L4 Firing a transition</strong></a> <span class="type">sequence</span><p>A fire_transition job from request to one commit, then post-commit work and the outbox relay</p></li>
+<li><a href="l4-seq-apply-deployment.html"><strong>L4 Apply a config deployment</strong></a> <span class="type">sequence</span><p>wb plan, then apply: CLI, config controller, plan job, apply service and state</p></li>
+<li><a href="l4-seq-mfa-login.html"><strong>L4 Sign-in with a second factor</strong></a> <span class="type">sequence</span><p>Password step, one-time-code step, session marked aal2, and the status read that applies the MFA policy</p></li>
+<li><a href="l4-seq-inflow-run.html"><strong>L4 Scheduled Inflow Run</strong></a> <span class="type">sequence</span><p>Schedule tick, page fetch and upsert, finish, and dead-letter handling</p></li>
+<li><a href="l4-seq-webhook-receive.html"><strong>L4 Receiving an inbound webhook</strong></a> <span class="type">sequence</span></li>
+<li><a href="l4-lc-run.html"><strong>L4 Lifecycle: Run</strong></a> <span class="type">lifecycle</span><p>workflow_runs.status (running, completed, failed, cancelled) and the derived SLA view of a running run</p></li>
+<li><a href="l4-lc-rule-version.html"><strong>L4 Lifecycle: Rule version</strong></a> <span class="type">lifecycle</span><p>rule_versions.status (draft, published, retired) and the derived in-force state of a published version</p></li>
+<li><a href="l4-lc-workflow-version.html"><strong>L4 Lifecycle: Workflow version</strong></a> <span class="type">lifecycle</span><p>workflow_versions.status: draft, published, archived and retired; only a draft can change</p></li>
+<li><a href="l4-lc-deployment.html"><strong>L4 Lifecycle: Deployment</strong></a> <span class="type">lifecycle</span><p>A config plan (config_plans.status) and the apply that records a deployment (config_deployments.result)</p></li>
+<li><a href="l4-lc-job.html"><strong>L4 Lifecycle: Job</strong></a> <span class="type">lifecycle</span><p>public.jobs: status (pending, failed, done, dead) read together with phase (pending, in_flight, reconcile, failed, done); single-phase and three-phase kinds</p></li>
+<li><a href="l4-df-report-build.html"><strong>L4 Dataflow: Report build</strong></a> <span class="type">dataflow</span><p>A report definition becomes one SELECT, a materialized view built beside the live one, then a swap and a read through a wrapper view</p></li>
+<li><a href="l4-df-audit-export.html"><strong>L4 Dataflow: Audit export</strong></a> <span class="type">dataflow</span><p>Audit rows leave as a streamed file (small ranges) or as stored parts built by queue slices (workspace) or an in-process runner (platform)</p></li>
+</ul>
+</body>
+</html>

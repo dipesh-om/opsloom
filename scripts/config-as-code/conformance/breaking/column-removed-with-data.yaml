@@ -1,0 +1,21 @@
+name: column-removed-with-data
+code: column_has_data
+description: vehicles.notes is dropped while three vehicles hold a note
+seed:
+  tables:
+    vehicles:
+      - reg_no: KA01AB1001
+        notes: fictional note
+      - reg_no: KA01AB1002
+        notes: fictional note
+      - reg_no: KA01AB1003
+        notes: fictional note
+patch:
+  - op: remove
+    file: tables/vehicles/table.yaml
+    path: columns[key=notes]
+expect:
+  verdict: blocks
+  code: column_has_data
+  count: 3
+  unchanged: true

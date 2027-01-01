@@ -1,0 +1,20 @@
+key: open
+name: Open work orders
+isDefault: true
+filters:
+  - column: status
+    op: in
+    value:
+      - open
+sorts:
+  - column: scheduled_at
+    dir: asc
+search: null
+groupBy: priority
+columns:
+  - key: priority
+    position: 2
+  - key: scheduled_at
+    position: 3
+  - key: title
+    position: 1

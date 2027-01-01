@@ -1,0 +1,135 @@
+[
+  {
+    "id": "ops-grid",
+    "app": "ops",
+    "path": "/sample-ops",
+    "viewport": [
+      1440,
+      900
+    ],
+    "theme": "light",
+    "waitFor": "[data-testid=views-menu]",
+    "usedBy": [
+      "README.md"
+    ],
+    "open": [
+      "a:has-text(\"Work orders\")",
+      "text=/^Normal/"
+    ]
+  },
+  {
+    "id": "ops-record",
+    "app": "ops",
+    "path": "/sample-ops",
+    "viewport": [
+      1440,
+      900
+    ],
+    "theme": "light",
+    "waitFor": "text=/created this record/",
+    "usedBy": [
+      "README.md"
+    ],
+    "open": [
+      "a:has-text(\"Work orders\")",
+      "text=/^Normal/",
+      "text=/^WO-\\d+/"
+    ]
+  },
+  {
+    "id": "builder-canvas",
+    "app": "builder",
+    "path": "/w/sample-ops/workflows",
+    "viewport": [
+      1440,
+      900
+    ],
+    "theme": "light",
+    "waitFor": "[data-testid=designer-shell]",
+    "usedBy": [
+      "README.md"
+    ],
+    "open": [
+      "a[href*=\"/workflows/\"]:has-text(\"Work order\")"
+    ]
+  },
+  {
+    "id": "builder-form-design",
+    "app": "builder",
+    "path": "/w/sample-ops/forms",
+    "viewport": [
+      1440,
+      900
+    ],
+    "theme": "light",
+    "waitFor": "[data-testid=field-card]",
+    "usedBy": [
+      "docs/concepts/forms.md"
+    ],
+    "open": [
+      "a[href*=\"/forms/\"]:has-text(\"Complete work\")"
+    ]
+  },
+  {
+    "id": "builder-access",
+    "app": "builder",
+    "path": "/w/sample-ops/settings/access",
+    "viewport": [
+      1440,
+      900
+    ],
+    "theme": "light",
+    "waitFor": "[data-testid=access-overview-table]",
+    "usedBy": [
+      "docs/concepts/access-and-masking.md"
+    ]
+  },
+  {
+    "id": "ops-take-action",
+    "app": "ops",
+    "path": "/sample-ops",
+    "viewport": [
+      1440,
+      900
+    ],
+    "theme": "light",
+    "waitFor": "[role=dialog]",
+    "usedBy": [
+      "docs/concepts/workflows-and-transitions.md"
+    ],
+    "open": [
+      "a:has-text(\"Work orders\")",
+      "text=/^Normal/",
+      "text=/^WO-\\d+/",
+      "[data-testid=record-actions] button:has-text(\"Assign\")"
+    ]
+  },
+  {
+    "id": "builder-report",
+    "app": "builder",
+    "path": "/w/sample-ops/reports",
+    "viewport": [
+      1440,
+      900
+    ],
+    "theme": "light",
+    "waitFor": "[data-testid=reports-list] table",
+    "usedBy": [
+      "docs/concepts/reports.md"
+    ]
+  },
+  {
+    "id": "builder-config-plan",
+    "app": "builder",
+    "path": "/w/sample-ops/settings/workspace",
+    "viewport": [
+      1440,
+      900
+    ],
+    "theme": "light",
+    "waitFor": "main input",
+    "usedBy": [
+      "docs/concepts/config-as-code.md"
+    ]
+  }
+]

@@ -1,0 +1,73 @@
+key: inspection
+name: Inspection
+description: The asset's details, its photo checklist (with the earlier one to compare), GPS and nameplate text
+table: inspections
+settings:
+  layout: single
+  store_at: null
+  submit_label: Submit
+sections:
+  - columns: 1
+    description: null
+    fields:
+      - key: asset_panel
+        label: Asset
+        rules:
+          columns:
+            - serial
+            - kind
+            - site
+          refresh: true
+          source:
+            column: asset
+            kind: link
+        type: panel
+      - key: journey_panel
+        label: Journey so far
+        rules:
+          source:
+            kind: view
+            view: journey
+        type: panel
+      - key: part_panel
+        label: Filter part
+        rules:
+          refresh: true
+          source:
+            action: part_lookup
+            kind: action
+            show:
+              In stock: in_stock
+              Part: name
+        type: panel
+      - column: checklist
+        key: checklist
+        label: Photos
+        required: true
+        rules:
+          compare:
+            from: step
+            statusColumn: status
+            steps:
+              - submitted
+        type: photo_checklist
+      - column: gps
+        key: gps
+        label: GPS
+        type: location
+      - column: ocr_text
+        key: ocr_text
+        label: Nameplate text
+        type: textarea
+    id: main
+    title: Inspection
+    visible_if: null
+actions:
+  - id: part_lookup
+    inputs:
+      sku: AC-FILTER
+    map: {}
+    on_error: ignore
+    operation: parts_supplier.get_part
+    trigger:
+      on_load: true

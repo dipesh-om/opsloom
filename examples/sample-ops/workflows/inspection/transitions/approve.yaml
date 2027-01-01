@@ -1,0 +1,23 @@
+key: approve
+name: Approve
+fromStateKey: submitted
+toStateKey: approved
+formKey: null
+isAutomatic: false
+systemOnly: false
+priority: 0
+condition: null
+allowedRoles:
+  - supervisor
+checks: []
+preCalls: []
+transforms: []
+mappings: {}
+commitEffects: []
+escalateAfterHours: null
+escalationRoles: []
+fourEyes: null
+inputSchema: null
+onPrecheckFailure: null
+readAs: actor
+requireAssignee: false

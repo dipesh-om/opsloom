@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Scenario 4 data flow: money to ledger to reads",
+    "subtitle": "A captured payment becomes a ledger entry; reports read tables, the ledger is read through its own API",
+    "output": "04-payments-dataflow.html",
+    "locale": "en",
+    "viewBox": [
+      1080,
+      520
+    ],
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    },
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Capture"
+    },
+    {
+      "label": "Post"
+    },
+    {
+      "label": "Store"
+    },
+    {
+      "label": "Read"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "cfg",
+      "type": "security",
+      "label": "Ledger config",
+      "sublabel": "2 accounts, 1 bucket",
+      "stage": 0,
+      "row": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-ledger.ts",
+          "line": 15,
+          "end_line": 36,
+          "label": "PaymentLedgerConfig"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/install.service.ts",
+          "line": 231,
+          "end_line": 247,
+          "label": "setLedger"
+        }
+      ]
+    },
+    {
+      "id": "cap",
+      "type": "backend",
+      "label": "Captured payment",
+      "sublabel": "from the provider",
+      "stage": 0,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-ledger.ts",
+          "line": 173,
+          "end_line": 203,
+          "label": "postCaptures"
+        }
+      ]
+    },
+    {
+      "id": "wf",
+      "type": "backend",
+      "label": "ledger_post effect",
+      "sublabel": "not in Sample Ops",
+      "stage": 0,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-workflow-post.ts",
+          "line": 56,
+          "end_line": 127,
+          "label": "LedgerWorkflowPost"
+        },
+        {
+          "path": "examples/sample-ops/workflows/work_order/transitions/invoice.yaml",
+          "line": 16,
+          "end_line": 16,
+          "label": "commitEffects empty"
+        }
+      ]
+    },
+    {
+      "id": "poster",
+      "type": "backend",
+      "label": "LedgerPoster",
+      "sublabel": "one writer, idempotent",
+      "stage": 1,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-poster.ts",
+          "line": 86,
+          "end_line": 104,
+          "label": "post"
+        }
+      ]
+    },
+    {
+      "id": "invtbl",
+      "type": "database",
+      "label": "invoices table",
+      "sublabel": "amount, paid, link",
+      "stage": 2,
+      "row": 0,
+      "sources": [
+        {
+          "path": "examples/sample-ops/tables/invoices/table.yaml",
+          "line": 11,
+          "end_line": 31,
+          "label": "amount, paid, payment_link"
+        }
+      ]
+    },
+    {
+      "id": "entries",
+      "type": "database",
+      "label": "Entries, lines",
+      "sublabel": "key pay:connector:id",
+      "stage": 2,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-ledger.ts",
+          "line": 38,
+          "end_line": 38,
+          "label": "entry key"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-ledger.ts",
+          "line": 79,
+          "end_line": 100,
+          "label": "postedPayment"
+        }
+      ]
+    },
+    {
+      "id": "bal",
+      "type": "database",
+      "label": "Balances",
+      "sublabel": "per account, bucket",
+      "stage": 2,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-read.service.ts",
+          "line": 259,
+          "end_line": 273,
+          "label": "balances"
+        }
+      ]
+    },
+    {
+      "id": "rep",
+      "type": "backend",
+      "label": "Report engine",
+      "sublabel": "table sources only",
+      "stage": 3,
+      "row": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/report-reader.ts",
+          "line": 87,
+          "end_line": 111,
+          "label": "readPlan"
+        },
+        {
+          "path": "packages/types/src/reports.ts",
+          "line": 76,
+          "end_line": 85,
+          "label": "table or state_time"
+        },
+        {
+          "path": "examples/sample-ops/reports/sla_breaches.yaml",
+          "line": 14,
+          "end_line": 16,
+          "label": "table source"
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "type": "backend",
+      "label": "Ledger read API",
+      "sublabel": "needs ledger_read",
+      "stage": 3,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-read.service.ts",
+          "line": 181,
+          "end_line": 235,
+          "label": "listEntries"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger.controller.ts",
+          "line": 104,
+          "end_line": 127,
+          "label": "entries and balances routes"
+        },
+        {
+          "path": "examples/sample-ops/workspace/roles/finance.yaml",
+          "line": 4,
+          "end_line": 5,
+          "label": "ledger_read"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "f1",
+      "from": "cfg",
+      "to": "cap",
+      "label": "accounts",
+      "variant": "security",
+      "labelAt": [
+        100,
+        201
+      ]
+    },
+    {
+      "id": "f2",
+      "from": "cap",
+      "to": "poster",
+      "label": "2 lines",
+      "variant": "emphasis",
+      "route": "straight",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "f3",
+      "from": "wf",
+      "to": "poster",
+      "label": "workflow key",
+      "variant": "dashed"
+    },
+    {
+      "id": "f4",
+      "from": "poster",
+      "to": "entries",
+      "label": "entry",
+      "variant": "emphasis",
+      "route": "straight",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "f5",
+      "from": "poster",
+      "to": "bal",
+      "label": "balance",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f6",
+      "from": "entries",
+      "to": "read",
+      "label": "newest first",
+      "variant": "emphasis",
+      "route": "straight",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "f7",
+      "from": "bal",
+      "to": "read",
+      "label": "by account",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f8",
+      "from": "invtbl",
+      "to": "rep",
+      "label": "rows",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Two read paths",
+      "items": [
+        "Reports group table rows, such as invoices",
+        "Ledger entries and balances are read through the ledger API, not a report"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Not drawn",
+      "items": [
+        "Refunds, reversals and manual posts follow other entry kinds",
+        "The catch-up backfill for payments made before accounts were set"
+      ]
+    }
+  ]
+}

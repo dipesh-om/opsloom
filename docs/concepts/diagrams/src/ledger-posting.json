@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "How one entry is posted",
+    "output": "ledger-posting.html",
+    "column_fit": "spread",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    },
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "caller",
+      "type": "backend",
+      "label": "Caller",
+      "sublabel": "effect, request, payment",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-workflow-post.ts",
+          "line": 70,
+          "end_line": 99,
+          "label": "post from a workflow"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-poster.ts",
+          "line": 86,
+          "end_line": 104,
+          "label": "LedgerPoster.post"
+        }
+      ]
+    },
+    {
+      "id": "poster",
+      "type": "backend",
+      "label": "LedgerPoster",
+      "sublabel": "the single writer",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-poster.ts",
+          "line": 86,
+          "end_line": 104,
+          "label": "post"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-poster.ts",
+          "line": 280,
+          "end_line": 364,
+          "label": "insert"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-post-input.ts",
+          "line": 211,
+          "end_line": 261,
+          "label": "normalizePost"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "triggers and checks",
+      "sources": [
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 9012,
+          "end_line": 9047,
+          "label": "ledger_entry_before"
+        },
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 9092,
+          "end_line": 9134,
+          "label": "ledger_line_before"
+        },
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 8835,
+          "end_line": 8989,
+          "label": "ledger_check_entry"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "from": "caller",
+      "to": "poster",
+      "y": 160,
+      "label": "post(input)",
+      "variant": "emphasis"
+    },
+    {
+      "from": "poster",
+      "to": "db",
+      "y": 202,
+      "label": "find entry by idempotency key",
+      "variant": "default"
+    },
+    {
+      "from": "db",
+      "to": "poster",
+      "y": 244,
+      "label": "replay: same hash returns it",
+      "variant": "return"
+    },
+    {
+      "from": "poster",
+      "to": "db",
+      "y": 286,
+      "label": "resolve accounts and buckets",
+      "variant": "default"
+    },
+    {
+      "from": "poster",
+      "to": "db",
+      "y": 328,
+      "label": "savepoint ledger_post",
+      "variant": "emphasis"
+    },
+    {
+      "from": "poster",
+      "to": "db",
+      "y": 370,
+      "label": "insert entry, trigger numbers it",
+      "variant": "emphasis"
+    },
+    {
+      "from": "poster",
+      "to": "db",
+      "y": 412,
+      "label": "insert lines, sorted",
+      "variant": "default"
+    },
+    {
+      "from": "poster",
+      "to": "db",
+      "y": 454,
+      "label": "set constraints immediate",
+      "variant": "security"
+    },
+    {
+      "from": "db",
+      "to": "poster",
+      "y": 496,
+      "label": "unbalanced: roll back to savepoint",
+      "variant": "dashed"
+    },
+    {
+      "from": "poster",
+      "to": "db",
+      "y": 538,
+      "label": "audit row, release savepoint",
+      "variant": "emphasis"
+    },
+    {
+      "from": "poster",
+      "to": "caller",
+      "y": 580,
+      "label": "entry id and sequence",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "poster",
+      "from": 154,
+      "to": 590,
+      "type": "backend"
+    },
+    {
+      "participant": "db",
+      "from": 196,
+      "to": 548,
+      "type": "database"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Replay is not an error",
+      "items": [
+        "A repeat of the same key and the same content returns the first entry.",
+        "The same key with other content is refused as idempotency_mismatch.",
+        "A fresh post also enqueues a ledger.posted event in the same transaction; a replay, an opening or imported history does not."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "The database has the last word",
+      "items": [
+        "Triggers take the counter lock, check currency and bucket, and update balances.",
+        "The balance, reversal and no-negative checks run when the constraint is set immediate."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "A refusal costs only the post",
+      "items": [
+        "The savepoint rolls back, so a caller that holds a larger transaction can go on."
+      ]
+    }
+  ]
+}

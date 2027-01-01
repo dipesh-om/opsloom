@@ -1,0 +1,33 @@
+{
+  "name": "@wb/test-kit",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./fixtures": "./src/fixtures.ts",
+    "./worker": "./src/worker.ts",
+    "./config": "./src/config.ts",
+    "./reporter/junit": "./src/reporters/junit.ts",
+    "./reporter/summary": "./src/reporters/summary.ts",
+    "./global-setup": "./src/global-setup.ts",
+    "./global-teardown": "./src/global-teardown.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "mkdir -p ../../.test-results && node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=../../.test-results/test-kit.xml 'src/**/*.test.ts'",
+    "lint": "echo 'no lint for @wb/test-kit'"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  },
+  "peerDependencies": {
+    "@playwright/test": "^1.63.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@wb/types": "*",
+    "typescript": "^5.9.3"
+  }
+}

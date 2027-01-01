@@ -1,0 +1,5 @@
+import { describe, test } from 'node:test';
+
+describe('[builder-ui] canvas layout', () => {
+  test('snaps nodes to the grid', () => {});
+});

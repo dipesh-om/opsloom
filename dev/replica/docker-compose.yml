@@ -1,0 +1,44 @@
+# Local optional read replica (spec §2.12.1, decision X6, Task 12a). Started only by `npm run db:replica:up`
+# (`scripts/db-replica.mjs`), never automatically. A Postgres 17 streaming physical replica of the local primary
+# (the same major version as the local stack's plain Postgres 17), bootstrapped with `pg_basebackup` and run as a hot standby.
+# Roles, RLS policies and grants arrive through replication, so nothing besides the replication role (created by
+# primary-setup.sql) is created anywhere here.
+#
+# IMPORTANT (read dev/replica/README.md): against a primary that lacks a replication entry in pg_hba.conf this file
+# cannot complete pg_basebackup. Set WB_PRIMARY_HOST/WB_PRIMARY_PORT to the primary's Postgres port; a per-worktree
+# stack (scripts/stack.mjs) has it on <base>22 (scripts/lib/stack.mjs portsFor).
+name: wb-replica
+services:
+  db:
+    image: ${WB_REPLICA_IMAGE:-supabase/postgres:17.6.1.136}
+    container_name: wb-replica-db
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "${WB_REPLICA_PORT:-55330}:5432"
+    volumes:
+      - wb-replica-data:/var/lib/postgresql/data
+    # host.docker.internal (extra_hosts below) reaches the host's published Postgres/Supavisor ports from inside this
+    # container, so the replica needs no direct network to the primary's own compose stack.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -euo pipefail
+        if [ ! -f "$$PGDATA/PG_VERSION" ]; then
+          echo "wb-replica: bootstrapping from the primary with pg_basebackup ($${WB_PRIMARY_HOST:-host.docker.internal}:$${WB_PRIMARY_PORT:-55322})"
+          mkdir -p "$$PGDATA"
+          PGPASSWORD="$${WB_REPLICATOR_PASSWORD:-wb_replicator_local}" pg_basebackup \
+            -h "$${WB_PRIMARY_HOST:-host.docker.internal}" -p "$${WB_PRIMARY_PORT:-55322}" \
+            -U wb_replicator -D "$$PGDATA" -Fp -Xs -P -R
+          echo "hot_standby = on" >> "$$PGDATA/postgresql.auto.conf"
+        fi
+        exec docker-entrypoint.sh postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  wb-replica-data:

@@ -1,0 +1,21 @@
+# file: schema_lint.test.sql
+# feature: data-model
+# description: every tenant table is workspace-scoped
+1..5
+ok 1 - tenant tables have workspace_id
+not ok 2 - PK starts with workspace_id
+#   Failed test 2: "PK starts with workspace_id"
+#         have: {data.rows}
+#         want: {}
+# true
+ok 3 - rls enabled on storage.objects # SKIP storage schema not installed
+ok 4
+ok 5 - tenant tables have workspace_id
+# Looks like you failed 1 test of 5
+# file: client_grants.test.sql
+# feature: security
+# description: authenticated has no writes on tenant tables; reads limited to own rows
+1..2
+# 01a0e688-4973-7199-932d-4a4045ddc6e2
+ok 1 - authenticated cannot insert into workspace_members
+not ok - aborted: relation "public.notifications" does not exist (line 31)

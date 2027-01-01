@@ -1,0 +1,16 @@
+name: table-access-change
+kind: tableAccess
+change: change
+description: Drivers may also create vehicles
+edits:
+  - op: set
+    file: tables/vehicles/access.yaml
+    path: grants[role=driver].actions
+    value:
+      - create
+      - view
+expect:
+  - op: change
+    kind: tableAccess
+    key: vehicles
+    verdict: warns

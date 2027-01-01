@@ -1,0 +1,13 @@
+describe('[tables] TableService', () => {
+  it('creates a table', () => {});
+  test.skip('drops a table', () => {});
+  test.todo('renames a table');
+  it.only('lists tables', () => {});
+  test.concurrent('counts tables', async () => {});
+  test.fixme('archives a table', async () => {});
+  test('options skip', { skip: true }, () => {});
+  test('options todo', { todo: 'later' }, () => {});
+  describe.skip('[tables] archived', () => {
+    it('is skipped by its suite', () => {});
+  });
+});

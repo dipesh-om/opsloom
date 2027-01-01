@@ -1,0 +1,76 @@
+name: workflow-add
+kind: workflow
+change: add
+description: A new payout workflow
+edits:
+  - op: create_file
+    file: workflows/payout_flow/workflow.yaml
+    value:
+      format: wb.workflow
+      formatVersion: 2
+      workflow:
+        correlationPath: null
+        description: Payout flow
+        key: payout_flow
+        name: Payout flow
+      version:
+        inputSchema: {}
+        runVariablesSchema: {}
+        startChecks: []
+        startEffects: []
+        startFormKey: null
+      states:
+        - color: null
+          key: open
+          kind: initial
+          name: Open
+          position:
+            x: 0
+            y: 0
+          waitsForSignal: false
+        - color: null
+          key: done
+          kind: final
+          name: Done
+          position:
+            x: 240
+            y: 0
+          waitsForSignal: false
+      timers: []
+      emitters: []
+      bindings: []
+      invokers: []
+      access:
+        grants: []
+      stateLocks: []
+  - op: create_file
+    file: workflows/payout_flow/transitions/finish.yaml
+    value:
+      key: finish
+      name: Finish
+      fromStateKey: open
+      toStateKey: done
+      formKey: null
+      isAutomatic: false
+      systemOnly: false
+      priority: 0
+      condition: null
+      allowedRoles:
+        - hub_manager
+      checks: []
+      preCalls: []
+      transforms: []
+      mappings: {}
+      commitEffects: []
+      escalateAfterHours: null
+      escalationRoles: []
+      fourEyes: null
+      inputSchema: null
+      onPrecheckFailure: null
+      readAs: actor
+      requireAssignee: false
+expect:
+  - op: add
+    kind: workflow
+    key: payout_flow
+    verdict: safe

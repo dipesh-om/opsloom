@@ -1,0 +1,337 @@
+{
+  "schema_version": 2,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "L4 Lifecycle: Job",
+    "subtitle": "public.jobs: status (pending, failed, done, dead) read together with phase (pending, in_flight, reconcile, failed, done); single-phase and three-phase kinds",
+    "output": "l4-lc-job.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "lanes": [
+    {
+      "id": "main",
+      "label": "Attempt"
+    },
+    {
+      "id": "retry",
+      "label": "Waiting"
+    },
+    {
+      "id": "terminal",
+      "label": "Ended"
+    }
+  ],
+  "states": [
+    {
+      "id": "pending",
+      "type": "start",
+      "label": "Pending",
+      "sublabel": "inserted, never tried",
+      "tag": "pending",
+      "lane": "main",
+      "col": 0,
+      "sources": [
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 1178,
+          "end_line": 1178,
+          "label": "status default pending"
+        },
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 1200,
+          "end_line": 1201,
+          "label": "jobs_phase_check, jobs_status_check"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 355,
+          "end_line": 366,
+          "label": "no_consumer, past-max deliveries"
+        }
+      ]
+    },
+    {
+      "id": "in_flight",
+      "type": "active",
+      "label": "In flight",
+      "sublabel": "perform runs, no transaction",
+      "tag": "three-phase",
+      "lane": "main",
+      "col": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 526,
+          "end_line": 536,
+          "label": "prepare sets phase in_flight"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/three-phase.ts",
+          "line": 66,
+          "end_line": 82,
+          "label": "decidePrepare"
+        }
+      ]
+    },
+    {
+      "id": "failed",
+      "type": "waiting",
+      "label": "Failed",
+      "sublabel": "retry due at run_after",
+      "tag": "failed",
+      "lane": "retry",
+      "col": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 800,
+          "end_line": 810,
+          "label": "status failed, run_after"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 805,
+          "end_line": 808,
+          "label": "phase kept unless caller sets it"
+        },
+        {
+          "path": "apps/server/src/modules/tables/ddl/index-builder.ts",
+          "line": 333,
+          "end_line": 338,
+          "label": "finish returns retryInSeconds"
+        }
+      ]
+    },
+    {
+      "id": "reconcile",
+      "type": "decision",
+      "label": "Reconcile",
+      "sublabel": "outcome unknown",
+      "tag": "reconcile",
+      "lane": "retry",
+      "col": 4,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 526,
+          "end_line": 536,
+          "label": "prepare sets phase reconcile"
+        },
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 11772,
+          "end_line": 11790,
+          "label": "reconcile_jobs reaper"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 619,
+          "end_line": 628,
+          "label": "FinishRetry: phase failed"
+        }
+      ]
+    },
+    {
+      "id": "done",
+      "type": "success",
+      "label": "Done",
+      "sublabel": "result stored",
+      "tag": "terminal",
+      "lane": "terminal",
+      "col": 4,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 644,
+          "end_line": 651,
+          "label": "finish sets status done"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 404,
+          "end_line": 407,
+          "label": "single phase: handle sets done"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 516,
+          "end_line": 523,
+          "label": "prepare null sets done"
+        }
+      ]
+    },
+    {
+      "id": "dead",
+      "type": "failure",
+      "label": "Dead",
+      "sublabel": "dead_reason set, in the DLQ",
+      "tag": "terminal",
+      "lane": "terminal",
+      "col": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 767,
+          "end_line": 779,
+          "label": "status dead, dead_reason"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 744,
+          "end_line": 765,
+          "label": "reason: max_attempts, max_age, dead_job"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 356,
+          "end_line": 366,
+          "label": "no_consumer, redelivered past max"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "pending-in_flight",
+      "from": "pending",
+      "to": "in_flight",
+      "label": "prepare decides perform",
+      "variant": "emphasis",
+      "labelDy": -31
+    },
+    {
+      "id": "pending-done",
+      "from": "pending",
+      "to": "done",
+      "label": "handled, or prepare null",
+      "variant": "default"
+    },
+    {
+      "id": "pending-failed",
+      "from": "pending",
+      "to": "failed",
+      "label": "handle or prepare throws",
+      "variant": "security"
+    },
+    {
+      "id": "pending-dead",
+      "from": "pending",
+      "to": "dead",
+      "label": "no consumer, past max",
+      "variant": "security"
+    },
+    {
+      "id": "failed-in_flight",
+      "from": "failed",
+      "to": "in_flight",
+      "label": "redelivered",
+      "variant": "default"
+    },
+    {
+      "id": "failed-done",
+      "from": "failed",
+      "to": "done",
+      "label": "single phase: handled",
+      "variant": "default"
+    },
+    {
+      "id": "failed-dead",
+      "from": "failed",
+      "to": "dead",
+      "label": "last attempt fails",
+      "variant": "security"
+    },
+    {
+      "id": "in_flight-failed",
+      "from": "in_flight",
+      "to": "failed",
+      "label": "perform fails",
+      "variant": "security"
+    },
+    {
+      "id": "in_flight-reconcile",
+      "from": "in_flight",
+      "to": "reconcile",
+      "label": "unsafe to resend",
+      "variant": "dashed"
+    },
+    {
+      "id": "in_flight-done",
+      "from": "in_flight",
+      "to": "done",
+      "label": "finish returns a result",
+      "variant": "emphasis"
+    },
+    {
+      "id": "in_flight-dead",
+      "from": "in_flight",
+      "to": "dead",
+      "label": "attempts or age spent",
+      "variant": "security"
+    },
+    {
+      "id": "reconcile-in_flight",
+      "from": "reconcile",
+      "to": "in_flight",
+      "label": "safe to resend",
+      "variant": "default"
+    },
+    {
+      "id": "reconcile-done",
+      "from": "reconcile",
+      "to": "done",
+      "label": "finish returns a result",
+      "variant": "emphasis"
+    },
+    {
+      "id": "reconcile-failed",
+      "from": "reconcile",
+      "to": "failed",
+      "label": "finish asks retry",
+      "variant": "default"
+    },
+    {
+      "id": "reconcile-dead",
+      "from": "reconcile",
+      "to": "dead",
+      "label": "finish: dead",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Two columns",
+      "items": [
+        "status says whether the job is open (pending, failed) or ended (done, dead).",
+        "A single-phase handler goes from pending straight to done; its phase stays pending. A failure keeps the earlier phase, so Failed can show phase pending, in_flight or failed.",
+        "Only the three-phase kinds use in flight and reconcile."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Guards",
+      "items": [
+        "Prepare and finish lock the jobs row; finish is fenced on phase and attempt, else the result is dropped as stale.",
+        "A done or dead job that is delivered again is acked and left alone.",
+        "The reaper marks an attempt reconcile only after 180 seconds idle. Engine jobs always end dead after reconcile; done after reconcile is for kinds such as payment reconciliation."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Ended jobs",
+      "items": [
+        "Done and Dead have no outgoing transition: prepare acks them and finish discards stale results.",
+        "Dead reasons: no_consumer, max_attempts (also redelivery past the limit), max_age, dead_job and the reason a finish names."
+      ]
+    }
+  ]
+}

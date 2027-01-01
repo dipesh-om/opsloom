@@ -1,0 +1,17 @@
+# GCS BACKEND ONLY (STORAGE_BACKEND=gcs). The default storage backend is the local disk and needs no container; this
+# is for the GCS-backend integration spec (storage_gcs.int-spec.ts) and the later move to GCS.
+# fake-gcs-server for local dev and integration tests (spec 11.4). Not a security boundary: it does not enforce
+# signed-URL signatures or POST-policy conditions; those are proved against a real staging bucket (H3).
+# Usage: docker compose -p wb-fake-gcs -f dev/stack/fake-gcs.compose.yml up -d
+# Env for the server: STORAGE_EMULATOR_HOST=http://127.0.0.1:56843
+# Buckets are created by the tests (apps/server/test/support/storage.ts `ensureBucket`) or by hand:
+#   curl -X POST "$STORAGE_EMULATOR_HOST/storage/v1/b?project=wb" -H 'content-type: application/json' -d '{"name":"wb-dev-table-files"}'
+# (the same for wb-dev-inflow-imports). Storage is in memory: it is empty after a restart.
+name: wb-fake-gcs
+services:
+  fake-gcs:
+    image: fsouza/fake-gcs-server:latest
+    container_name: ${FAKE_GCS_CONTAINER:-wb-fake-gcs}
+    command: ["-scheme", "http", "-port", "4443", "-backend", "memory", "-external-url", "http://127.0.0.1:${FAKE_GCS_PORT:-56843}", "-public-host", "127.0.0.1:${FAKE_GCS_PORT:-56843}"]
+    ports:
+      - "127.0.0.1:${FAKE_GCS_PORT:-56843}:4443"

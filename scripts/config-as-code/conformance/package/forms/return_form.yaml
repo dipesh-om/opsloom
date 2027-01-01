@@ -1,0 +1,21 @@
+key: return_form
+name: Return form
+description: A short form for vehicles
+table: vehicles
+settings:
+  layout: single
+  store_at: null
+  submit_label: Save
+sections:
+  - columns: 1
+    description: null
+    fields:
+      - column: reg_no
+        key: reg_no
+        label: Registration
+        required: true
+        type: text
+    id: main
+    title: Vehicle
+    visible_if: null
+actions: []

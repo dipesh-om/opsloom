@@ -1,0 +1,23 @@
+name: form-rename
+kind: form
+change: rename
+description: return_form becomes vehicle_form
+edits:
+  - op: move_file
+    file: forms/return_form.yaml
+    to: forms/vehicle_form.yaml
+  - op: set
+    file: forms/vehicle_form.yaml
+    path: key
+    value: vehicle_form
+  - op: journal
+    entry:
+      kind: form
+      from: return_form
+      to: vehicle_form
+expect:
+  - op: rename
+    kind: form
+    key: vehicle_form
+    fromKey: return_form
+    verdict: safe

@@ -1,0 +1,4690 @@
+{
+  "version": 1,
+  "validate": [
+    {
+      "name": "text valid value of the type",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "text"
+      },
+      "value": "hello",
+      "ok": true,
+      "out": "hello"
+    },
+    {
+      "name": "text invalid wrong JSON type → Expected text",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "text"
+      },
+      "value": 12,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "text",
+          "message": "Expected text"
+        }
+      ]
+    },
+    {
+      "name": "text null when nullable → ok",
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "x-wb-type": "text"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "text null when not nullable → Expected text",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "text"
+      },
+      "value": null,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "text",
+          "message": "Expected text"
+        }
+      ]
+    },
+    {
+      "name": "long_text valid value of the type",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "long_text"
+      },
+      "value": "line 1\nline 2",
+      "ok": true,
+      "out": "line 1\nline 2"
+    },
+    {
+      "name": "long_text invalid wrong JSON type → Expected long_text",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "long_text"
+      },
+      "value": true,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "long_text",
+          "message": "Expected long_text"
+        }
+      ]
+    },
+    {
+      "name": "long_text null when nullable → ok",
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "x-wb-type": "long_text"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "long_text null when not nullable → Expected long_text",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "long_text"
+      },
+      "value": null,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "long_text",
+          "message": "Expected long_text"
+        }
+      ]
+    },
+    {
+      "name": "number valid value of the type",
+      "schema": {
+        "type": "number",
+        "x-wb-type": "number"
+      },
+      "value": 12.5,
+      "ok": true,
+      "out": 12.5
+    },
+    {
+      "name": "number invalid wrong JSON type → Expected number",
+      "schema": {
+        "type": "number",
+        "x-wb-type": "number"
+      },
+      "value": "12.5",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "number",
+          "message": "Expected number"
+        }
+      ]
+    },
+    {
+      "name": "number null when nullable → ok",
+      "schema": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "x-wb-type": "number"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "number null when not nullable → Expected number",
+      "schema": {
+        "type": "number",
+        "x-wb-type": "number"
+      },
+      "value": null,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "number",
+          "message": "Expected number"
+        }
+      ]
+    },
+    {
+      "name": "currency valid value of the type",
+      "schema": {
+        "type": "number",
+        "multipleOf": 0.01,
+        "x-wb-type": "currency"
+      },
+      "value": 10.25,
+      "ok": true,
+      "out": 10.25
+    },
+    {
+      "name": "currency invalid wrong JSON type → Expected currency",
+      "schema": {
+        "type": "number",
+        "multipleOf": 0.01,
+        "x-wb-type": "currency"
+      },
+      "value": "10.25",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "currency",
+          "message": "Expected currency"
+        }
+      ]
+    },
+    {
+      "name": "currency null when nullable → ok",
+      "schema": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "multipleOf": 0.01,
+        "x-wb-type": "currency"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "currency null when not nullable → Expected currency",
+      "schema": {
+        "type": "number",
+        "multipleOf": 0.01,
+        "x-wb-type": "currency"
+      },
+      "value": null,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "currency",
+          "message": "Expected currency"
+        }
+      ]
+    },
+    {
+      "name": "date valid value of the type",
+      "schema": {
+        "type": "string",
+        "format": "date",
+        "x-wb-type": "date"
+      },
+      "value": "2026-09-27",
+      "ok": true,
+      "out": "2026-09-27"
+    },
+    {
+      "name": "date invalid wrong JSON type → Expected date",
+      "schema": {
+        "type": "string",
+        "format": "date",
+        "x-wb-type": "date"
+      },
+      "value": 20260927,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "date",
+          "message": "Expected date"
+        }
+      ]
+    },
+    {
+      "name": "date null when nullable → ok",
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date",
+        "x-wb-type": "date"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "date null when not nullable → Expected date",
+      "schema": {
+        "type": "string",
+        "format": "date",
+        "x-wb-type": "date"
+      },
+      "value": null,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "date",
+          "message": "Expected date"
+        }
+      ]
+    },
+    {
+      "name": "datetime valid value of the type",
+      "schema": {
+        "type": "string",
+        "format": "date-time",
+        "x-wb-type": "datetime"
+      },
+      "value": "2026-09-27T10:00:00.000Z",
+      "ok": true,
+      "out": "2026-09-27T10:00:00.000Z"
+    },
+    {
+      "name": "datetime invalid wrong JSON type → Expected datetime",
+      "schema": {
+        "type": "string",
+        "format": "date-time",
+        "x-wb-type": "datetime"
+      },
+      "value": 1790503200000,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "datetime",
+          "message": "Expected datetime"
+        }
+      ]
+    },
+    {
+      "name": "datetime null when nullable → ok",
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time",
+        "x-wb-type": "datetime"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "datetime null when not nullable → Expected datetime",
+      "schema": {
+        "type": "string",
+        "format": "date-time",
+        "x-wb-type": "datetime"
+      },
+      "value": null,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "datetime",
+          "message": "Expected datetime"
+        }
+      ]
+    },
+    {
+      "name": "boolean valid value of the type",
+      "schema": {
+        "type": "boolean",
+        "x-wb-type": "boolean"
+      },
+      "value": false,
+      "ok": true,
+      "out": false
+    },
+    {
+      "name": "boolean invalid wrong JSON type → Expected boolean",
+      "schema": {
+        "type": "boolean",
+        "x-wb-type": "boolean"
+      },
+      "value": "true",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "boolean",
+          "message": "Expected boolean"
+        }
+      ]
+    },
+    {
+      "name": "boolean null when nullable → ok",
+      "schema": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "x-wb-type": "boolean"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "boolean null when not nullable → Expected boolean",
+      "schema": {
+        "type": "boolean",
+        "x-wb-type": "boolean"
+      },
+      "value": null,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "boolean",
+          "message": "Expected boolean"
+        }
+      ]
+    },
+    {
+      "name": "email valid value of the type",
+      "schema": {
+        "type": "string",
+        "format": "email",
+        "x-wb-type": "email"
+      },
+      "value": "a@b.co",
+      "ok": true,
+      "out": "a@b.co"
+    },
+    {
+      "name": "email invalid wrong JSON type → Expected email",
+      "schema": {
+        "type": "string",
+        "format": "email",
+        "x-wb-type": "email"
+      },
+      "value": 1,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "email",
+          "message": "Expected email"
+        }
+      ]
+    },
+    {
+      "name": "email null when nullable → ok",
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "email",
+        "x-wb-type": "email"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "email null when not nullable → Expected email",
+      "schema": {
+        "type": "string",
+        "format": "email",
+        "x-wb-type": "email"
+      },
+      "value": null,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "email",
+          "message": "Expected email"
+        }
+      ]
+    },
+    {
+      "name": "url valid value of the type",
+      "schema": {
+        "type": "string",
+        "format": "uri",
+        "x-wb-type": "url"
+      },
+      "value": "https://example.com/x?y=1",
+      "ok": true,
+      "out": "https://example.com/x?y=1"
+    },
+    {
+      "name": "url invalid wrong JSON type → Expected url",
+      "schema": {
+        "type": "string",
+        "format": "uri",
+        "x-wb-type": "url"
+      },
+      "value": {},
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "url",
+          "message": "Expected url"
+        }
+      ]
+    },
+    {
+      "name": "url null when nullable → ok",
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uri",
+        "x-wb-type": "url"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "url null when not nullable → Expected url",
+      "schema": {
+        "type": "string",
+        "format": "uri",
+        "x-wb-type": "url"
+      },
+      "value": null,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "url",
+          "message": "Expected url"
+        }
+      ]
+    },
+    {
+      "name": "phone valid value of the type",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "phone"
+      },
+      "value": "+919000000008",
+      "ok": true,
+      "out": "+919000000008"
+    },
+    {
+      "name": "phone invalid wrong JSON type → Expected phone",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "phone"
+      },
+      "value": 919000000008,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "phone",
+          "message": "Expected phone"
+        }
+      ]
+    },
+    {
+      "name": "phone null when nullable → ok",
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "x-wb-type": "phone"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "phone null when not nullable → Expected phone",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "phone"
+      },
+      "value": null,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "phone",
+          "message": "Expected phone"
+        }
+      ]
+    },
+    {
+      "name": "select valid value of the type",
+      "schema": {
+        "type": "string",
+        "x-wb-options": [
+          "a",
+          "b"
+        ],
+        "enum": [
+          "a",
+          "b"
+        ],
+        "x-wb-type": "select"
+      },
+      "value": "a",
+      "ok": true,
+      "out": "a"
+    },
+    {
+      "name": "select invalid wrong JSON type → Expected select",
+      "schema": {
+        "type": "string",
+        "x-wb-options": [
+          "a",
+          "b"
+        ],
+        "enum": [
+          "a",
+          "b"
+        ],
+        "x-wb-type": "select"
+      },
+      "value": 1,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "select",
+          "message": "Expected select"
+        }
+      ]
+    },
+    {
+      "name": "select null when nullable → ok",
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "x-wb-options": [
+          "a",
+          "b"
+        ],
+        "enum": [
+          "a",
+          "b"
+        ],
+        "x-wb-type": "select"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "select null when not nullable → Expected select",
+      "schema": {
+        "type": "string",
+        "x-wb-options": [
+          "a",
+          "b"
+        ],
+        "enum": [
+          "a",
+          "b"
+        ],
+        "x-wb-type": "select"
+      },
+      "value": null,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "select",
+          "message": "Expected select"
+        }
+      ]
+    },
+    {
+      "name": "multi_select valid value of the type",
+      "schema": {
+        "type": "array",
+        "x-wb-options": [
+          "a",
+          "b"
+        ],
+        "items": {
+          "type": "string",
+          "x-wb-type": "select",
+          "x-wb-options": [
+            "a",
+            "b"
+          ],
+          "enum": [
+            "a",
+            "b"
+          ]
+        },
+        "x-wb-type": "multi_select"
+      },
+      "value": [
+        "a",
+        "b"
+      ],
+      "ok": true,
+      "out": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "multi_select invalid wrong JSON type → Expected multi_select",
+      "schema": {
+        "type": "array",
+        "x-wb-options": [
+          "a",
+          "b"
+        ],
+        "items": {
+          "type": "string",
+          "x-wb-type": "select",
+          "x-wb-options": [
+            "a",
+            "b"
+          ],
+          "enum": [
+            "a",
+            "b"
+          ]
+        },
+        "x-wb-type": "multi_select"
+      },
+      "value": "a",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "multi_select",
+          "message": "Expected multi_select"
+        }
+      ]
+    },
+    {
+      "name": "multi_select null when nullable → ok",
+      "schema": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "x-wb-options": [
+          "a",
+          "b"
+        ],
+        "items": {
+          "type": "string",
+          "x-wb-type": "select",
+          "x-wb-options": [
+            "a",
+            "b"
+          ],
+          "enum": [
+            "a",
+            "b"
+          ]
+        },
+        "x-wb-type": "multi_select"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "multi_select null when not nullable → Expected multi_select",
+      "schema": {
+        "type": "array",
+        "x-wb-options": [
+          "a",
+          "b"
+        ],
+        "items": {
+          "type": "string",
+          "x-wb-type": "select",
+          "x-wb-options": [
+            "a",
+            "b"
+          ],
+          "enum": [
+            "a",
+            "b"
+          ]
+        },
+        "x-wb-type": "multi_select"
+      },
+      "value": null,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "multi_select",
+          "message": "Expected multi_select"
+        }
+      ]
+    },
+    {
+      "name": "member valid value of the type",
+      "schema": {
+        "type": "string",
+        "format": "uuid",
+        "x-wb-type": "member"
+      },
+      "value": "0192f3a4-5b6c-7d8e-9f01-23456789abcd",
+      "ok": true,
+      "out": "0192f3a4-5b6c-7d8e-9f01-23456789abcd"
+    },
+    {
+      "name": "member invalid wrong JSON type → Expected member",
+      "schema": {
+        "type": "string",
+        "format": "uuid",
+        "x-wb-type": "member"
+      },
+      "value": 42,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "member",
+          "message": "Expected member"
+        }
+      ]
+    },
+    {
+      "name": "member null when nullable → ok",
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid",
+        "x-wb-type": "member"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "member null when not nullable → Expected member",
+      "schema": {
+        "type": "string",
+        "format": "uuid",
+        "x-wb-type": "member"
+      },
+      "value": null,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "member",
+          "message": "Expected member"
+        }
+      ]
+    },
+    {
+      "name": "link valid value of the type",
+      "schema": {
+        "type": "string",
+        "format": "uuid",
+        "x-wb-table": "tbl_target",
+        "x-wb-type": "link"
+      },
+      "value": "0192F3A4-5B6C-7D8E-9F01-23456789ABCD",
+      "ok": true,
+      "out": "0192F3A4-5B6C-7D8E-9F01-23456789ABCD"
+    },
+    {
+      "name": "link invalid wrong JSON type → Expected link",
+      "schema": {
+        "type": "string",
+        "format": "uuid",
+        "x-wb-table": "tbl_target",
+        "x-wb-type": "link"
+      },
+      "value": {
+        "id": "0192f3a4-5b6c-7d8e-9f01-23456789abcd",
+        "title": null
+      },
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "link",
+          "message": "Expected link"
+        }
+      ]
+    },
+    {
+      "name": "link null when nullable → ok",
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid",
+        "x-wb-table": "tbl_target",
+        "x-wb-type": "link"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "link null when not nullable → Expected link",
+      "schema": {
+        "type": "string",
+        "format": "uuid",
+        "x-wb-table": "tbl_target",
+        "x-wb-type": "link"
+      },
+      "value": null,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "link",
+          "message": "Expected link"
+        }
+      ]
+    },
+    {
+      "name": "link valid read shape → a LinkRef",
+      "schema": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "x-wb-type": "link",
+        "x-wb-table": "tbl_target",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-wb-type": "text",
+            "format": "uuid"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-wb-type": "text"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ]
+      },
+      "value": {
+        "id": "018f0000-0000-7000-8000-000000000001",
+        "title": "Acme"
+      },
+      "ok": true,
+      "out": {
+        "id": "018f0000-0000-7000-8000-000000000001",
+        "title": "Acme"
+      }
+    },
+    {
+      "name": "link valid read shape → null title",
+      "schema": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "x-wb-type": "link",
+        "x-wb-table": "tbl_target",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-wb-type": "text",
+            "format": "uuid"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-wb-type": "text"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ]
+      },
+      "value": {
+        "id": "018f0000-0000-7000-8000-000000000001",
+        "title": null
+      },
+      "ok": true,
+      "out": {
+        "id": "018f0000-0000-7000-8000-000000000001",
+        "title": null
+      }
+    },
+    {
+      "name": "link invalid read shape → an id string is Expected link",
+      "schema": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "x-wb-type": "link",
+        "x-wb-table": "tbl_target",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-wb-type": "text",
+            "format": "uuid"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-wb-type": "text"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ]
+      },
+      "value": "018f0000-0000-7000-8000-000000000001",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "link",
+          "message": "Expected link"
+        }
+      ]
+    },
+    {
+      "name": "link invalid read shape → missing title is Required",
+      "schema": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "x-wb-type": "link",
+        "x-wb-table": "tbl_target",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-wb-type": "text",
+            "format": "uuid"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-wb-type": "text"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ]
+      },
+      "value": {
+        "id": "018f0000-0000-7000-8000-000000000001"
+      },
+      "ok": false,
+      "issues": [
+        {
+          "path": "title",
+          "expected": "text",
+          "message": "Required"
+        }
+      ]
+    },
+    {
+      "name": "link invalid read shape → non-UUID id is Invalid UUID",
+      "schema": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "x-wb-type": "link",
+        "x-wb-table": "tbl_target",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-wb-type": "text",
+            "format": "uuid"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-wb-type": "text"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ]
+      },
+      "value": {
+        "id": "not-a-uuid",
+        "title": "Acme"
+      },
+      "ok": false,
+      "issues": [
+        {
+          "path": "id",
+          "expected": "text",
+          "message": "Invalid UUID"
+        }
+      ]
+    },
+    {
+      "name": "file valid value of the type",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "x-wb-type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "x-wb-type": "text",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "x-wb-type": "text"
+            },
+            "size": {
+              "type": "number",
+              "x-wb-type": "number",
+              "minimum": 0
+            },
+            "mime": {
+              "type": "string",
+              "x-wb-type": "text"
+            }
+          },
+          "required": [
+            "path",
+            "name",
+            "size",
+            "mime"
+          ]
+        },
+        "x-wb-type": "file"
+      },
+      "value": [
+        {
+          "path": "ws/tbl/row/1-a.txt",
+          "name": "a.txt",
+          "size": 12,
+          "mime": "text/plain"
+        }
+      ],
+      "ok": true,
+      "out": [
+        {
+          "path": "ws/tbl/row/1-a.txt",
+          "name": "a.txt",
+          "size": 12,
+          "mime": "text/plain"
+        }
+      ]
+    },
+    {
+      "name": "file invalid wrong JSON type → Expected file",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "x-wb-type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "x-wb-type": "text",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "x-wb-type": "text"
+            },
+            "size": {
+              "type": "number",
+              "x-wb-type": "number",
+              "minimum": 0
+            },
+            "mime": {
+              "type": "string",
+              "x-wb-type": "text"
+            }
+          },
+          "required": [
+            "path",
+            "name",
+            "size",
+            "mime"
+          ]
+        },
+        "x-wb-type": "file"
+      },
+      "value": {
+        "path": "ws/tbl/row/1-a.txt",
+        "name": "a.txt",
+        "size": 12,
+        "mime": "text/plain"
+      },
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "file",
+          "message": "Expected file"
+        }
+      ]
+    },
+    {
+      "name": "file null when nullable → ok",
+      "schema": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "object",
+          "x-wb-type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "x-wb-type": "text",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "x-wb-type": "text"
+            },
+            "size": {
+              "type": "number",
+              "x-wb-type": "number",
+              "minimum": 0
+            },
+            "mime": {
+              "type": "string",
+              "x-wb-type": "text"
+            }
+          },
+          "required": [
+            "path",
+            "name",
+            "size",
+            "mime"
+          ]
+        },
+        "x-wb-type": "file"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "file null when not nullable → Expected file",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "x-wb-type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "x-wb-type": "text",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "x-wb-type": "text"
+            },
+            "size": {
+              "type": "number",
+              "x-wb-type": "number",
+              "minimum": 0
+            },
+            "mime": {
+              "type": "string",
+              "x-wb-type": "text"
+            }
+          },
+          "required": [
+            "path",
+            "name",
+            "size",
+            "mime"
+          ]
+        },
+        "x-wb-type": "file"
+      },
+      "value": null,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "file",
+          "message": "Expected file"
+        }
+      ]
+    },
+    {
+      "name": "file invalid item without declared items must be a FileRef → Expected object",
+      "schema": {
+        "type": "array",
+        "x-wb-type": "file"
+      },
+      "value": [
+        1
+      ],
+      "ok": false,
+      "issues": [
+        {
+          "path": "0",
+          "expected": "object",
+          "message": "Expected object"
+        }
+      ]
+    },
+    {
+      "name": "file invalid FileRef missing mime without declared items → Required",
+      "schema": {
+        "type": "array",
+        "x-wb-type": "file"
+      },
+      "value": [
+        {
+          "path": "p",
+          "name": "a.pdf",
+          "size": 1
+        }
+      ],
+      "ok": false,
+      "issues": [
+        {
+          "path": "0.mime",
+          "expected": "text",
+          "message": "Required"
+        }
+      ]
+    },
+    {
+      "name": "status valid value of the type",
+      "schema": {
+        "type": "string",
+        "x-wb-workflow": "wf_1",
+        "x-wb-type": "status"
+      },
+      "value": "in_review",
+      "ok": true,
+      "out": "in_review"
+    },
+    {
+      "name": "status invalid wrong JSON type → Expected status",
+      "schema": {
+        "type": "string",
+        "x-wb-workflow": "wf_1",
+        "x-wb-type": "status"
+      },
+      "value": 1,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "status",
+          "message": "Expected status"
+        }
+      ]
+    },
+    {
+      "name": "status null when nullable → ok",
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "x-wb-workflow": "wf_1",
+        "x-wb-type": "status"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "status null when not nullable → Expected status",
+      "schema": {
+        "type": "string",
+        "x-wb-workflow": "wf_1",
+        "x-wb-type": "status"
+      },
+      "value": null,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "status",
+          "message": "Expected status"
+        }
+      ]
+    },
+    {
+      "name": "object valid value of the type",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "a": {
+            "type": "string",
+            "x-wb-type": "text"
+          }
+        },
+        "x-wb-type": "object"
+      },
+      "value": {
+        "a": "x"
+      },
+      "ok": true,
+      "out": {
+        "a": "x"
+      }
+    },
+    {
+      "name": "object invalid wrong JSON type → Expected object",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "a": {
+            "type": "string",
+            "x-wb-type": "text"
+          }
+        },
+        "x-wb-type": "object"
+      },
+      "value": [
+        "x"
+      ],
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "object",
+          "message": "Expected object"
+        }
+      ]
+    },
+    {
+      "name": "object null when nullable → ok",
+      "schema": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "a": {
+            "type": "string",
+            "x-wb-type": "text"
+          }
+        },
+        "x-wb-type": "object"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "object null when not nullable → Expected object",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "a": {
+            "type": "string",
+            "x-wb-type": "text"
+          }
+        },
+        "x-wb-type": "object"
+      },
+      "value": null,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "object",
+          "message": "Expected object"
+        }
+      ]
+    },
+    {
+      "name": "list valid value of the type",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "x-wb-type": "text"
+        },
+        "x-wb-type": "list"
+      },
+      "value": [
+        "x",
+        "y"
+      ],
+      "ok": true,
+      "out": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "name": "list invalid wrong JSON type → Expected list",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "x-wb-type": "text"
+        },
+        "x-wb-type": "list"
+      },
+      "value": "x",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "list",
+          "message": "Expected list"
+        }
+      ]
+    },
+    {
+      "name": "list null when nullable → ok",
+      "schema": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "string",
+          "x-wb-type": "text"
+        },
+        "x-wb-type": "list"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "list null when not nullable → Expected list",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "x-wb-type": "text"
+        },
+        "x-wb-type": "list"
+      },
+      "value": null,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "list",
+          "message": "Expected list"
+        }
+      ]
+    },
+    {
+      "name": "text rule minLength → Must be at least 2 characters",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "text",
+        "minLength": 2
+      },
+      "value": "a",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "text",
+          "message": "Must be at least 2 characters"
+        }
+      ]
+    },
+    {
+      "name": "text rule minLength met",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "text",
+        "minLength": 2
+      },
+      "value": "ab",
+      "ok": true,
+      "out": "ab"
+    },
+    {
+      "name": "text rule maxLength → Must be at most 3 characters",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "text",
+        "maxLength": 3
+      },
+      "value": "abcd",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "text",
+          "message": "Must be at most 3 characters"
+        }
+      ]
+    },
+    {
+      "name": "text rule maxLength counts code points, not UTF-16 units",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "text",
+        "maxLength": 1
+      },
+      "value": "😀",
+      "ok": true,
+      "out": "😀"
+    },
+    {
+      "name": "text rule pattern → Invalid format",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "text",
+        "pattern": "^[a-z]+$"
+      },
+      "value": "A1",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "text",
+          "message": "Invalid format"
+        }
+      ]
+    },
+    {
+      "name": "text rule pattern matches",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "text",
+        "pattern": "^[a-z]+$"
+      },
+      "value": "abc",
+      "ok": true,
+      "out": "abc"
+    },
+    {
+      "name": "text rule pattern that is not a valid regex fails closed → Invalid format",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "text",
+        "pattern": "("
+      },
+      "value": "abc",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "text",
+          "message": "Invalid format"
+        }
+      ]
+    },
+    {
+      "name": "text rule enum → Pick one of the options",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "text",
+        "enum": [
+          "x",
+          "y"
+        ]
+      },
+      "value": "z",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "text",
+          "message": "Pick one of the options"
+        }
+      ]
+    },
+    {
+      "name": "number rule minimum → Must be at least 1",
+      "schema": {
+        "type": "number",
+        "x-wb-type": "number",
+        "minimum": 1
+      },
+      "value": 0,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "number",
+          "message": "Must be at least 1"
+        }
+      ]
+    },
+    {
+      "name": "number rule minimum is inclusive",
+      "schema": {
+        "type": "number",
+        "x-wb-type": "number",
+        "minimum": 1
+      },
+      "value": 1,
+      "ok": true,
+      "out": 1
+    },
+    {
+      "name": "number rule maximum → Must be at most 5",
+      "schema": {
+        "type": "number",
+        "x-wb-type": "number",
+        "maximum": 5
+      },
+      "value": 6,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "number",
+          "message": "Must be at most 5"
+        }
+      ]
+    },
+    {
+      "name": "number rule multipleOf 5 → Must be a multiple of 5",
+      "schema": {
+        "type": "number",
+        "x-wb-type": "number",
+        "multipleOf": 5
+      },
+      "value": 12,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "number",
+          "message": "Must be a multiple of 5"
+        }
+      ]
+    },
+    {
+      "name": "number rule multipleOf 5 accepts 15",
+      "schema": {
+        "type": "number",
+        "x-wb-type": "number",
+        "multipleOf": 5
+      },
+      "value": 15,
+      "ok": true,
+      "out": 15
+    },
+    {
+      "name": "number rule multipleOf 0.5 accepts 1.5",
+      "schema": {
+        "type": "number",
+        "x-wb-type": "number",
+        "multipleOf": 0.5
+      },
+      "value": 1.5,
+      "ok": true,
+      "out": 1.5
+    },
+    {
+      "name": "number rule multipleOf 1 → Must be a whole number",
+      "schema": {
+        "type": "number",
+        "x-wb-type": "number",
+        "multipleOf": 1
+      },
+      "value": 1.5,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "number",
+          "message": "Must be a whole number"
+        }
+      ]
+    },
+    {
+      "name": "number rule multipleOf 1 accepts an integer",
+      "schema": {
+        "type": "number",
+        "x-wb-type": "number",
+        "multipleOf": 1
+      },
+      "value": -3,
+      "ok": true,
+      "out": -3
+    },
+    {
+      "name": "currency rule multipleOf 0.01 → Must have at most 2 decimal places",
+      "schema": {
+        "type": "number",
+        "x-wb-type": "currency",
+        "multipleOf": 0.01
+      },
+      "value": 12.345,
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "currency",
+          "message": "Must have at most 2 decimal places"
+        }
+      ]
+    },
+    {
+      "name": "currency rule multipleOf 0.01 accepts 0.07",
+      "schema": {
+        "type": "number",
+        "x-wb-type": "currency",
+        "multipleOf": 0.01
+      },
+      "value": 0.07,
+      "ok": true,
+      "out": 0.07
+    },
+    {
+      "name": "currency rule multipleOf 0.001 accepts 12.345",
+      "schema": {
+        "type": "number",
+        "x-wb-type": "currency",
+        "multipleOf": 0.001
+      },
+      "value": 12.345,
+      "ok": true,
+      "out": 12.345
+    },
+    {
+      "name": "select invalid outside enum → Pick one of the options",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "select",
+        "x-wb-options": [
+          "a",
+          "b"
+        ],
+        "enum": [
+          "a",
+          "b"
+        ]
+      },
+      "value": "c",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "select",
+          "message": "Pick one of the options"
+        }
+      ]
+    },
+    {
+      "name": "select invalid option values are case-sensitive",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "select",
+        "x-wb-options": [
+          "a",
+          "b"
+        ],
+        "enum": [
+          "a",
+          "b"
+        ]
+      },
+      "value": "A",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "select",
+          "message": "Pick one of the options"
+        }
+      ]
+    },
+    {
+      "name": "select valid x-wb-options without enum",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "select",
+        "x-wb-options": [
+          "a",
+          "b"
+        ]
+      },
+      "value": "b",
+      "ok": true,
+      "out": "b"
+    },
+    {
+      "name": "select invalid outside x-wb-options without enum → Pick one of the options",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "select",
+        "x-wb-options": [
+          "a",
+          "b"
+        ]
+      },
+      "value": "c",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "select",
+          "message": "Pick one of the options"
+        }
+      ]
+    },
+    {
+      "name": "select valid without x-wb-options is unconstrained",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "select"
+      },
+      "value": "anything",
+      "ok": true,
+      "out": "anything"
+    },
+    {
+      "name": "select invalid empty x-wb-options accepts nothing",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "select",
+        "x-wb-options": []
+      },
+      "value": "a",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "select",
+          "message": "Pick one of the options"
+        }
+      ]
+    },
+    {
+      "name": "status invalid outside x-wb-options → Pick one of the options",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "status",
+        "x-wb-options": [
+          "open",
+          "done"
+        ]
+      },
+      "value": "zz",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "status",
+          "message": "Pick one of the options"
+        }
+      ]
+    },
+    {
+      "name": "status valid one of x-wb-options",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "status",
+        "x-wb-options": [
+          "open",
+          "done"
+        ]
+      },
+      "value": "done",
+      "ok": true
+    },
+    {
+      "name": "multi_select invalid item outside options → Pick one of the options at the item path",
+      "schema": {
+        "type": "array",
+        "x-wb-options": [
+          "a",
+          "b"
+        ],
+        "items": {
+          "type": "string",
+          "x-wb-type": "select",
+          "x-wb-options": [
+            "a",
+            "b"
+          ],
+          "enum": [
+            "a",
+            "b"
+          ]
+        },
+        "x-wb-type": "multi_select"
+      },
+      "value": [
+        "a",
+        "z",
+        "b"
+      ],
+      "ok": false,
+      "issues": [
+        {
+          "path": "1",
+          "expected": "select",
+          "message": "Pick one of the options"
+        }
+      ]
+    },
+    {
+      "name": "multi_select valid x-wb-options without items",
+      "schema": {
+        "type": "array",
+        "x-wb-type": "multi_select",
+        "x-wb-options": [
+          "a",
+          "b"
+        ]
+      },
+      "value": [
+        "b",
+        "a"
+      ],
+      "ok": true,
+      "out": [
+        "b",
+        "a"
+      ]
+    },
+    {
+      "name": "multi_select invalid outside x-wb-options without items → Pick one of the options",
+      "schema": {
+        "type": "array",
+        "x-wb-type": "multi_select",
+        "x-wb-options": [
+          "a",
+          "b"
+        ]
+      },
+      "value": [
+        "a",
+        "z"
+      ],
+      "ok": false,
+      "issues": [
+        {
+          "path": "1",
+          "expected": "select",
+          "message": "Pick one of the options"
+        }
+      ]
+    },
+    {
+      "name": "multi_select invalid non-string item without items → Expected select",
+      "schema": {
+        "type": "array",
+        "x-wb-type": "multi_select",
+        "x-wb-options": [
+          "a",
+          "b"
+        ]
+      },
+      "value": [
+        "a",
+        1
+      ],
+      "ok": false,
+      "issues": [
+        {
+          "path": "1",
+          "expected": "select",
+          "message": "Expected select"
+        }
+      ]
+    },
+    {
+      "name": "date invalid impossible calendar date 2026-02-30 → Invalid date",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "date",
+        "format": "date"
+      },
+      "value": "2026-02-30",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "date",
+          "message": "Invalid date"
+        }
+      ]
+    },
+    {
+      "name": "date invalid non-padded 2026-9-7 → Invalid date",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "date",
+        "format": "date"
+      },
+      "value": "2026-9-7",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "date",
+          "message": "Invalid date"
+        }
+      ]
+    },
+    {
+      "name": "date invalid 2026-02-29 is not a leap day",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "date",
+        "format": "date"
+      },
+      "value": "2026-02-29",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "date",
+          "message": "Invalid date"
+        }
+      ]
+    },
+    {
+      "name": "date valid leap day 2028-02-29",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "date",
+        "format": "date"
+      },
+      "value": "2028-02-29",
+      "ok": true,
+      "out": "2028-02-29"
+    },
+    {
+      "name": "date invalid datetime string → Invalid date",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "date",
+        "format": "date"
+      },
+      "value": "2026-09-27T10:00:00Z",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "date",
+          "message": "Invalid date"
+        }
+      ]
+    },
+    {
+      "name": "datetime invalid date only → Invalid date and time",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "datetime",
+        "format": "date-time"
+      },
+      "value": "2026-09-27",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "datetime",
+          "message": "Invalid date and time"
+        }
+      ]
+    },
+    {
+      "name": "datetime invalid hour 25 → Invalid date and time",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "datetime",
+        "format": "date-time"
+      },
+      "value": "2026-09-27T25:00:00Z",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "datetime",
+          "message": "Invalid date and time"
+        }
+      ]
+    },
+    {
+      "name": "datetime invalid impossible date → Invalid date and time",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "datetime",
+        "format": "date-time"
+      },
+      "value": "2026-02-30T10:00:00Z",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "datetime",
+          "message": "Invalid date and time"
+        }
+      ]
+    },
+    {
+      "name": "datetime valid without a zone (no zone means UTC)",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "datetime",
+        "format": "date-time"
+      },
+      "value": "2026-09-27T10:00:00",
+      "ok": true,
+      "out": "2026-09-27T10:00:00"
+    },
+    {
+      "name": "datetime valid with an offset",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "datetime",
+        "format": "date-time"
+      },
+      "value": "2026-09-27T10:00:00+05:30",
+      "ok": true,
+      "out": "2026-09-27T10:00:00+05:30"
+    },
+    {
+      "name": "email invalid x@ → Invalid email",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "email",
+        "format": "email"
+      },
+      "value": "x@",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "email",
+          "message": "Invalid email"
+        }
+      ]
+    },
+    {
+      "name": "email invalid without a dot in the domain → Invalid email",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "email",
+        "format": "email"
+      },
+      "value": "a@b",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "email",
+          "message": "Invalid email"
+        }
+      ]
+    },
+    {
+      "name": "url invalid ftp://x → Invalid URL",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "url",
+        "format": "uri"
+      },
+      "value": "ftp://x",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "url",
+          "message": "Invalid URL"
+        }
+      ]
+    },
+    {
+      "name": "url invalid javascript: → Invalid URL",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "url",
+        "format": "uri"
+      },
+      "value": "javascript:alert(1)",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "url",
+          "message": "Invalid URL"
+        }
+      ]
+    },
+    {
+      "name": "url invalid no scheme → Invalid URL",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "url",
+        "format": "uri"
+      },
+      "value": "example.com",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "url",
+          "message": "Invalid URL"
+        }
+      ]
+    },
+    {
+      "name": "member invalid non-UUID → Invalid UUID",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "member",
+        "format": "uuid"
+      },
+      "value": "nope",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "member",
+          "message": "Invalid UUID"
+        }
+      ]
+    },
+    {
+      "name": "link invalid non-UUID → Invalid UUID",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "link",
+        "format": "uuid"
+      },
+      "value": "row-1",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "link",
+          "message": "Invalid UUID"
+        }
+      ]
+    },
+    {
+      "name": "phone invalid letters → Invalid phone number",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "phone"
+      },
+      "value": "12ab",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "phone",
+          "message": "Invalid phone number"
+        }
+      ]
+    },
+    {
+      "name": "phone invalid too short → Invalid phone number",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "phone"
+      },
+      "value": "12",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "phone",
+          "message": "Invalid phone number"
+        }
+      ]
+    },
+    {
+      "name": "member invalid non-UUID without format → Invalid UUID",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "member"
+      },
+      "value": "nope",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "member",
+          "message": "Invalid UUID"
+        }
+      ]
+    },
+    {
+      "name": "link invalid non-UUID without format → Invalid UUID",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "link",
+        "x-wb-table": "tbl_target"
+      },
+      "value": "nope",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "link",
+          "message": "Invalid UUID"
+        }
+      ]
+    },
+    {
+      "name": "email invalid without format → Invalid email",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "email"
+      },
+      "value": "x@",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "email",
+          "message": "Invalid email"
+        }
+      ]
+    },
+    {
+      "name": "url invalid without format → Invalid URL",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "url"
+      },
+      "value": "ftp://x",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "url",
+          "message": "Invalid URL"
+        }
+      ]
+    },
+    {
+      "name": "date invalid without format → Invalid date",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "date"
+      },
+      "value": "2026-02-30",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "date",
+          "message": "Invalid date"
+        }
+      ]
+    },
+    {
+      "name": "datetime invalid without format → Invalid date and time",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "datetime"
+      },
+      "value": "2026-09-27",
+      "ok": false,
+      "issues": [
+        {
+          "path": "",
+          "expected": "datetime",
+          "message": "Invalid date and time"
+        }
+      ]
+    },
+    {
+      "name": "text rule format uuid on a text value",
+      "schema": {
+        "type": "string",
+        "x-wb-type": "text",
+        "format": "uuid"
+      },
+      "value": "0192f3a4-5b6c-7d8e-9f01-23456789abcd",
+      "ok": true,
+      "out": "0192f3a4-5b6c-7d8e-9f01-23456789abcd"
+    },
+    {
+      "name": "object invalid required property missing → Required at the property path",
+      "schema": {
+        "type": "object",
+        "x-wb-type": "object",
+        "additionalProperties": false,
+        "required": [
+          "a"
+        ],
+        "properties": {
+          "a": {
+            "type": "string",
+            "x-wb-type": "text"
+          },
+          "b": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-wb-type": "number"
+          }
+        }
+      },
+      "value": {
+        "b": 1
+      },
+      "ok": false,
+      "issues": [
+        {
+          "path": "a",
+          "expected": "text",
+          "message": "Required"
+        }
+      ]
+    },
+    {
+      "name": "object valid optional property absent",
+      "schema": {
+        "type": "object",
+        "x-wb-type": "object",
+        "additionalProperties": false,
+        "required": [
+          "a"
+        ],
+        "properties": {
+          "a": {
+            "type": "string",
+            "x-wb-type": "text"
+          },
+          "b": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-wb-type": "number"
+          }
+        }
+      },
+      "value": {
+        "a": "x"
+      },
+      "ok": true,
+      "out": {
+        "a": "x"
+      }
+    },
+    {
+      "name": "object valid nullable property null",
+      "schema": {
+        "type": "object",
+        "x-wb-type": "object",
+        "additionalProperties": false,
+        "required": [
+          "a"
+        ],
+        "properties": {
+          "a": {
+            "type": "string",
+            "x-wb-type": "text"
+          },
+          "b": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-wb-type": "number"
+          }
+        }
+      },
+      "value": {
+        "a": "x",
+        "b": null
+      },
+      "ok": true,
+      "out": {
+        "a": "x",
+        "b": null
+      }
+    },
+    {
+      "name": "object invalid required property null → Expected text",
+      "schema": {
+        "type": "object",
+        "x-wb-type": "object",
+        "additionalProperties": false,
+        "required": [
+          "a"
+        ],
+        "properties": {
+          "a": {
+            "type": "string",
+            "x-wb-type": "text"
+          },
+          "b": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-wb-type": "number"
+          }
+        }
+      },
+      "value": {
+        "a": null
+      },
+      "ok": false,
+      "issues": [
+        {
+          "path": "a",
+          "expected": "text",
+          "message": "Expected text"
+        }
+      ]
+    },
+    {
+      "name": "object invalid additionalProperties false → Unknown field",
+      "schema": {
+        "type": "object",
+        "x-wb-type": "object",
+        "additionalProperties": false,
+        "required": [
+          "a"
+        ],
+        "properties": {
+          "a": {
+            "type": "string",
+            "x-wb-type": "text"
+          },
+          "b": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-wb-type": "number"
+          }
+        }
+      },
+      "value": {
+        "a": "x",
+        "c": true
+      },
+      "ok": false,
+      "issues": [
+        {
+          "path": "c",
+          "expected": "never",
+          "message": "Unknown field"
+        }
+      ]
+    },
+    {
+      "name": "object invalid inherited name toString with additionalProperties false → Unknown field",
+      "schema": {
+        "type": "object",
+        "x-wb-type": "object",
+        "properties": {
+          "a": {
+            "type": "string",
+            "x-wb-type": "text"
+          }
+        },
+        "additionalProperties": false
+      },
+      "value": {
+        "toString": "x"
+      },
+      "ok": false,
+      "issues": [
+        {
+          "path": "toString",
+          "expected": "never",
+          "message": "Unknown field"
+        }
+      ]
+    },
+    {
+      "name": "object valid inherited name constructor is an ordinary extra key",
+      "schema": {
+        "type": "object",
+        "x-wb-type": "object",
+        "properties": {
+          "a": {
+            "type": "string",
+            "x-wb-type": "text"
+          }
+        }
+      },
+      "value": {
+        "constructor": 5
+      },
+      "ok": true,
+      "out": {
+        "constructor": 5
+      }
+    },
+    {
+      "name": "object invalid required property named toString missing → Required",
+      "schema": {
+        "type": "object",
+        "x-wb-type": "object",
+        "properties": {
+          "toString": {
+            "type": "string",
+            "x-wb-type": "text"
+          }
+        },
+        "required": [
+          "toString"
+        ]
+      },
+      "value": {},
+      "ok": false,
+      "issues": [
+        {
+          "path": "toString",
+          "expected": "text",
+          "message": "Required"
+        }
+      ]
+    },
+    {
+      "name": "object valid extra key allowed without additionalProperties false",
+      "schema": {
+        "type": "object",
+        "x-wb-type": "object",
+        "required": [
+          "a"
+        ],
+        "properties": {
+          "a": {
+            "type": "string",
+            "x-wb-type": "text"
+          },
+          "b": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-wb-type": "number"
+          }
+        }
+      },
+      "value": {
+        "a": "x",
+        "c": true
+      },
+      "ok": true,
+      "out": {
+        "a": "x",
+        "c": true
+      }
+    },
+    {
+      "name": "object invalid nested path lines.0.qty",
+      "schema": {
+        "type": "object",
+        "x-wb-type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "x-wb-type": "list",
+            "items": {
+              "type": "object",
+              "x-wb-type": "object",
+              "required": [
+                "qty"
+              ],
+              "properties": {
+                "qty": {
+                  "type": "number",
+                  "x-wb-type": "number",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "value": {
+        "lines": [
+          {
+            "qty": "x"
+          }
+        ]
+      },
+      "ok": false,
+      "issues": [
+        {
+          "path": "lines.0.qty",
+          "expected": "number",
+          "message": "Expected number"
+        }
+      ]
+    },
+    {
+      "name": "list invalid missing property inside a list item → Required at lines.1.qty",
+      "schema": {
+        "type": "object",
+        "x-wb-type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "x-wb-type": "list",
+            "items": {
+              "type": "object",
+              "x-wb-type": "object",
+              "required": [
+                "qty"
+              ],
+              "properties": {
+                "qty": {
+                  "type": "number",
+                  "x-wb-type": "number",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "value": {
+        "lines": [
+          {
+            "qty": 2
+          },
+          {}
+        ]
+      },
+      "ok": false,
+      "issues": [
+        {
+          "path": "lines.1.qty",
+          "expected": "number",
+          "message": "Required"
+        }
+      ]
+    },
+    {
+      "name": "list invalid item paths are the item index",
+      "schema": {
+        "type": "array",
+        "x-wb-type": "list",
+        "items": {
+          "type": "string",
+          "x-wb-type": "text",
+          "maxLength": 2
+        }
+      },
+      "value": [
+        "a",
+        2,
+        "bb",
+        "ccc"
+      ],
+      "ok": false,
+      "issues": [
+        {
+          "path": "1",
+          "expected": "text",
+          "message": "Expected text"
+        },
+        {
+          "path": "3",
+          "expected": "text",
+          "message": "Must be at most 2 characters"
+        }
+      ]
+    },
+    {
+      "name": "list valid empty list",
+      "schema": {
+        "type": "array",
+        "x-wb-type": "list",
+        "items": {
+          "type": "string",
+          "x-wb-type": "text",
+          "maxLength": 2
+        }
+      },
+      "value": [],
+      "ok": true,
+      "out": []
+    },
+    {
+      "name": "object invalid several issues in one value, in document order",
+      "schema": {
+        "type": "object",
+        "x-wb-type": "object",
+        "additionalProperties": false,
+        "required": [
+          "a",
+          "d"
+        ],
+        "properties": {
+          "a": {
+            "type": "string",
+            "x-wb-type": "text"
+          },
+          "b": {
+            "type": "number",
+            "x-wb-type": "number"
+          },
+          "c": {
+            "type": "boolean",
+            "x-wb-type": "boolean"
+          },
+          "d": {
+            "type": "string",
+            "x-wb-type": "date",
+            "format": "date"
+          }
+        }
+      },
+      "value": {
+        "a": 1,
+        "b": "x",
+        "z": true,
+        "c": "y",
+        "d": "2026-02-30"
+      },
+      "ok": false,
+      "issues": [
+        {
+          "path": "a",
+          "expected": "text",
+          "message": "Expected text"
+        },
+        {
+          "path": "b",
+          "expected": "number",
+          "message": "Expected number"
+        },
+        {
+          "path": "z",
+          "expected": "never",
+          "message": "Unknown field"
+        },
+        {
+          "path": "c",
+          "expected": "boolean",
+          "message": "Expected boolean"
+        },
+        {
+          "path": "d",
+          "expected": "date",
+          "message": "Invalid date"
+        }
+      ]
+    },
+    {
+      "name": "object invalid missing required properties are reported before the value issues",
+      "schema": {
+        "type": "object",
+        "x-wb-type": "object",
+        "additionalProperties": false,
+        "required": [
+          "a",
+          "d"
+        ],
+        "properties": {
+          "a": {
+            "type": "string",
+            "x-wb-type": "text"
+          },
+          "b": {
+            "type": "number",
+            "x-wb-type": "number"
+          },
+          "c": {
+            "type": "boolean",
+            "x-wb-type": "boolean"
+          },
+          "d": {
+            "type": "string",
+            "x-wb-type": "date",
+            "format": "date"
+          }
+        }
+      },
+      "value": {
+        "b": "x",
+        "c": true
+      },
+      "ok": false,
+      "issues": [
+        {
+          "path": "a",
+          "expected": "text",
+          "message": "Required"
+        },
+        {
+          "path": "d",
+          "expected": "date",
+          "message": "Required"
+        },
+        {
+          "path": "b",
+          "expected": "number",
+          "message": "Expected number"
+        }
+      ]
+    }
+  ],
+  "validateCell": [
+    {
+      "name": "text valid",
+      "column": {
+        "type": "text"
+      },
+      "value": "hello",
+      "ok": true,
+      "out": "hello"
+    },
+    {
+      "name": "text valid keeps surrounding whitespace",
+      "column": {
+        "type": "text"
+      },
+      "value": " a ",
+      "ok": true,
+      "out": " a "
+    },
+    {
+      "name": "text invalid number → Expected text",
+      "column": {
+        "type": "text"
+      },
+      "value": 12,
+      "ok": false,
+      "message": "Expected text"
+    },
+    {
+      "name": "text empty \"\" → null",
+      "column": {
+        "type": "text"
+      },
+      "value": "",
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "text required-empty \"\" → Required",
+      "column": {
+        "type": "text",
+        "required": true
+      },
+      "value": "",
+      "ok": false,
+      "message": "Required"
+    },
+    {
+      "name": "text empty null → null",
+      "column": {
+        "type": "text"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "text rule maxLength 3 → Must be at most 3 characters",
+      "column": {
+        "type": "text",
+        "rules": {
+          "maxLength": 3
+        }
+      },
+      "value": "abcd",
+      "ok": false,
+      "message": "Must be at most 3 characters"
+    },
+    {
+      "name": "text rule minLength 2 → Must be at least 2 characters",
+      "column": {
+        "type": "text",
+        "rules": {
+          "minLength": 2
+        }
+      },
+      "value": "a",
+      "ok": false,
+      "message": "Must be at least 2 characters"
+    },
+    {
+      "name": "text rule pattern without patternMessage → Invalid format",
+      "column": {
+        "type": "text",
+        "rules": {
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "value": "ab",
+      "ok": false,
+      "message": "Invalid format"
+    },
+    {
+      "name": "text rule pattern with patternMessage → the patternMessage",
+      "column": {
+        "type": "text",
+        "rules": {
+          "pattern": "^[A-Z]{3}$",
+          "patternMessage": "Three capitals"
+        }
+      },
+      "value": "ab",
+      "ok": false,
+      "message": "Three capitals"
+    },
+    {
+      "name": "text rule pattern matches the value",
+      "column": {
+        "type": "text",
+        "rules": {
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "value": "ABC",
+      "ok": true,
+      "out": "ABC"
+    },
+    {
+      "name": "long_text valid",
+      "column": {
+        "type": "long_text"
+      },
+      "value": "line 1\nline 2",
+      "ok": true,
+      "out": "line 1\nline 2"
+    },
+    {
+      "name": "long_text invalid boolean → Expected long_text",
+      "column": {
+        "type": "long_text"
+      },
+      "value": true,
+      "ok": false,
+      "message": "Expected long_text"
+    },
+    {
+      "name": "long_text empty \"\" → null",
+      "column": {
+        "type": "long_text"
+      },
+      "value": "",
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "long_text required-empty \"\" → Required",
+      "column": {
+        "type": "long_text",
+        "required": true
+      },
+      "value": "",
+      "ok": false,
+      "message": "Required"
+    },
+    {
+      "name": "long_text rule minLength 2 → Must be at least 2 characters",
+      "column": {
+        "type": "long_text",
+        "rules": {
+          "minLength": 2
+        }
+      },
+      "value": "a",
+      "ok": false,
+      "message": "Must be at least 2 characters"
+    },
+    {
+      "name": "email valid trims",
+      "column": {
+        "type": "email"
+      },
+      "value": " a@b.co ",
+      "ok": true,
+      "out": "a@b.co"
+    },
+    {
+      "name": "email invalid missing domain x@ → Invalid email",
+      "column": {
+        "type": "email"
+      },
+      "value": "x@",
+      "ok": false,
+      "message": "Invalid email"
+    },
+    {
+      "name": "email invalid space → Invalid email",
+      "column": {
+        "type": "email"
+      },
+      "value": "a b@c.co",
+      "ok": false,
+      "message": "Invalid email"
+    },
+    {
+      "name": "email invalid number → Expected email",
+      "column": {
+        "type": "email"
+      },
+      "value": 1,
+      "ok": false,
+      "message": "Expected email"
+    },
+    {
+      "name": "email empty \"\" → null",
+      "column": {
+        "type": "email"
+      },
+      "value": "",
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "email required-empty \"\" → Required",
+      "column": {
+        "type": "email",
+        "required": true
+      },
+      "value": "",
+      "ok": false,
+      "message": "Required"
+    },
+    {
+      "name": "email empty blank string → null",
+      "column": {
+        "type": "email"
+      },
+      "value": "   ",
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "url valid",
+      "column": {
+        "type": "url"
+      },
+      "value": "https://example.com/x",
+      "ok": true,
+      "out": "https://example.com/x"
+    },
+    {
+      "name": "url invalid ftp scheme ftp://x → Invalid URL",
+      "column": {
+        "type": "url"
+      },
+      "value": "ftp://x",
+      "ok": false,
+      "message": "Invalid URL"
+    },
+    {
+      "name": "url empty \"\" → null",
+      "column": {
+        "type": "url"
+      },
+      "value": "",
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "url required-empty \"\" → Required",
+      "column": {
+        "type": "url",
+        "required": true
+      },
+      "value": "",
+      "ok": false,
+      "message": "Required"
+    },
+    {
+      "name": "phone valid normalised to digits with a leading +",
+      "column": {
+        "type": "phone"
+      },
+      "value": "+91 (90) 000-00008",
+      "ok": true,
+      "out": "+919000000008"
+    },
+    {
+      "name": "phone valid without + keeps digits only",
+      "column": {
+        "type": "phone"
+      },
+      "value": "098 765 4321",
+      "ok": true,
+      "out": "0987654321"
+    },
+    {
+      "name": "phone invalid too short 12 → Invalid phone number",
+      "column": {
+        "type": "phone"
+      },
+      "value": "12",
+      "ok": false,
+      "message": "Invalid phone number"
+    },
+    {
+      "name": "phone invalid letters 98765-abc → Invalid phone number",
+      "column": {
+        "type": "phone"
+      },
+      "value": "98765-abc",
+      "ok": false,
+      "message": "Invalid phone number"
+    },
+    {
+      "name": "phone invalid fewer than 7 digits after normalising → Invalid phone number",
+      "column": {
+        "type": "phone"
+      },
+      "value": "(1)-(2)",
+      "ok": false,
+      "message": "Invalid phone number"
+    },
+    {
+      "name": "phone empty \"\" → null",
+      "column": {
+        "type": "phone"
+      },
+      "value": "",
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "phone required-empty \"\" → Required",
+      "column": {
+        "type": "phone",
+        "required": true
+      },
+      "value": "",
+      "ok": false,
+      "message": "Required"
+    },
+    {
+      "name": "number valid numeric string coerced",
+      "column": {
+        "type": "number"
+      },
+      "value": "12.5",
+      "ok": true,
+      "out": 12.5
+    },
+    {
+      "name": "number valid number",
+      "column": {
+        "type": "number"
+      },
+      "value": 7,
+      "ok": true,
+      "out": 7
+    },
+    {
+      "name": "number valid trimmed exponent string",
+      "column": {
+        "type": "number"
+      },
+      "value": " -1e3 ",
+      "ok": true,
+      "out": -1000
+    },
+    {
+      "name": "number invalid non-ASCII digits → Expected number",
+      "column": {
+        "type": "number"
+      },
+      "value": "١٢",
+      "ok": false,
+      "message": "Expected number"
+    },
+    {
+      "name": "number invalid full-width digits → Expected number",
+      "column": {
+        "type": "number"
+      },
+      "value": "１２",
+      "ok": false,
+      "message": "Expected number"
+    },
+    {
+      "name": "number invalid thousands separator → Expected number",
+      "column": {
+        "type": "number"
+      },
+      "value": "1,000",
+      "ok": false,
+      "message": "Expected number"
+    },
+    {
+      "name": "number invalid hex → Expected number",
+      "column": {
+        "type": "number"
+      },
+      "value": "0x10",
+      "ok": false,
+      "message": "Expected number"
+    },
+    {
+      "name": "number invalid boolean → Expected number",
+      "column": {
+        "type": "number"
+      },
+      "value": true,
+      "ok": false,
+      "message": "Expected number"
+    },
+    {
+      "name": "number invalid Infinity string → Expected number",
+      "column": {
+        "type": "number"
+      },
+      "value": "Infinity",
+      "ok": false,
+      "message": "Expected number"
+    },
+    {
+      "name": "number empty \"\" → null",
+      "column": {
+        "type": "number"
+      },
+      "value": "",
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "number required-empty \"\" → Required",
+      "column": {
+        "type": "number",
+        "required": true
+      },
+      "value": "",
+      "ok": false,
+      "message": "Required"
+    },
+    {
+      "name": "number required-empty blank string → Required",
+      "column": {
+        "type": "number",
+        "required": true
+      },
+      "value": "  ",
+      "ok": false,
+      "message": "Required"
+    },
+    {
+      "name": "number rule integer with 1.5 → Must be a whole number",
+      "column": {
+        "type": "number",
+        "rules": {
+          "integer": true
+        }
+      },
+      "value": 1.5,
+      "ok": false,
+      "message": "Must be a whole number"
+    },
+    {
+      "name": "number rule min 1 with 0 → Must be at least 1",
+      "column": {
+        "type": "number",
+        "rules": {
+          "min": 1
+        }
+      },
+      "value": 0,
+      "ok": false,
+      "message": "Must be at least 1"
+    },
+    {
+      "name": "number rule max 10 with 11 → Must be at most 10",
+      "column": {
+        "type": "number",
+        "rules": {
+          "max": 10
+        }
+      },
+      "value": 11,
+      "ok": false,
+      "message": "Must be at most 10"
+    },
+    {
+      "name": "number rule precision 1 → Must have at most 1 decimal places",
+      "column": {
+        "type": "number",
+        "rules": {
+          "precision": 1
+        }
+      },
+      "value": 1.25,
+      "ok": false,
+      "message": "Must have at most 1 decimal places"
+    },
+    {
+      "name": "currency valid numeric string",
+      "column": {
+        "type": "currency"
+      },
+      "value": "10.25",
+      "ok": true,
+      "out": 10.25
+    },
+    {
+      "name": "currency invalid text → Expected currency",
+      "column": {
+        "type": "currency"
+      },
+      "value": "abc",
+      "ok": false,
+      "message": "Expected currency"
+    },
+    {
+      "name": "currency empty \"\" → null",
+      "column": {
+        "type": "currency"
+      },
+      "value": "",
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "currency required-empty \"\" → Required",
+      "column": {
+        "type": "currency",
+        "required": true
+      },
+      "value": "",
+      "ok": false,
+      "message": "Required"
+    },
+    {
+      "name": "currency rule default precision 2 with 12.345 → Must have at most 2 decimal places",
+      "column": {
+        "type": "currency"
+      },
+      "value": 12.345,
+      "ok": false,
+      "message": "Must have at most 2 decimal places"
+    },
+    {
+      "name": "currency rule precision 3 accepts 12.345",
+      "column": {
+        "type": "currency",
+        "rules": {
+          "precision": 3
+        }
+      },
+      "value": 12.345,
+      "ok": true,
+      "out": 12.345
+    },
+    {
+      "name": "currency rule options.precision 3 accepts 12.345",
+      "column": {
+        "type": "currency",
+        "options": {
+          "precision": 3
+        }
+      },
+      "value": 12.345,
+      "ok": true,
+      "out": 12.345
+    },
+    {
+      "name": "currency rule precision 0 → Must be a whole number",
+      "column": {
+        "type": "currency",
+        "rules": {
+          "precision": 0
+        }
+      },
+      "value": 12.5,
+      "ok": false,
+      "message": "Must be a whole number"
+    },
+    {
+      "name": "currency rule integer → Must be a whole number",
+      "column": {
+        "type": "currency",
+        "rules": {
+          "integer": true
+        }
+      },
+      "value": 12.5,
+      "ok": false,
+      "message": "Must be a whole number"
+    },
+    {
+      "name": "currency rule min 0 → Must be at least 0",
+      "column": {
+        "type": "currency",
+        "rules": {
+          "min": 0
+        }
+      },
+      "value": -1,
+      "ok": false,
+      "message": "Must be at least 0"
+    },
+    {
+      "name": "date valid",
+      "column": {
+        "type": "date"
+      },
+      "value": "2026-09-27",
+      "ok": true,
+      "out": "2026-09-27"
+    },
+    {
+      "name": "date valid leap day",
+      "column": {
+        "type": "date"
+      },
+      "value": "2028-02-29",
+      "ok": true,
+      "out": "2028-02-29"
+    },
+    {
+      "name": "date invalid 2026-02-30 → Invalid date",
+      "column": {
+        "type": "date"
+      },
+      "value": "2026-02-30",
+      "ok": false,
+      "message": "Invalid date"
+    },
+    {
+      "name": "date invalid non-padded → Invalid date",
+      "column": {
+        "type": "date"
+      },
+      "value": "2026-9-7",
+      "ok": false,
+      "message": "Invalid date"
+    },
+    {
+      "name": "date invalid number → Expected date",
+      "column": {
+        "type": "date"
+      },
+      "value": 20260927,
+      "ok": false,
+      "message": "Expected date"
+    },
+    {
+      "name": "date empty \"\" → null",
+      "column": {
+        "type": "date"
+      },
+      "value": "",
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "date required-empty \"\" → Required",
+      "column": {
+        "type": "date",
+        "required": true
+      },
+      "value": "",
+      "ok": false,
+      "message": "Required"
+    },
+    {
+      "name": "datetime valid without a zone is UTC",
+      "column": {
+        "type": "datetime"
+      },
+      "value": "2026-09-27T10:00:00",
+      "ok": true,
+      "out": "2026-09-27T10:00:00.000Z"
+    },
+    {
+      "name": "datetime valid offset converted to UTC",
+      "column": {
+        "type": "datetime"
+      },
+      "value": "2026-09-27T10:00:00+05:30",
+      "ok": true,
+      "out": "2026-09-27T04:30:00.000Z"
+    },
+    {
+      "name": "datetime valid Z kept",
+      "column": {
+        "type": "datetime"
+      },
+      "value": "2026-09-27T10:00:00.123Z",
+      "ok": true,
+      "out": "2026-09-27T10:00:00.123Z"
+    },
+    {
+      "name": "datetime invalid date-only string → Invalid date and time",
+      "column": {
+        "type": "datetime"
+      },
+      "value": "2026-09-27",
+      "ok": false,
+      "message": "Invalid date and time"
+    },
+    {
+      "name": "datetime invalid impossible date 2026-02-30 → Invalid date and time",
+      "column": {
+        "type": "datetime"
+      },
+      "value": "2026-02-30T10:00:00Z",
+      "ok": false,
+      "message": "Invalid date and time"
+    },
+    {
+      "name": "datetime invalid number → Invalid date and time",
+      "column": {
+        "type": "datetime"
+      },
+      "value": 1790503200000,
+      "ok": false,
+      "message": "Invalid date and time"
+    },
+    {
+      "name": "datetime empty \"\" → null",
+      "column": {
+        "type": "datetime"
+      },
+      "value": "",
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "datetime required-empty \"\" → Required",
+      "column": {
+        "type": "datetime",
+        "required": true
+      },
+      "value": "",
+      "ok": false,
+      "message": "Required"
+    },
+    {
+      "name": "checkbox valid false",
+      "column": {
+        "type": "checkbox"
+      },
+      "value": false,
+      "ok": true,
+      "out": false
+    },
+    {
+      "name": "checkbox valid true",
+      "column": {
+        "type": "checkbox"
+      },
+      "value": true,
+      "ok": true,
+      "out": true
+    },
+    {
+      "name": "checkbox invalid string \"true\" → Expected boolean",
+      "column": {
+        "type": "checkbox"
+      },
+      "value": "true",
+      "ok": false,
+      "message": "Expected boolean"
+    },
+    {
+      "name": "checkbox invalid 1 → Expected boolean",
+      "column": {
+        "type": "checkbox"
+      },
+      "value": 1,
+      "ok": false,
+      "message": "Expected boolean"
+    },
+    {
+      "name": "checkbox empty null → null",
+      "column": {
+        "type": "checkbox"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "checkbox required-empty null → Required",
+      "column": {
+        "type": "checkbox",
+        "required": true
+      },
+      "value": null,
+      "ok": false,
+      "message": "Required"
+    },
+    {
+      "name": "single_select valid",
+      "column": {
+        "type": "single_select",
+        "options": {
+          "choices": [
+            {
+              "value": "a",
+              "label": "A"
+            },
+            {
+              "value": "b",
+              "label": "B"
+            }
+          ]
+        }
+      },
+      "value": "a",
+      "ok": true,
+      "out": "a"
+    },
+    {
+      "name": "single_select invalid outside options → Pick one of the options",
+      "column": {
+        "type": "single_select",
+        "options": {
+          "choices": [
+            {
+              "value": "a",
+              "label": "A"
+            },
+            {
+              "value": "b",
+              "label": "B"
+            }
+          ]
+        }
+      },
+      "value": "c",
+      "ok": false,
+      "message": "Pick one of the options"
+    },
+    {
+      "name": "single_select invalid label instead of value → Pick one of the options",
+      "column": {
+        "type": "single_select",
+        "options": {
+          "choices": [
+            {
+              "value": "a",
+              "label": "A"
+            },
+            {
+              "value": "b",
+              "label": "B"
+            }
+          ]
+        }
+      },
+      "value": "A",
+      "ok": false,
+      "message": "Pick one of the options"
+    },
+    {
+      "name": "single_select invalid number → Pick one of the options",
+      "column": {
+        "type": "single_select",
+        "options": {
+          "choices": [
+            {
+              "value": "a",
+              "label": "A"
+            },
+            {
+              "value": "b",
+              "label": "B"
+            }
+          ]
+        }
+      },
+      "value": 1,
+      "ok": false,
+      "message": "Pick one of the options"
+    },
+    {
+      "name": "single_select empty \"\" → null",
+      "column": {
+        "type": "single_select",
+        "options": {
+          "choices": [
+            {
+              "value": "a",
+              "label": "A"
+            },
+            {
+              "value": "b",
+              "label": "B"
+            }
+          ]
+        }
+      },
+      "value": "",
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "single_select required-empty \"\" → Required",
+      "column": {
+        "type": "single_select",
+        "options": {
+          "choices": [
+            {
+              "value": "a",
+              "label": "A"
+            },
+            {
+              "value": "b",
+              "label": "B"
+            }
+          ]
+        },
+        "required": true
+      },
+      "value": "",
+      "ok": false,
+      "message": "Required"
+    },
+    {
+      "name": "multi_select valid duplicates removed",
+      "column": {
+        "type": "multi_select",
+        "options": {
+          "choices": [
+            {
+              "value": "a",
+              "label": "A"
+            },
+            {
+              "value": "b",
+              "label": "B"
+            }
+          ]
+        }
+      },
+      "value": [
+        "a",
+        "a",
+        "b"
+      ],
+      "ok": true,
+      "out": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "multi_select invalid unknown option → Pick one of the options",
+      "column": {
+        "type": "multi_select",
+        "options": {
+          "choices": [
+            {
+              "value": "a",
+              "label": "A"
+            },
+            {
+              "value": "b",
+              "label": "B"
+            }
+          ]
+        }
+      },
+      "value": [
+        "a",
+        "z"
+      ],
+      "ok": false,
+      "message": "Pick one of the options"
+    },
+    {
+      "name": "multi_select invalid non-array → Expected multi_select",
+      "column": {
+        "type": "multi_select",
+        "options": {
+          "choices": [
+            {
+              "value": "a",
+              "label": "A"
+            },
+            {
+              "value": "b",
+              "label": "B"
+            }
+          ]
+        }
+      },
+      "value": "a",
+      "ok": false,
+      "message": "Expected multi_select"
+    },
+    {
+      "name": "multi_select empty [] → null",
+      "column": {
+        "type": "multi_select",
+        "options": {
+          "choices": [
+            {
+              "value": "a",
+              "label": "A"
+            },
+            {
+              "value": "b",
+              "label": "B"
+            }
+          ]
+        }
+      },
+      "value": [],
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "multi_select required-empty [] → Required",
+      "column": {
+        "type": "multi_select",
+        "options": {
+          "choices": [
+            {
+              "value": "a",
+              "label": "A"
+            },
+            {
+              "value": "b",
+              "label": "B"
+            }
+          ]
+        },
+        "required": true
+      },
+      "value": [],
+      "ok": false,
+      "message": "Required"
+    },
+    {
+      "name": "member valid uuid lowercased",
+      "column": {
+        "type": "member"
+      },
+      "value": "0192F3A4-5B6C-7D8E-9F01-23456789ABCD",
+      "ok": true,
+      "out": "0192f3a4-5b6c-7d8e-9f01-23456789abcd"
+    },
+    {
+      "name": "member invalid non-UUID string → Invalid UUID",
+      "column": {
+        "type": "member"
+      },
+      "value": "nope",
+      "ok": false,
+      "message": "Invalid UUID"
+    },
+    {
+      "name": "member empty \"\" → null",
+      "column": {
+        "type": "member"
+      },
+      "value": "",
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "member required-empty \"\" → Required",
+      "column": {
+        "type": "member",
+        "required": true
+      },
+      "value": "",
+      "ok": false,
+      "message": "Required"
+    },
+    {
+      "name": "link valid uuid lowercased",
+      "column": {
+        "type": "link",
+        "linkTableId": "tbl_target"
+      },
+      "value": "0192F3A4-5B6C-7D8E-9F01-23456789ABCD",
+      "ok": true,
+      "out": "0192f3a4-5b6c-7d8e-9f01-23456789abcd"
+    },
+    {
+      "name": "link invalid non-UUID string → Invalid UUID",
+      "column": {
+        "type": "link",
+        "linkTableId": "tbl_target"
+      },
+      "value": "not-a-uuid",
+      "ok": false,
+      "message": "Invalid UUID"
+    },
+    {
+      "name": "link invalid LinkRef object → Expected link",
+      "column": {
+        "type": "link",
+        "linkTableId": "tbl_target"
+      },
+      "value": {
+        "id": "0192f3a4-5b6c-7d8e-9f01-23456789abcd",
+        "title": null
+      },
+      "ok": false,
+      "message": "Expected link"
+    },
+    {
+      "name": "link empty \"\" → null",
+      "column": {
+        "type": "link",
+        "linkTableId": "tbl_target"
+      },
+      "value": "",
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "link required-empty \"\" → Required",
+      "column": {
+        "type": "link",
+        "linkTableId": "tbl_target",
+        "required": true
+      },
+      "value": "",
+      "ok": false,
+      "message": "Required"
+    },
+    {
+      "name": "file valid FileRef list",
+      "column": {
+        "type": "file"
+      },
+      "value": [
+        {
+          "path": "ws/tbl/row/1-a.txt",
+          "name": "a.txt",
+          "size": 12,
+          "mime": "text/plain"
+        }
+      ],
+      "ok": true,
+      "out": [
+        {
+          "path": "ws/tbl/row/1-a.txt",
+          "name": "a.txt",
+          "size": 12,
+          "mime": "text/plain"
+        }
+      ]
+    },
+    {
+      "name": "file valid keeps only FileRef fields",
+      "column": {
+        "type": "file"
+      },
+      "value": [
+        {
+          "path": "ws/tbl/row/1-a.txt",
+          "name": "a.txt",
+          "size": 12,
+          "mime": "text/plain",
+          "extra": 1
+        }
+      ],
+      "ok": true,
+      "out": [
+        {
+          "path": "ws/tbl/row/1-a.txt",
+          "name": "a.txt",
+          "size": 12,
+          "mime": "text/plain"
+        }
+      ]
+    },
+    {
+      "name": "file invalid missing mime → Expected file",
+      "column": {
+        "type": "file"
+      },
+      "value": [
+        {
+          "path": "ws/tbl/row/1-a.txt",
+          "name": "a.txt",
+          "size": 12
+        }
+      ],
+      "ok": false,
+      "message": "Expected file"
+    },
+    {
+      "name": "file invalid string size → Expected file",
+      "column": {
+        "type": "file"
+      },
+      "value": [
+        {
+          "path": "ws/tbl/row/1-a.txt",
+          "name": "a.txt",
+          "size": "12",
+          "mime": "text/plain"
+        }
+      ],
+      "ok": false,
+      "message": "Expected file"
+    },
+    {
+      "name": "file invalid single object → Expected file",
+      "column": {
+        "type": "file"
+      },
+      "value": {
+        "path": "ws/tbl/row/1-a.txt",
+        "name": "a.txt",
+        "size": 12,
+        "mime": "text/plain"
+      },
+      "ok": false,
+      "message": "Expected file"
+    },
+    {
+      "name": "file empty [] → null",
+      "column": {
+        "type": "file"
+      },
+      "value": [],
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "file required-empty [] → Required",
+      "column": {
+        "type": "file",
+        "required": true
+      },
+      "value": [],
+      "ok": false,
+      "message": "Required"
+    },
+    {
+      "name": "status read-only → Written only by the workflow",
+      "column": {
+        "type": "status",
+        "statusWorkflowId": "wf_1"
+      },
+      "value": "in_review",
+      "ok": false,
+      "message": "Written only by the workflow"
+    },
+    {
+      "name": "status read-only even null → Written only by the workflow",
+      "column": {
+        "type": "status"
+      },
+      "value": null,
+      "ok": false,
+      "message": "Written only by the workflow"
+    },
+    {
+      "name": "auto_number read-only → Read-only column",
+      "column": {
+        "type": "auto_number",
+        "isSystem": true
+      },
+      "value": 5,
+      "ok": false,
+      "message": "Read-only column"
+    },
+    {
+      "name": "created_at read-only → Read-only column",
+      "column": {
+        "type": "created_at",
+        "isSystem": true
+      },
+      "value": "x",
+      "ok": false,
+      "message": "Read-only column"
+    },
+    {
+      "name": "updated_at read-only → Read-only column",
+      "column": {
+        "type": "updated_at",
+        "isSystem": true
+      },
+      "value": "x",
+      "ok": false,
+      "message": "Read-only column"
+    },
+    {
+      "name": "created_by read-only → Read-only column",
+      "column": {
+        "type": "created_by",
+        "isSystem": true
+      },
+      "value": "x",
+      "ok": false,
+      "message": "Read-only column"
+    },
+    {
+      "name": "updated_by read-only → Read-only column",
+      "column": {
+        "type": "updated_by",
+        "isSystem": true
+      },
+      "value": "x",
+      "ok": false,
+      "message": "Read-only column"
+    },
+    {
+      "name": "created_at read-only by type even without isSystem → Read-only column",
+      "column": {
+        "type": "created_at"
+      },
+      "value": null,
+      "ok": false,
+      "message": "Read-only column"
+    },
+    {
+      "name": "photo_checklist valid complete",
+      "column": {
+        "type": "photo_checklist",
+        "options": {
+          "checklist": {
+            "groups": [
+              {
+                "id": "front",
+                "title": "Front",
+                "verdict": true,
+                "shots": [
+                  {
+                    "id": "bumper",
+                    "label": "Front bumper"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "value": {
+        "shots": {
+          "bumper": {
+            "photos": [
+              {
+                "path": "ws/tbl/row/a.jpg",
+                "name": "a.jpg",
+                "size": 10,
+                "mime": "image/jpeg"
+              }
+            ]
+          }
+        },
+        "groups": {
+          "front": {
+            "verdict": "ok"
+          }
+        }
+      },
+      "ok": true,
+      "out": {
+        "shots": {
+          "bumper": {
+            "photos": [
+              {
+                "path": "ws/tbl/row/a.jpg",
+                "name": "a.jpg",
+                "size": 10,
+                "mime": "image/jpeg"
+              }
+            ]
+          }
+        },
+        "groups": {
+          "front": {
+            "verdict": "ok"
+          }
+        }
+      }
+    },
+    {
+      "name": "photo_checklist invalid unknown shot",
+      "column": {
+        "type": "photo_checklist",
+        "options": {
+          "checklist": {
+            "groups": [
+              {
+                "id": "front",
+                "title": "Front",
+                "verdict": true,
+                "shots": [
+                  {
+                    "id": "bumper",
+                    "label": "Front bumper"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "value": {
+        "shots": {
+          "nope": {
+            "photos": []
+          }
+        }
+      },
+      "ok": false,
+      "message": "Unknown shot \"nope\""
+    },
+    {
+      "name": "photo_checklist empty {} → null",
+      "column": {
+        "type": "photo_checklist",
+        "options": {
+          "checklist": {
+            "groups": [
+              {
+                "id": "front",
+                "title": "Front",
+                "verdict": true,
+                "shots": [
+                  {
+                    "id": "bumper",
+                    "label": "Front bumper"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "value": {},
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "photo_checklist required-empty → Required",
+      "column": {
+        "type": "photo_checklist",
+        "options": {
+          "checklist": {
+            "groups": [
+              {
+                "id": "front",
+                "title": "Front",
+                "verdict": true,
+                "shots": [
+                  {
+                    "id": "bumper",
+                    "label": "Front bumper"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "required": true
+      },
+      "value": null,
+      "ok": false,
+      "message": "Required"
+    },
+    {
+      "name": "location valid fix",
+      "column": {
+        "type": "location"
+      },
+      "value": {
+        "lat": 12.9715987,
+        "lng": 77.5945627,
+        "accuracy": 14.6,
+        "captured_at": "2026-10-12T00:00:00.000Z"
+      },
+      "ok": true,
+      "out": {
+        "lat": 12.9715987,
+        "lng": 77.5945627,
+        "accuracy": 14.6,
+        "captured_at": "2026-10-12T00:00:00.000Z"
+      }
+    },
+    {
+      "name": "location valid hand-typed has no accuracy",
+      "column": {
+        "type": "location"
+      },
+      "value": {
+        "lat": -33.8688,
+        "lng": 151.2093,
+        "captured_at": "2026-10-12T00:00:00Z"
+      },
+      "ok": true,
+      "out": {
+        "lat": -33.8688,
+        "lng": 151.2093,
+        "accuracy": null,
+        "captured_at": "2026-10-12T00:00:00.000Z"
+      }
+    },
+    {
+      "name": "location valid poles and antimeridian",
+      "column": {
+        "type": "location"
+      },
+      "value": {
+        "lat": -90,
+        "lng": 180,
+        "accuracy": 0,
+        "captured_at": "2026-10-12T00:00:00Z"
+      },
+      "ok": true,
+      "out": {
+        "lat": -90,
+        "lng": 180,
+        "accuracy": 0,
+        "captured_at": "2026-10-12T00:00:00.000Z"
+      }
+    },
+    {
+      "name": "location invalid latitude → range",
+      "column": {
+        "type": "location"
+      },
+      "value": {
+        "lat": 91,
+        "lng": 77.5945627,
+        "accuracy": 14.6,
+        "captured_at": "2026-10-12T00:00:00.000Z"
+      },
+      "ok": false,
+      "message": "Latitude must be between -90 and 90"
+    },
+    {
+      "name": "location invalid longitude → range",
+      "column": {
+        "type": "location"
+      },
+      "value": {
+        "lat": 12.9715987,
+        "lng": -181,
+        "accuracy": 14.6,
+        "captured_at": "2026-10-12T00:00:00.000Z"
+      },
+      "ok": false,
+      "message": "Longitude must be between -180 and 180"
+    },
+    {
+      "name": "location invalid string latitude → range",
+      "column": {
+        "type": "location"
+      },
+      "value": {
+        "lat": "12.9",
+        "lng": 77.5945627,
+        "accuracy": 14.6,
+        "captured_at": "2026-10-12T00:00:00.000Z"
+      },
+      "ok": false,
+      "message": "Latitude must be between -90 and 90"
+    },
+    {
+      "name": "location invalid accuracy → range",
+      "column": {
+        "type": "location"
+      },
+      "value": {
+        "lat": 12.9715987,
+        "lng": 77.5945627,
+        "accuracy": -5,
+        "captured_at": "2026-10-12T00:00:00.000Z"
+      },
+      "ok": false,
+      "message": "Accuracy must be between 0 and 100000 metres"
+    },
+    {
+      "name": "location invalid time → Invalid capture time",
+      "column": {
+        "type": "location"
+      },
+      "value": {
+        "lat": 12.9715987,
+        "lng": 77.5945627,
+        "accuracy": 14.6,
+        "captured_at": "today"
+      },
+      "ok": false,
+      "message": "Invalid capture time"
+    },
+    {
+      "name": "location invalid unknown field",
+      "column": {
+        "type": "location"
+      },
+      "value": {
+        "lat": 12.9715987,
+        "lng": 77.5945627,
+        "accuracy": 14.6,
+        "captured_at": "2026-10-12T00:00:00.000Z",
+        "altitude": 3
+      },
+      "ok": false,
+      "message": "Unknown location field altitude"
+    },
+    {
+      "name": "location invalid text → Expected a location",
+      "column": {
+        "type": "location"
+      },
+      "value": "12.9,77.5",
+      "ok": false,
+      "message": "Expected a location"
+    },
+    {
+      "name": "location empty null → null",
+      "column": {
+        "type": "location"
+      },
+      "value": null,
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "location empty '' → null",
+      "column": {
+        "type": "location"
+      },
+      "value": "",
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "location required-empty null → Required",
+      "column": {
+        "type": "location",
+        "required": true
+      },
+      "value": null,
+      "ok": false,
+      "message": "Required"
+    },
+    {
+      "name": "sensitive valid text",
+      "column": {
+        "type": "sensitive",
+        "options": {
+          "validator": "none"
+        }
+      },
+      "value": "  fictional value ",
+      "ok": true,
+      "out": "fictional value"
+    },
+    {
+      "name": "sensitive invalid checksum",
+      "column": {
+        "type": "sensitive",
+        "options": {
+          "validator": "aadhaar"
+        }
+      },
+      "value": "234567890123",
+      "ok": false,
+      "message": "Invalid ID number"
+    },
+    {
+      "name": "sensitive empty",
+      "column": {
+        "type": "sensitive"
+      },
+      "value": "",
+      "ok": true,
+      "out": null
+    },
+    {
+      "name": "sensitive required-empty",
+      "column": {
+        "type": "sensitive",
+        "required": true
+      },
+      "value": null,
+      "ok": false,
+      "message": "Required"
+    }
+  ]
+}

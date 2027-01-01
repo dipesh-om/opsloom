@@ -1,0 +1,40 @@
+key: sla_band
+name: SLA band
+description: How close the labour hours are to the longest allowed visit
+kind: decision_table
+effectiveFrom: "2026-01-01"
+inputs:
+  hours:
+    required: true
+    type: number
+params:
+  at_risk:
+    type: number
+    value: 6
+  breach:
+    type: number
+    value: 8
+output:
+  type: text
+body:
+  default:
+    - within
+  hitPolicy: first
+  inputs:
+    - expr:
+        var: hours
+      name: hours
+  outputs:
+    - name: band
+      type: text
+  rows:
+    - outputs:
+        - breach
+      tests:
+        - ">=":
+            - param: breach
+    - outputs:
+        - at_risk
+      tests:
+        - ">=":
+            - param: at_risk

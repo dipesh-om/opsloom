@@ -1,0 +1,966 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Server: Inflow",
+    "subtitle": "Sync runs, CSV import and inbound webhooks in InflowModule: run start, queued page and chunk workers, upsert and alerts",
+    "output": "l3-server-inflow.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Syncs and Runs API",
+      "sublabel": "POST syncs/:id/run, runs/:id/cancel",
+      "pos": [
+        325,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/inflow.module.ts",
+          "line": 53,
+          "end_line": 55,
+          "label": "module entry: controllers"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/syncs/syncs.controller.ts",
+          "line": 84,
+          "end_line": 90,
+          "label": "manual run"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runs/runs.controller.ts",
+          "line": 37,
+          "end_line": 43,
+          "label": "cancel"
+        }
+      ]
+    },
+    {
+      "id": "csvctl",
+      "type": "backend",
+      "label": "CsvController",
+      "sublabel": "upload URL, start CSV run",
+      "pos": [
+        50,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/csv/csv.controller.ts",
+          "line": 57,
+          "end_line": 62,
+          "label": "deps"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/csv/csv.controller.ts",
+          "line": 81,
+          "label": "signedUploadUrl"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/csv/csv.controller.ts",
+          "line": 108,
+          "label": "runs.startRun"
+        }
+      ]
+    },
+    {
+      "id": "secrets",
+      "type": "external",
+      "label": "Secrets module",
+      "sublabel": "SecretBox seal and open",
+      "pos": [
+        600,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/inflow.module.ts",
+          "line": 54,
+          "label": "SecretsModule import"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/connections/secret-store.ts",
+          "line": 20,
+          "end_line": 25,
+          "label": "SecretBox"
+        }
+      ]
+    },
+    {
+      "id": "conn",
+      "type": "backend",
+      "label": "Connections, OAuth",
+      "sublabel": "controllers and services",
+      "pos": [
+        875,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/connections/connections.controller.ts",
+          "line": 27,
+          "label": "controller"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/oauth/oauth.controller.ts",
+          "line": 39,
+          "label": "controller"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/connections/connections.service.ts",
+          "line": 131,
+          "end_line": 137,
+          "label": "deps"
+        }
+      ]
+    },
+    {
+      "id": "webhookctl",
+      "type": "backend",
+      "label": "WebhookController",
+      "sublabel": "public POST webhooks/:syncId",
+      "pos": [
+        1150,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.controller.ts",
+          "line": 24,
+          "end_line": 28,
+          "label": "controller deps"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.controller.ts",
+          "line": 31,
+          "end_line": 34,
+          "label": "public route"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/webhook/ip-limiter.ts",
+          "line": 49,
+          "label": "per-IP limiter"
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "type": "external",
+      "label": "Object storage",
+      "sublabel": "inflow-imports bucket",
+      "pos": [
+        50,
+        210
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/inflow.module.ts",
+          "line": 54,
+          "label": "StorageModule import"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/csv/csv.controller.ts",
+          "line": 81,
+          "label": "signed upload URL"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/csv/csv-source.ts",
+          "line": 72,
+          "label": "signed download URL"
+        }
+      ]
+    },
+    {
+      "id": "runs",
+      "type": "backend",
+      "label": "InflowRunsService",
+      "sublabel": "insert run, enqueue page 0",
+      "pos": [
+        325,
+        210
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/runs.service.ts",
+          "line": 114,
+          "end_line": 121,
+          "label": "deps"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/runs.service.ts",
+          "line": 133,
+          "end_line": 134,
+          "label": "startRun"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/runs.service.ts",
+          "line": 192,
+          "end_line": 203,
+          "label": "enqueue csv_chunk or page"
+        }
+      ]
+    },
+    {
+      "id": "jobs",
+      "type": "external",
+      "label": "Jobs module",
+      "sublabel": "JobsService.enqueue",
+      "pos": [
+        600,
+        210
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/runs.service.ts",
+          "line": 116,
+          "label": "JobsService"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/runs.service.ts",
+          "line": 192,
+          "end_line": 203,
+          "label": "enqueue"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/page.worker.ts",
+          "line": 99,
+          "label": "queue inflow_jobs"
+        }
+      ]
+    },
+    {
+      "id": "vault",
+      "type": "backend",
+      "label": "InflowSecretStore",
+      "sublabel": "connection and webhook secrets",
+      "pos": [
+        875,
+        210
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/connections/secret-store.ts",
+          "line": 20,
+          "end_line": 25
+        },
+        {
+          "path": "apps/server/src/modules/inflow/connections/connections.service.ts",
+          "line": 274,
+          "label": "vault.put"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.service.ts",
+          "line": 117,
+          "label": "vault.get"
+        }
+      ]
+    },
+    {
+      "id": "pga",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "inflow_runs, inflow_syncs",
+      "pos": [
+        50,
+        360
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/runs.service.ts",
+          "line": 190,
+          "label": "inflow_run_pages insert"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/runs.service.ts",
+          "line": 225,
+          "label": "update inflow_runs"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/page.worker.ts",
+          "line": 338,
+          "label": "update inflow_runs"
+        }
+      ]
+    },
+    {
+      "id": "page",
+      "type": "messagebus",
+      "label": "InflowPageWorker",
+      "sublabel": "inflow.page, one page per job",
+      "pos": [
+        325,
+        360
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/page.worker.ts",
+          "line": 99,
+          "end_line": 101,
+          "label": "QueueConsumer, deps"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/page.worker.ts",
+          "line": 193,
+          "label": "bucket.take"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/page.worker.ts",
+          "line": 358,
+          "end_line": 362,
+          "label": "next page or finish"
+        }
+      ]
+    },
+    {
+      "id": "csvw",
+      "type": "messagebus",
+      "label": "InflowCsvWorker",
+      "sublabel": "inflow.csv_chunk",
+      "pos": [
+        600,
+        360
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/csv/csv.worker.ts",
+          "line": 84,
+          "end_line": 86,
+          "label": "QueueConsumer, deps"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/csv/csv.worker.ts",
+          "line": 200,
+          "label": "source.open"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/csv/csv.worker.ts",
+          "line": 325,
+          "end_line": 327,
+          "label": "next chunk or finish"
+        }
+      ]
+    },
+    {
+      "id": "fin",
+      "type": "messagebus",
+      "label": "Finish, Reaped workers",
+      "sublabel": "inflow.finish, inflow.reaped",
+      "pos": [
+        875,
+        360
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/finish.worker.ts",
+          "line": 52,
+          "end_line": 54,
+          "label": "finish consumer"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/finish.worker.ts",
+          "line": 84,
+          "label": "close run"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/reaped.worker.ts",
+          "line": 16,
+          "end_line": 18,
+          "label": "reaped consumer"
+        }
+      ]
+    },
+    {
+      "id": "websvc",
+      "type": "backend",
+      "label": "InflowWebhookService",
+      "sublabel": "verify, map, upsert in request",
+      "pos": [
+        1150,
+        360
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.service.ts",
+          "line": 81,
+          "end_line": 92,
+          "label": "deps"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.service.ts",
+          "line": 100,
+          "end_line": 106,
+          "label": "tenant lookup, secret"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.service.ts",
+          "line": 284,
+          "label": "upserter.upsertBatch"
+        }
+      ]
+    },
+    {
+      "id": "http",
+      "type": "backend",
+      "label": "InflowHttp, connectors",
+      "sublabel": "Rest and Sheets fetchPage",
+      "pos": [
+        50,
+        510
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/page.worker.ts",
+          "line": 243,
+          "label": "impl.fetchPage"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/http.ts",
+          "line": 111,
+          "label": "performRequest"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/connectors/rest.connector.ts",
+          "line": 91,
+          "label": "fetchPage"
+        }
+      ]
+    },
+    {
+      "id": "store2",
+      "type": "external",
+      "label": "Object storage",
+      "sublabel": "InflowCsvSource ranged read",
+      "pos": [
+        600,
+        510
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/csv/csv-source.ts",
+          "line": 45,
+          "label": "StorageService"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/csv/csv-source.ts",
+          "line": 55,
+          "label": "objectInfo"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/csv/csv-source.ts",
+          "line": 72,
+          "label": "signedDownloadUrl"
+        }
+      ]
+    },
+    {
+      "id": "helpers",
+      "type": "backend",
+      "label": "Upserter, RunSteps",
+      "sublabel": "quotas, rule logic, transforms",
+      "pos": [
+        325,
+        510
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/upserter.ts",
+          "line": 109,
+          "end_line": 111,
+          "label": "deps"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/upserter.ts",
+          "line": 227,
+          "label": "writer.write"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/run-steps.ts",
+          "line": 35,
+          "end_line": 41,
+          "label": "RunSteps deps"
+        }
+      ]
+    },
+    {
+      "id": "pgb",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "run pages, errors, usage, buckets",
+      "pos": [
+        875,
+        510
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/page.worker.ts",
+          "line": 355,
+          "label": "inflow_run_pages"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/run-steps.ts",
+          "line": 107,
+          "label": "inflow_run_errors"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/quotas.ts",
+          "line": 37,
+          "label": "inflow_usage"
+        }
+      ]
+    },
+    {
+      "id": "alerts",
+      "type": "backend",
+      "label": "InflowAlerts",
+      "sublabel": "notify, enqueue inflow.run.*",
+      "pos": [
+        1150,
+        510
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/alerts.ts",
+          "line": 105,
+          "end_line": 108,
+          "label": "deps"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/alerts.ts",
+          "line": 145,
+          "label": "jobs.enqueue"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/alerts.ts",
+          "line": 158,
+          "label": "notifier.create"
+        }
+      ]
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "Upstream source API",
+      "sublabel": "HTTP, SSRF guard",
+      "pos": [
+        50,
+        660
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/http.ts",
+          "line": 7,
+          "label": "performRequest"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/http.ts",
+          "line": 111
+        }
+      ]
+    },
+    {
+      "id": "rows",
+      "type": "external",
+      "label": "Rows module",
+      "sublabel": "RowWriter, RowEvents",
+      "pos": [
+        325,
+        660
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/upserter.ts",
+          "line": 227,
+          "label": "writer.write"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/page.worker.ts",
+          "line": 347,
+          "label": "rowEvents.publishPage"
+        }
+      ]
+    },
+    {
+      "id": "funcs",
+      "type": "external",
+      "label": "Functions module",
+      "sublabel": "transform steps",
+      "pos": [
+        600,
+        660
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/run-steps.ts",
+          "line": 41,
+          "label": "FunctionsService"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/run-steps.ts",
+          "line": 122,
+          "label": "functions.invoke"
+        }
+      ]
+    },
+    {
+      "id": "notifier",
+      "type": "backend",
+      "label": "InflowRunNotifier",
+      "sublabel": "notifyRun after commit",
+      "pos": [
+        875,
+        660
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/run-notify.ts",
+          "line": 25,
+          "end_line": 28,
+          "label": "deps"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/run-notify.ts",
+          "line": 37,
+          "label": "realtime.notifyInflowRun"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/alerts.ts",
+          "line": 108,
+          "label": "alerts uses it"
+        }
+      ]
+    },
+    {
+      "id": "rt",
+      "type": "external",
+      "label": "Realtime channel",
+      "sublabel": "inflow_run_changed",
+      "pos": [
+        1150,
+        660
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/run-notify.ts",
+          "line": 26,
+          "label": "RealtimeService"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/run-notify.ts",
+          "line": 37,
+          "label": "notifyInflowRun"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "api-runs",
+      "from": "api",
+      "to": "runs",
+      "label": "start, cancel"
+    },
+    {
+      "id": "csvctl-runs",
+      "from": "csvctl",
+      "to": "runs",
+      "label": "start CSV run"
+    },
+    {
+      "id": "csvctl-storage",
+      "from": "csvctl",
+      "to": "storage",
+      "label": "upload URL"
+    },
+    {
+      "id": "runs-pga",
+      "from": "runs",
+      "to": "pga",
+      "label": "run row"
+    },
+    {
+      "id": "runs-jobs",
+      "from": "runs",
+      "to": "jobs",
+      "label": "enqueue",
+      "variant": "emphasis"
+    },
+    {
+      "id": "jobs-page",
+      "from": "jobs",
+      "to": "page",
+      "label": "inflow.page",
+      "variant": "dashed"
+    },
+    {
+      "id": "jobs-csvw",
+      "from": "jobs",
+      "to": "csvw",
+      "label": "csv_chunk",
+      "variant": "dashed"
+    },
+    {
+      "id": "jobs-fin",
+      "from": "jobs",
+      "to": "fin",
+      "label": "finish",
+      "variant": "dashed"
+    },
+    {
+      "id": "page-pga",
+      "from": "page",
+      "to": "pga",
+      "label": "runs, pages"
+    },
+    {
+      "id": "page-http",
+      "from": "page",
+      "to": "http",
+      "label": "fetch page"
+    },
+    {
+      "id": "page-helpers",
+      "from": "page",
+      "to": "helpers",
+      "label": "map, upsert"
+    },
+    {
+      "id": "csvw-pgb",
+      "from": "csvw",
+      "to": "pgb",
+      "label": "chunk ledger"
+    },
+    {
+      "id": "csvw-store2",
+      "from": "csvw",
+      "to": "store2",
+      "label": "read file"
+    },
+    {
+      "id": "csvw-helpers",
+      "from": "csvw",
+      "to": "helpers",
+      "label": "map, upsert"
+    },
+    {
+      "id": "fin-pgb",
+      "from": "fin",
+      "to": "pgb",
+      "label": "close run"
+    },
+    {
+      "id": "fin-alerts",
+      "from": "fin",
+      "to": "alerts",
+      "label": "run ended"
+    },
+    {
+      "id": "webhookctl-websvc",
+      "from": "webhookctl",
+      "to": "websvc",
+      "label": "verify, ingest",
+      "variant": "emphasis"
+    },
+    {
+      "id": "websvc-vault",
+      "from": "websvc",
+      "to": "vault",
+      "label": "secrets"
+    },
+    {
+      "id": "websvc-pgb",
+      "from": "websvc",
+      "to": "pgb",
+      "label": "run row"
+    },
+    {
+      "id": "websvc-helpers",
+      "from": "websvc",
+      "to": "helpers",
+      "label": "upsert"
+    },
+    {
+      "id": "websvc-alerts",
+      "from": "websvc",
+      "to": "alerts",
+      "label": "run ended"
+    },
+    {
+      "id": "conn-vault",
+      "from": "conn",
+      "to": "vault",
+      "label": "secrets"
+    },
+    {
+      "id": "vault-secrets",
+      "from": "vault",
+      "to": "secrets",
+      "label": "seal, open"
+    },
+    {
+      "id": "http-upstream",
+      "from": "http",
+      "to": "upstream",
+      "label": "HTTPS"
+    },
+    {
+      "id": "helpers-rows",
+      "from": "helpers",
+      "to": "rows",
+      "label": "RowWriter.write"
+    },
+    {
+      "id": "helpers-funcs",
+      "from": "helpers",
+      "to": "funcs",
+      "label": "transforms"
+    },
+    {
+      "id": "alerts-notifier",
+      "from": "alerts",
+      "to": "notifier",
+      "label": "notifyRun"
+    },
+    {
+      "id": "notifier-rt",
+      "from": "notifier",
+      "to": "rt",
+      "label": "run changed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Reading the diagram",
+      "items": [
+        "A run starts in InflowRunsService.startRun (manual, CSV upload) which inserts a queued run and enqueues page 0 (or the first CSV chunk) in one transaction",
+        "InflowPageWorker and InflowCsvWorker each handle one page or chunk, upsert it, and enqueue the next one or inflow.finish in the same transaction",
+        "The finish worker closes the run and applies the mark or delete policy; the reaped worker handles runs the SQL reaper failed",
+        "Webhooks do not enqueue a page job: WebhookController hands the body to InflowWebhookService, which upserts inside the request",
+        "The two Postgres boxes are one database drawn twice; no Redis use was found in the module files"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "Scheduled runs: private.enqueue_due_syncs inserts the run in SQL (runs.service.ts 108); the Jobs module scheduler wb_due_syncs calls it every minute (jobs/system-schedulers.ts 39); the SQL body was not read",
+        "private.reap_stale_inflow_runs() enqueues inflow.reaped in SQL; its caller was not traced",
+        "InflowRunNotifier is also called directly by the finish worker (finish.worker.ts 88) and InflowAlerts and the notifier are also called from the page worker, the CSV worker and the reaped worker (failRun, notifyRun); only the finish and webhook edges are drawn",
+        "The finish worker enqueues purge_rows on wb_maintenance through JobsPort (finish.worker.ts 193); the consumer is outside this module",
+        "ConnectionsService and OAuth service writes to inflow_connections and OAuth state, and the OAuth token refresh calls through InflowHttp, are not drawn",
+        "PreviewController and InflowPreviewService (sample fetch, schema inference), ConnectorTypesController and InflowRegistry, InflowRunHistory, InflowSyncsService, InflowRateBucket, InflowLimits and InflowJobHooks have no separate box",
+        "RowEvents.publishPage is called by the page worker (page.worker.ts 341), the CSV worker (csv.worker.ts 307) and the webhook service (webhook.service.ts 291), not by the upserter; those edges to the Rows module are not drawn",
+        "Named but not drawn: InflowWebhookGate, InflowWebhookIpLimiter, SqlInflowNotifier (INFLOW_NOTIFIER), InflowOAuthController, InflowOAuthService, InflowQuotas, InflowRuleLogic, InflowRunSteps (the last three are listed in the Upserter, RunSteps box)",
+        "AccessModule, WorkspaceModule (audit, permissions), TablesModule (TableCatalog) and RulesModule (rule logic) are used across services and are not drawn as edges",
+        "Match references: before the upsert the page worker and the CSV worker call InflowMatchResolver.sealForRun (one query per link column); run start and the run-steps check refuse a sync whose match column is not ready (match_column_not_ready); a webhook record with a pending reference fails (mapping/match-by.ts failPendingReferences)",
+        "Import-only right: CsvController upload-url and syncs/:id/csv accept manage_inflow or run_inflow_import, checked by InflowImportAccess (csv/import-access.ts); upload-url has a per-person upload-link cap (RateLimit upload-link)"
+      ]
+    }
+  ]
+}

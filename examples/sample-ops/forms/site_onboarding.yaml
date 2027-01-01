@@ -1,0 +1,135 @@
+key: site_onboarding
+name: Site onboarding
+description: Adds a site in three steps, with its contact's licence checked against the directory
+table: sites
+settings:
+  layout: steps
+  store_at: null
+  submit_label: Add site
+sections:
+  - columns: 2
+    description: null
+    fields:
+      - column: site_code
+        key: site_code
+        label: Site code
+        required: true
+        type: text
+      - column: name
+        key: name
+        label: Name
+        required: true
+        type: text
+      - column: contact_phone
+        key: contact_phone
+        label: Contact phone
+        required: true
+        type: phone
+      - help: The city is filled in from the postcode.
+        key: postal_code
+        label: Postcode
+        rules:
+          pattern: ^[1-9][0-9]{5}$
+          pattern_message: Enter a 6 digit postcode
+        type: text
+      - help: Filled from the postcode lookup; edit it if the lookup is wrong.
+        key: city_name
+        label: City (from postcode)
+        type: text
+    id: details
+    title: Details
+    visible_if: null
+  - columns: 1
+    description: null
+    fields:
+      - column: contact_licence_no
+        key: contact_licence_no
+        label: Licence number
+        required: true
+        type: text
+      - key: licence_verified
+        label: Licence check
+        required: true
+        rules:
+          button_label: Verify licence
+          inputs:
+            licence_no: "{{form.contact_licence_no}}"
+          max_age_minutes: 60
+          operation: site_directory.check_licence
+        type: verification
+    id: contact
+    title: Contact
+    visible_if: null
+  - columns: 2
+    description: null
+    fields:
+      - column: region
+        key: region
+        label: Region
+        required: true
+        type: select
+      - column: kind
+        key: kind
+        label: Kind
+        required: true
+        type: select
+      - column: partner
+        key: partner
+        label: Partner
+        required_if:
+          ==:
+            - var: form.kind
+            - partner_site
+        type: text
+        visible_if:
+          ==:
+            - var: form.kind
+            - partner_site
+      - column: lease_end
+        key: lease_end
+        label: Lease end
+        required_if:
+          ==:
+            - var: form.kind
+            - leased
+        type: date
+        visible_if:
+          ==:
+            - var: form.kind
+            - leased
+      - help: Suppliers in the city above.
+        key: supplier
+        label: Preferred supplier
+        rules:
+          options_source:
+            inputs:
+              city: "{{form.city_name}}"
+            items_path: $.items
+            label_path: $.name
+            operation: site_directory.list_suppliers
+            search_input: search
+            value_path: $.id
+        type: select
+    id: placement
+    title: Placement
+    visible_if: null
+actions:
+  - id: postcode_city
+    inputs:
+      code: "{{form.postal_code}}"
+    label: Look up city
+    map:
+      city_name: $.city
+    on_error: message
+    operation: site_directory.lookup_postcode
+    trigger:
+      on_change:
+        - postal_code
+    when:
+      and:
+        - "!!":
+            var: form.postal_code
+        - ==:
+            - length:
+                var: form.postal_code
+            - 6

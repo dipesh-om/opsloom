@@ -1,0 +1,73 @@
+grants:
+  - actions:
+      - create
+      - edit
+      - view
+    role: dispatcher
+  - actions:
+      - view
+    role: finance
+  - actions:
+      - edit
+      - view
+    role: region_editor
+    scopes:
+      view:
+        ==:
+          - var: row.region
+          - var: actor.attributes.region
+  - actions:
+      - view
+    role: region_viewer
+    scopes:
+      view:
+        ==:
+          - var: row.region
+          - var: actor.attributes.region
+  - actions:
+      - create
+      - edit
+      - view
+    role: supervisor
+  - actions:
+      - view
+    role: technician
+    scopes:
+      view:
+        ==:
+          - var: row.region
+          - var: actor.attributes.region
+  - actions:
+      - view
+    role: viewer
+columns:
+  - column: address
+    level: read
+    role: region_editor
+  - column: contact_licence_no
+    level: read
+    role: region_editor
+  - column: contact_phone
+    level: read
+    role: region_editor
+  - column: kind
+    level: read
+    role: region_editor
+  - column: lease_end
+    level: read
+    role: region_editor
+  - column: location
+    level: read
+    role: region_editor
+  - column: name
+    level: read
+    role: region_editor
+  - column: partner
+    level: read
+    role: region_editor
+  - column: region
+    level: read
+    role: region_editor
+  - column: site_code
+    level: read
+    role: region_editor

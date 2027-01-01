@@ -1,0 +1,26 @@
+key: sla_breaches
+name: SLA breaches
+definition:
+  dimensions:
+    - key: sla_band
+      label: SLA band
+      ref: sla_band
+  filters: []
+  joins: []
+  measures:
+    - fn: count
+      key: orders
+      label: Orders
+  source:
+    kind: table
+    table: work_orders
+  version: 1
+schedule: null
+refreshOnChange: true
+debounceSeconds: 300
+access:
+  grants:
+    - actions:
+        - view
+      role: supervisor
+  overrides: []

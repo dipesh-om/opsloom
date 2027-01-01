@@ -1,0 +1,14 @@
+name: settings-change
+kind: settings
+change: change
+description: Business hours end at 19:00
+edits:
+  - op: set
+    file: workspace/settings.yaml
+    path: businessHours.end
+    value: 19:00
+expect:
+  - op: change
+    kind: settings
+    key: settings
+    verdict: safe

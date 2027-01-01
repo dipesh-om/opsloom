@@ -1,0 +1,23 @@
+key: parkings
+module: operations
+name: Parkings
+singularName: Parking
+description: Where cars wait
+position: 4
+recordPrefix: PK
+titleColumn: name
+data: operational
+columns:
+  - key: capacity
+    label: Capacity
+    position: 2
+    rules:
+      integer: true
+      min: 0
+    type: number
+  - key: name
+    label: Name
+    position: 1
+    required: true
+    type: text
+    unique: true

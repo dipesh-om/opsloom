@@ -1,0 +1,7 @@
+key: title
+rows:
+  - title: WO-0001
+    site: { $link: sites/North Depot }
+    technician: { $link: technicians/Tara Fieldworker }
+    customer_phone: "+919000000027"
+    priority: normal

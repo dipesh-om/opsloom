@@ -1,0 +1,21 @@
+key: get_part
+name: Get part
+description: Looks up a part by SKU
+method: GET
+path: /parts/{{inputs.sku}}
+query: {}
+headers: {}
+body: null
+inputs:
+  - key: sku
+    label: SKU
+    required: true
+    type: string
+outputMapping:
+  in_stock: $.part.in_stock
+  name: $.part.name
+outputSchema: null
+successCondition: null
+errorMessage: null
+readOnly: true
+idempotent: true

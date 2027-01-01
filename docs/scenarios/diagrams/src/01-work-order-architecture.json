@@ -1,0 +1,473 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Scenario 1 architecture: field-service work order",
+    "subtitle": "What the Sample Ops package declares and which engine parts run it",
+    "output": "01-work-order-architecture.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "table",
+      "type": "database",
+      "label": "work_orders table",
+      "sublabel": "status column bound to work_order",
+      "pos": [
+        62,
+        60
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "examples/sample-ops/tables/work_orders/table.yaml",
+          "line": 131,
+          "end_line": 151,
+          "label": "status column"
+        },
+        {
+          "path": "examples/sample-ops/tables/work_orders/table.yaml",
+          "line": 120,
+          "end_line": 130,
+          "label": "sla_band calc"
+        }
+      ]
+    },
+    {
+      "id": "form",
+      "type": "frontend",
+      "label": "complete_work form",
+      "sublabel": "hours field of the complete transition",
+      "pos": [
+        62,
+        230
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "examples/sample-ops/forms/complete_work.yaml",
+          "line": 9,
+          "end_line": 19,
+          "label": "labour_hours field"
+        },
+        {
+          "path": "examples/sample-ops/workflows/work_order/transitions/complete.yaml",
+          "line": 5,
+          "end_line": 5,
+          "label": "formKey"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "type": "frontend",
+      "label": "sla_breaches report",
+      "sublabel": "count of orders per sla_band",
+      "pos": [
+        62,
+        400
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "examples/sample-ops/reports/sla_breaches.yaml",
+          "line": 4,
+          "end_line": 17,
+          "label": "dimension and source"
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "type": "backend",
+      "label": "work_order workflow",
+      "sublabel": "5 states, 4 transitions, 1 timer, 1 emitter",
+      "pos": [
+        359,
+        60
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "examples/sample-ops/workflows/work_order/workflow.yaml",
+          "line": 14,
+          "end_line": 54,
+          "label": "states"
+        },
+        {
+          "path": "examples/sample-ops/workflows/work_order/workflow.yaml",
+          "line": 55,
+          "end_line": 83,
+          "label": "timer and emitter"
+        },
+        {
+          "path": "examples/sample-ops/workflows/work_order/workflow.yaml",
+          "line": 84,
+          "end_line": 88,
+          "label": "binding on_create"
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "type": "backend",
+      "label": "on_create run start",
+      "sublabel": "one run per new work order",
+      "pos": [
+        359,
+        230
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/row-create.hook.ts",
+          "line": 55,
+          "end_line": 76,
+          "label": "RowCreateHookImpl.hook"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/row-create.hook.ts",
+          "line": 88,
+          "end_line": 91,
+          "label": "start_policy on_create"
+        }
+      ]
+    },
+    {
+      "id": "fire",
+      "type": "backend",
+      "label": "Transition pipeline",
+      "sublabel": "access, input, checks, then one commit",
+      "pos": [
+        359,
+        400
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.service.ts",
+          "line": 263,
+          "end_line": 266,
+          "label": "fire"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.service.ts",
+          "line": 466,
+          "end_line": 488,
+          "label": "stages 1 to 4b"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/stages/commit.stage.ts",
+          "line": 227,
+          "end_line": 239,
+          "label": "status written here"
+        }
+      ]
+    },
+    {
+      "id": "move",
+      "type": "backend",
+      "label": "applyMove",
+      "sublabel": "run state, history, then hooks",
+      "pos": [
+        656,
+        400
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-move.ts",
+          "line": 134,
+          "end_line": 182,
+          "label": "RunMove.applyMove"
+        }
+      ]
+    },
+    {
+      "id": "runs",
+      "type": "database",
+      "label": "Run records",
+      "sublabel": "workflow_runs, run_history, run_timers",
+      "pos": [
+        656,
+        60
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-move.ts",
+          "line": 139,
+          "end_line": 176,
+          "label": "run and history rows"
+        },
+        {
+          "path": "apps/server/src/modules/engine/timers/timers.service.ts",
+          "line": 37,
+          "end_line": 39,
+          "label": "run_timers insert"
+        }
+      ]
+    },
+    {
+      "id": "timers",
+      "type": "messagebus",
+      "label": "State timers",
+      "sublabel": "sla_chase: 480 business minutes in Assigned",
+      "pos": [
+        656,
+        230
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/timers/timers.service.ts",
+          "line": 27,
+          "end_line": 42,
+          "label": "schedule"
+        },
+        {
+          "path": "apps/server/src/modules/engine/timers/timers.service.ts",
+          "line": 130,
+          "end_line": 139,
+          "label": "order 30 hook"
+        },
+        {
+          "path": "examples/sample-ops/workflows/work_order/workflow.yaml",
+          "line": 55,
+          "end_line": 64,
+          "label": "sla_chase"
+        }
+      ]
+    },
+    {
+      "id": "sla",
+      "type": "backend",
+      "label": "SLA view",
+      "sublabel": "running runs with a live timer",
+      "pos": [
+        953.0000000000001,
+        230
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-sla.service.ts",
+          "line": 55,
+          "end_line": 81,
+          "label": "live timers query"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-sla.service.ts",
+          "line": 63,
+          "end_line": 65,
+          "label": "breached or at_risk or ok"
+        }
+      ]
+    },
+    {
+      "id": "notice",
+      "type": "backend",
+      "label": "Timer notice job",
+      "sublabel": "in-app notification to the supervisor role",
+      "pos": [
+        953.0000000000001,
+        400
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/timers/timer.handler.ts",
+          "line": 198,
+          "end_line": 223,
+          "label": "#notice"
+        },
+        {
+          "path": "examples/sample-ops/workflows/work_order/workflow.yaml",
+          "line": 56,
+          "end_line": 63,
+          "label": "notify to supervisor"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Sample Ops package (examples/sample-ops)",
+      "wraps": [
+        "table",
+        "form",
+        "report",
+        "workflow"
+      ],
+      "pad": 22
+    },
+    {
+      "kind": "region",
+      "label": "apps/server engine",
+      "wraps": [
+        "start",
+        "fire",
+        "move",
+        "timers",
+        "sla",
+        "notice"
+      ],
+      "pad": 22
+    }
+  ],
+  "connections": [
+    {
+      "id": "form-fire",
+      "from": "form",
+      "to": "fire",
+      "label": "input",
+      "variant": "default"
+    },
+    {
+      "id": "table-start",
+      "from": "table",
+      "to": "start",
+      "label": "row insert",
+      "variant": "emphasis"
+    },
+    {
+      "id": "workflow-start",
+      "from": "workflow",
+      "to": "start",
+      "label": "binding",
+      "variant": "dashed"
+    },
+    {
+      "id": "workflow-fire",
+      "from": "workflow",
+      "to": "fire",
+      "label": "transitions, roles",
+      "variant": "dashed"
+    },
+    {
+      "id": "fire-table",
+      "from": "fire",
+      "to": "table",
+      "label": "status + mapped columns",
+      "variant": "emphasis"
+    },
+    {
+      "id": "fire-move",
+      "from": "fire",
+      "to": "move",
+      "label": "commit",
+      "variant": "emphasis"
+    },
+    {
+      "id": "move-runs",
+      "from": "move",
+      "to": "runs",
+      "label": "state + history",
+      "variant": "emphasis"
+    },
+    {
+      "id": "move-timers",
+      "from": "move",
+      "to": "timers",
+      "label": "hook 10 cancel, 30 schedule",
+      "variant": "dashed"
+    },
+    {
+      "id": "timers-runs",
+      "from": "timers",
+      "to": "runs",
+      "label": "run_timers",
+      "variant": "dashed"
+    },
+    {
+      "id": "runs-sla",
+      "from": "runs",
+      "to": "sla",
+      "label": "live timers",
+      "variant": "default"
+    },
+    {
+      "id": "timers-notice",
+      "from": "timers",
+      "to": "notice",
+      "label": "when due",
+      "variant": "dashed"
+    },
+    {
+      "id": "report-table",
+      "from": "report",
+      "to": "table",
+      "label": "reads",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Declared vs run",
+      "items": [
+        "The package files describe the table, form, workflow and report; the engine runs the published version of the workflow, not the YAML.",
+        "A new work order row starts a run through the on_create binding; the status column is then written only by the engine's commit."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Two different SLA ideas",
+      "items": [
+        "sla_chase is a state timer: it arms when a run enters Assigned and sends a notice to the supervisor role.",
+        "The sla_breaches report counts orders by the sla_band calculated column (a rule over labour hours); it does not read timers.",
+        "The SLA view reads only runs with a live timer; no timer is declared on Done, Open or In progress."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "The ops and builder apps that call the API.",
+        "The emitter on assign (notify to the technician role): see the fire-transition sequence.",
+        "The daily_digest schedule invoker (workflow.yaml 89-95)."
+      ]
+    }
+  ]
+}

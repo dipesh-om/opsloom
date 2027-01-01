@@ -1,0 +1,635 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Server: Reports",
+    "subtitle": "Report definitions, build and refresh jobs, the report session pool and the read path",
+    "output": "l3-server-reports.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "ctl",
+      "type": "backend",
+      "label": "ReportsController",
+      "sublabel": "/v1 reports, build, refresh, rows",
+      "pos": [
+        50,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/reports.module.ts",
+          "line": 22,
+          "end_line": 22,
+          "label": "module entry: controllers"
+        },
+        {
+          "path": "apps/server/src/modules/reports/reports.controller.ts",
+          "line": 57,
+          "end_line": 64
+        },
+        {
+          "path": "apps/server/src/modules/reports/reports.controller.ts",
+          "line": 122,
+          "end_line": 144,
+          "label": "build and refresh routes"
+        }
+      ]
+    },
+    {
+      "id": "svc",
+      "type": "backend",
+      "label": "ReportsService",
+      "sublabel": "CRUD, build and refresh requests",
+      "pos": [
+        325,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/reports.module.ts",
+          "line": 23,
+          "end_line": 23,
+          "label": "providers"
+        },
+        {
+          "path": "apps/server/src/modules/reports/reports.service.ts",
+          "line": 339,
+          "end_line": 360,
+          "label": "compile, size check, insert, enqueue"
+        },
+        {
+          "path": "apps/server/src/modules/reports/reports.service.ts",
+          "line": 315,
+          "end_line": 319,
+          "label": "delete: dropObjects, drop triggers"
+        }
+      ]
+    },
+    {
+      "id": "reader",
+      "type": "backend",
+      "label": "Reader and Diff",
+      "sublabel": "rows, export, diff from the view",
+      "pos": [
+        50,
+        195
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/report-reader.ts",
+          "line": 413,
+          "end_line": 418
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-reader.ts",
+          "line": 435,
+          "end_line": 435,
+          "label": "reportObjects(schema, key)"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-reader.ts",
+          "line": 501,
+          "end_line": 502,
+          "label": "replica first, primary on lag"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "type": "security",
+      "label": "ReportAccessService",
+      "sublabel": "authorize, owner access, overrides",
+      "pos": [
+        50,
+        330
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/report-access.ts",
+          "line": 292,
+          "end_line": 292,
+          "label": "JOBS_PORT"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-access.ts",
+          "line": 632,
+          "end_line": 632,
+          "label": "queueOverrideRebuilds"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-reader.ts",
+          "line": 423,
+          "end_line": 426,
+          "label": "authorize on the primary"
+        }
+      ]
+    },
+    {
+      "id": "compiler",
+      "type": "backend",
+      "label": "ReportCompiler",
+      "sublabel": "definition to select SQL",
+      "pos": [
+        875,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/compiler/report-compiler.ts",
+          "line": 492,
+          "end_line": 495
+        },
+        {
+          "path": "apps/server/src/modules/reports/reports.module.ts",
+          "line": 5,
+          "end_line": 5,
+          "label": "import"
+        }
+      ]
+    },
+    {
+      "id": "queue",
+      "type": "messagebus",
+      "label": "Job queue",
+      "sublabel": "JobsPort.enqueue into queue_outbox",
+      "pos": [
+        600,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/reports.service.ts",
+          "line": 89,
+          "end_line": 89,
+          "label": "JOBS_PORT"
+        },
+        {
+          "path": "apps/server/src/modules/reports/reports.service.ts",
+          "line": 354,
+          "end_line": 360
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "type": "messagebus",
+      "label": "ReportBuildConsumer",
+      "sublabel": "wb_maintenance, build_report",
+      "pos": [
+        600,
+        195
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/build.consumer.ts",
+          "line": 63,
+          "end_line": 69
+        },
+        {
+          "path": "apps/server/src/modules/reports/build.consumer.ts",
+          "line": 71,
+          "end_line": 107,
+          "label": "prepare, perform, finish"
+        }
+      ]
+    },
+    {
+      "id": "refresh",
+      "type": "messagebus",
+      "label": "ReportRefreshConsumer",
+      "sublabel": "wb_maintenance, refresh_report",
+      "pos": [
+        600,
+        330
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/refresh.consumer.ts",
+          "line": 48,
+          "end_line": 56
+        },
+        {
+          "path": "apps/server/src/modules/reports/refresh.consumer.ts",
+          "line": 122,
+          "end_line": 131,
+          "label": "record success, reschedule"
+        }
+      ]
+    },
+    {
+      "id": "requeue",
+      "type": "messagebus",
+      "label": "ReportRequeueConsumer",
+      "sublabel": "requeue_blanked_reports pages",
+      "pos": [
+        600,
+        465
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/requeue.consumer.ts",
+          "line": 36,
+          "end_line": 40
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-rebuild.ts",
+          "line": 94,
+          "end_line": 109,
+          "label": "requeue page, enqueue next"
+        }
+      ]
+    },
+    {
+      "id": "builder",
+      "type": "backend",
+      "label": "ReportBuilder",
+      "sublabel": "create, populate, swap, refresh view",
+      "pos": [
+        875,
+        195
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/report-builder.ts",
+          "line": 82,
+          "end_line": 91
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-builder.ts",
+          "line": 152,
+          "end_line": 184,
+          "label": "build"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-builder.ts",
+          "line": 196,
+          "end_line": 209,
+          "label": "refresh"
+        }
+      ]
+    },
+    {
+      "id": "dbsvc",
+      "type": "external",
+      "label": "DbService",
+      "sublabel": "db layer: tryReportWorkspaceLock",
+      "pos": [
+        875,
+        330
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/db/db.service.ts",
+          "line": 159,
+          "end_line": 159,
+          "label": "ReportPool injected here"
+        },
+        {
+          "path": "apps/server/src/db/db.service.ts",
+          "line": 375,
+          "end_line": 376,
+          "label": "tryReportWorkspaceLock"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-builder.ts",
+          "line": 167,
+          "end_line": 169,
+          "label": "builder calls it"
+        }
+      ]
+    },
+    {
+      "id": "pool",
+      "type": "external",
+      "label": "ReportPool",
+      "sublabel": "db layer: dedicated session pool",
+      "pos": [
+        1150,
+        330
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/report-pool.ts",
+          "line": 49,
+          "end_line": 53
+        },
+        {
+          "path": "apps/server/src/db/db.module.ts",
+          "line": 47,
+          "end_line": 47,
+          "label": "provided by DbModule, not ReportsModule"
+        }
+      ]
+    },
+    {
+      "id": "tables",
+      "type": "external",
+      "label": "Tables, Access, Workspace",
+      "sublabel": "TableCatalog, ROW_ACCESS, audit",
+      "pos": [
+        1150,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/reports.module.ts",
+          "line": 21,
+          "end_line": 21,
+          "label": "imports"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-builder.ts",
+          "line": 87,
+          "end_line": 90
+        }
+      ]
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "reports, refreshes, views, notifications",
+      "pos": [
+        1150,
+        195
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/report-builder.ts",
+          "line": 316,
+          "end_line": 316,
+          "label": "swap statements"
+        },
+        {
+          "path": "apps/server/src/modules/reports/refresh.consumer.ts",
+          "line": 124,
+          "end_line": 130,
+          "label": "refresh outcome rows"
+        },
+        {
+          "path": "apps/server/src/modules/reports/refresh.consumer.ts",
+          "line": 188,
+          "end_line": 198,
+          "label": "notify managers after 3 failures"
+        }
+      ]
+    },
+    {
+      "id": "sched",
+      "type": "external",
+      "label": "Schedule scan",
+      "sublabel": "unknown: who queues scheduled refreshes",
+      "pos": [
+        325,
+        330
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/refresh.consumer.ts",
+          "line": 169,
+          "end_line": 179,
+          "label": "next_refresh_at set here; scan not traced"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "apps/server reports module",
+      "wraps": [
+        "ctl",
+        "svc",
+        "reader",
+        "access",
+        "compiler",
+        "build",
+        "refresh",
+        "requeue",
+        "builder",
+        "queue"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "ctl-svc",
+      "from": "ctl",
+      "to": "svc",
+      "label": "build, refresh",
+      "variant": "emphasis"
+    },
+    {
+      "id": "svc-queue",
+      "from": "svc",
+      "to": "queue",
+      "label": "enqueue jobs",
+      "variant": "dashed"
+    },
+    {
+      "id": "queue-build",
+      "from": "queue",
+      "to": "build",
+      "label": "consume",
+      "variant": "dashed"
+    },
+    {
+      "id": "queue-refresh",
+      "from": "queue",
+      "to": "refresh",
+      "label": "consume",
+      "variant": "dashed"
+    },
+    {
+      "id": "queue-requeue",
+      "from": "queue",
+      "to": "requeue",
+      "label": "consume",
+      "variant": "dashed"
+    },
+    {
+      "id": "build-builder",
+      "from": "build",
+      "to": "builder",
+      "label": "build()",
+      "variant": "emphasis"
+    },
+    {
+      "id": "refresh-builder",
+      "from": "refresh",
+      "to": "builder",
+      "label": "refresh()",
+      "variant": "emphasis"
+    },
+    {
+      "id": "builder-compiler",
+      "from": "builder",
+      "to": "compiler",
+      "label": "compile"
+    },
+    {
+      "id": "builder-dbsvc",
+      "from": "builder",
+      "to": "dbsvc",
+      "label": "populate"
+    },
+    {
+      "id": "dbsvc-pool",
+      "from": "dbsvc",
+      "to": "pool",
+      "label": "report session"
+    },
+    {
+      "id": "svc-builder",
+      "from": "svc",
+      "to": "builder",
+      "label": "compile, drop"
+    },
+    {
+      "id": "access-queue",
+      "from": "access",
+      "to": "queue",
+      "label": "override jobs",
+      "variant": "dashed"
+    },
+    {
+      "id": "pool-pg",
+      "from": "pool",
+      "to": "pg",
+      "label": "refresh view"
+    },
+    {
+      "id": "builder-tables",
+      "from": "builder",
+      "to": "tables",
+      "label": "catalog",
+      "variant": "dashed"
+    },
+    {
+      "id": "sched-refresh",
+      "from": "sched",
+      "to": "refresh",
+      "label": "unknown",
+      "variant": "dashed"
+    },
+    {
+      "id": "ctl-reader",
+      "from": "ctl",
+      "to": "reader",
+      "label": "rows, diff"
+    },
+    {
+      "id": "reader-access",
+      "from": "reader",
+      "to": "access",
+      "label": "authorize",
+      "variant": "security"
+    },
+    {
+      "id": "reader-pg",
+      "from": "reader",
+      "to": "pg",
+      "label": "read view"
+    },
+    {
+      "id": "requeue-queue",
+      "from": "requeue",
+      "to": "queue",
+      "label": "next page",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Reading the diagram",
+      "items": [
+        "A build or refresh request inserts a report_refreshes row and enqueues build_report or refresh_report in the same transaction",
+        "Both consumers are three-phase: prepare locks and compiles in a transaction, perform builds with no transaction open, finish records the outcome",
+        "ReportBuilder reaches the ReportPool through DbService; both belong to the db layer, not ReportsModule. The build creates a build-time view, populates it on that pool, then swaps it in one DDL transaction; refresh runs refresh materialized view on the same pool",
+        "Reads go to the view, replica first, after authorizing on the primary"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "The scan that queues scheduled refreshes was not traced; it is shown as an explicit unknown",
+        "Object storage is not used by this module: exports are served by the reader",
+        "Report override, floor change and owner-access helpers are folded into ReportAccessService and the requeue consumer",
+        "The report list route answers any member: every report for manage_reports, else the reports the caller can read (reports.controller.ts, reports.service.ts); the other routes need manage_reports",
+        "ReportBuilder.build also sets next_refresh_at when it finishes: it keeps a schedule set while the build ran, else works the next run out from the cron (nextRefreshAfterBuild, report-builder.ts 324)"
+      ]
+    }
+  ]
+}

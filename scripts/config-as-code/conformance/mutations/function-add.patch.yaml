@@ -1,0 +1,47 @@
+name: function-add
+kind: function
+change: add
+description: A new km_to_miles function with its test
+edits:
+  - op: create_file
+    file: functions/km_to_miles/function.yaml
+    value:
+      key: km_to_miles
+      name: Km to miles
+      description: null
+      inputSchema:
+        type: object
+        x-wb-type: object
+        required:
+          - km
+        properties:
+          km:
+            type: number
+            x-wb-type: number
+      outputSchema:
+        type: object
+        x-wb-type: object
+        required:
+          - miles
+        properties:
+          miles:
+            type: number
+            x-wb-type: number
+  - op: create_file
+    file: functions/km_to_miles/index.js
+    value: |
+      (input) => ({ miles: input.km * 0.621371 })
+  - op: create_file
+    file: functions/km_to_miles/tests.yaml
+    value:
+      tests:
+        - name: ten km
+          input:
+            km: 10
+          expect:
+            miles: 6.21371
+expect:
+  - op: add
+    kind: function
+    key: km_to_miles
+    verdict: safe

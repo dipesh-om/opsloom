@@ -1,0 +1,24 @@
+name: state-add
+kind: state
+change: add
+description: A paused state in the service flow
+edits:
+  - op: insert
+    file: workflows/service_flow/workflow.yaml
+    path: states
+    value:
+      color: null
+      key: paused
+      kind: normal
+      name: Paused
+      position:
+        x: 120
+        y: 120
+      waitsForSignal: false
+expect:
+  - op: change
+    kind: workflow
+    key: service_flow
+    fields:
+      - states[paused]
+    verdict: safe

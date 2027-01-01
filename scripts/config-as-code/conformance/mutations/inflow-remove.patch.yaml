@@ -1,0 +1,16 @@
+name: inflow-remove
+kind: inflow
+change: remove
+description: fleet_import is removed
+edits:
+  - op: delete_file
+    file: inflows/fleet_import/connection.yaml
+  - op: delete_file
+    file: inflows/fleet_import/sync.yaml
+  - op: delete_file
+    file: inflows/fleet_import/mapping.yaml
+expect:
+  - op: remove
+    kind: inflow
+    key: fleet_import
+    verdict: safe

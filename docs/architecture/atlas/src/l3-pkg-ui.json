@@ -1,0 +1,554 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Package: @wb/ui",
+    "subtitle": "shadcn-style components, app-level blocks and the shared design tokens",
+    "output": "l3-pkg-ui.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "entry",
+      "type": "backend",
+      "label": "Package entry",
+      "sublabel": "src/index.ts, exports cn and blocks",
+      "pos": [
+        60,
+        240
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/ui/src/index.ts",
+          "line": 4,
+          "end_line": 10,
+          "label": "cn, PageHeader, EmptyState, KeyValue, theme"
+        },
+        {
+          "path": "packages/ui/package.json",
+          "line": 9,
+          "end_line": 18,
+          "label": "deep-path exports"
+        }
+      ]
+    },
+    {
+      "id": "lib",
+      "type": "backend",
+      "label": "cn and lib helpers",
+      "sublabel": "clsx plus extended tailwind-merge",
+      "pos": [
+        350,
+        60
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/ui/src/lib/utils.ts",
+          "line": 5,
+          "end_line": 18,
+          "label": "twMerge knows the WB tokens, cn"
+        }
+      ]
+    },
+    {
+      "id": "components",
+      "type": "frontend",
+      "label": "Components",
+      "sublabel": "shadcn-style primitives",
+      "pos": [
+        350,
+        170
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/ui/src/components/button.tsx",
+          "line": 6,
+          "end_line": 8,
+          "label": "cva variants"
+        },
+        {
+          "path": "packages/ui/src/components/dialog.tsx",
+          "line": 3,
+          "end_line": 8,
+          "label": "Radix primitive wrapper"
+        }
+      ]
+    },
+    {
+      "id": "blocks",
+      "type": "frontend",
+      "label": "App blocks",
+      "sublabel": "PageHeader, Toolbar, Combobox ...",
+      "pos": [
+        350,
+        280
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/ui/src/blocks/page-header.tsx",
+          "line": 1,
+          "end_line": 15,
+          "label": "uses cn and components"
+        },
+        {
+          "path": "packages/ui/src/blocks/combobox.tsx",
+          "line": 5,
+          "end_line": 15,
+          "label": "Button and Popover"
+        }
+      ]
+    },
+    {
+      "id": "grid",
+      "type": "frontend",
+      "label": "Data grid",
+      "sublabel": "virtualized, editable, pinned columns",
+      "pos": [
+        350,
+        390
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/ui/src/blocks/data-grid.tsx",
+          "line": 1,
+          "label": "public entry",
+          "end_line": 1
+        },
+        {
+          "path": "packages/ui/src/blocks/data-grid/data-grid.tsx",
+          "line": 17,
+          "end_line": 20,
+          "label": "react-table and react-virtual"
+        }
+      ]
+    },
+    {
+      "id": "editor",
+      "type": "frontend",
+      "label": "Code editor",
+      "sublabel": "lazy Monaco, client only",
+      "pos": [
+        350,
+        500
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/ui/src/blocks/code-editor/index.tsx",
+          "line": 14,
+          "end_line": 17,
+          "label": "dynamic import, ssr false"
+        },
+        {
+          "path": "packages/ui/src/blocks/code-editor/editor.tsx",
+          "line": 15,
+          "label": "loader.config with local monaco"
+        }
+      ]
+    },
+    {
+      "id": "theme",
+      "type": "frontend",
+      "label": "Theme blocks",
+      "sublabel": "ThemeProvider, controller, palette, toggle",
+      "pos": [
+        640,
+        60
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/ui/src/blocks/theme-provider.tsx",
+          "line": 4,
+          "end_line": 7,
+          "label": "provider on a theme controller (light/dark)"
+        },
+        {
+          "path": "packages/ui/src/blocks/theme-toggle.tsx",
+          "line": 4,
+          "label": "useTheme"
+        },
+        {
+          "path": "packages/ui/src/blocks/theme-controller.ts",
+          "line": 1,
+          "end_line": 6,
+          "label": "ThemeChoice and ThemeState"
+        }
+      ]
+    },
+    {
+      "id": "styles",
+      "type": "security",
+      "label": "Design tokens",
+      "sublabel": "styles/globals.css",
+      "pos": [
+        640,
+        240
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/ui/src/styles/globals.css",
+          "line": 8,
+          "end_line": 11,
+          "label": "tw-animate-css, fonts.css, dark variant"
+        },
+        {
+          "path": "packages/ui/src/styles/globals.css",
+          "line": 102,
+          "label": "light tokens"
+        },
+        {
+          "path": "packages/ui/src/styles/globals.css",
+          "line": 172,
+          "label": "dark tokens"
+        }
+      ]
+    },
+    {
+      "id": "density",
+      "type": "security",
+      "label": "Density modes",
+      "sublabel": "compact default, comfortable",
+      "pos": [
+        640,
+        360
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/ui/src/styles/globals.css",
+          "line": 106,
+          "end_line": 106,
+          "label": "density comment"
+        },
+        {
+          "path": "packages/ui/src/styles/globals.css",
+          "line": 291,
+          "label": "[data-density=comfortable]"
+        }
+      ]
+    },
+    {
+      "id": "radix",
+      "type": "external",
+      "label": "Radix, cva, lucide",
+      "sublabel": "primitive and icon libraries",
+      "pos": [
+        930,
+        170
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/ui/package.json",
+          "line": 29,
+          "end_line": 46,
+          "label": "dependencies"
+        }
+      ]
+    },
+    {
+      "id": "monaco",
+      "type": "external",
+      "label": "monaco-editor",
+      "sublabel": "bundled workers",
+      "pos": [
+        930,
+        500
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/ui/src/blocks/code-editor/editor.tsx",
+          "line": 7,
+          "end_line": 9,
+          "label": "full monaco entry"
+        }
+      ]
+    },
+    {
+      "id": "apps",
+      "type": "frontend",
+      "label": "Apps",
+      "sublabel": "import by deep path",
+      "pos": [
+        930,
+        60
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/admin/src/app/layout.tsx",
+          "line": 3,
+          "end_line": 6,
+          "label": "InitScripts, ThemeProvider, Toaster, Tooltip"
+        }
+      ]
+    },
+    {
+      "id": "forms",
+      "type": "frontend",
+      "label": "@wb/forms and @wb/core",
+      "sublabel": "reuse components and Combobox",
+      "pos": [
+        930,
+        340
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/forms/src/index.ts",
+          "line": 39,
+          "end_line": 39,
+          "label": "Combobox re-export"
+        },
+        {
+          "path": "packages/forms/src/components/field-shell.tsx",
+          "line": 3,
+          "end_line": 4,
+          "label": "Label and cn"
+        },
+        {
+          "path": "packages/core/src/shell/app-shell.tsx",
+          "line": 2,
+          "end_line": 10,
+          "label": "sidebar components from @wb/ui"
+        }
+      ]
+    },
+    {
+      "id": "css",
+      "type": "external",
+      "label": "App globals.css",
+      "sublabel": "imports tokens, Tailwind",
+      "pos": [
+        640,
+        480
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/builder/src/app/globals.css",
+          "line": 1,
+          "end_line": 2,
+          "label": "imports tailwindcss and the shared tokens"
+        },
+        {
+          "path": "apps/ops/src/app/globals.css",
+          "line": 2,
+          "end_line": 2,
+          "label": "same import in ops"
+        },
+        {
+          "path": "apps/admin/src/app/globals.css",
+          "line": 2,
+          "end_line": 2,
+          "label": "same import in admin"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "packages/ui",
+      "wraps": [
+        "entry",
+        "lib",
+        "components",
+        "blocks",
+        "grid",
+        "editor",
+        "theme",
+        "styles",
+        "density"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "entry-lib",
+      "from": "entry",
+      "to": "lib",
+      "label": "cn"
+    },
+    {
+      "id": "entry-blocks",
+      "from": "entry",
+      "to": "blocks",
+      "label": "app-level blocks"
+    },
+    {
+      "id": "entry-theme",
+      "from": "entry",
+      "to": "theme",
+      "label": "theme exports"
+    },
+    {
+      "id": "components-lib",
+      "from": "components",
+      "to": "lib",
+      "label": "cn"
+    },
+    {
+      "id": "blocks-lib",
+      "from": "blocks",
+      "to": "lib",
+      "label": "cn"
+    },
+    {
+      "id": "blocks-components",
+      "from": "blocks",
+      "to": "components",
+      "label": "compose"
+    },
+    {
+      "id": "grid-components",
+      "from": "grid",
+      "to": "components",
+      "label": "Button, Checkbox, Popover"
+    },
+    {
+      "id": "grid-lib",
+      "from": "grid",
+      "to": "lib",
+      "label": "cn"
+    },
+    {
+      "id": "editor-theme",
+      "from": "editor",
+      "to": "theme",
+      "label": "useThemeToggle"
+    },
+    {
+      "id": "editor-monaco",
+      "from": "editor",
+      "to": "monaco",
+      "label": "loader.config",
+      "variant": "dashed"
+    },
+    {
+      "id": "components-radix",
+      "from": "components",
+      "to": "radix",
+      "label": "wraps",
+      "variant": "dashed"
+    },
+    {
+      "id": "theme-components",
+      "from": "theme",
+      "to": "components",
+      "label": "Button"
+    },
+    {
+      "id": "css-styles",
+      "from": "css",
+      "to": "styles",
+      "label": "@import",
+      "variant": "security"
+    },
+    {
+      "id": "styles-density",
+      "from": "styles",
+      "to": "density",
+      "label": "same file",
+      "variant": "dashed"
+    },
+    {
+      "id": "apps-components",
+      "from": "apps",
+      "to": "components",
+      "label": "deep-path imports"
+    },
+    {
+      "id": "forms-components",
+      "from": "forms",
+      "to": "components",
+      "label": "deep-path imports"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Structure",
+      "items": [
+        "Components are imported by deep path (@wb/ui/components/button); the barrel exports only cn and the app-level blocks",
+        "cn is clsx plus a tailwind-merge extended with the design-system text and spacing tokens",
+        "The Monaco editor is a separate lazy chunk and never renders on the server"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Styles",
+      "items": [
+        "The builder, ops and admin globals.css each import tailwindcss then @wb/ui/styles/globals.css, so tokens and the dark variant are shared",
+        "Density switches between compact and comfortable through [data-density]",
+        "Graphite is the default palette and Violet the per-person alternative; a first-paint script applies the saved light or dark choice and palette, and the fonts are committed woff2 files"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "Storybook stories, visual tests and the hooks/ folder are not drawn",
+        "Individual blocks (charts, condition editor, designer shell, toolbar, ...) are grouped into App blocks"
+      ]
+    }
+  ]
+}

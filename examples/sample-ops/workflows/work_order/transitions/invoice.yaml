@@ -1,0 +1,24 @@
+key: invoice
+name: Invoice
+fromStateKey: done
+toStateKey: invoiced
+formKey: null
+isAutomatic: false
+systemOnly: false
+priority: 0
+condition: null
+allowedRoles:
+  - finance
+checks: []
+preCalls: []
+transforms: []
+mappings: {}
+commitEffects: []
+escalateAfterHours: null
+escalationRoles: []
+fourEyes:
+  notActorOf: complete
+inputSchema: null
+onPrecheckFailure: null
+readAs: actor
+requireAssignee: false

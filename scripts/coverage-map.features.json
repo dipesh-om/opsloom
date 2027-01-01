@@ -1,0 +1,13 @@
+{
+  "form-photo-checklist-and-panel": { "tag": "forms", "match": ["photo-checklist", "photo_checklist", "panel"] },
+  "config-env-overlay": { "tag": "platform", "match": ["env_overlay", "env-overlay", "overlay"] },
+  "config-lock": { "tag": "platform", "match": ["config_lock", "config-lock", "/lock/"] },
+  "config-plan-report": { "tag": "platform", "match": ["config_plan", "plan_report", "plan-report"] },
+  "config-verify": { "tag": "platform", "match": ["config_verify", "config-verify", "/verify/"] },
+  "config-watch": { "tag": "platform", "match": ["config_watch", "config-watch", "/watch/"] },
+  "mfa": { "tag": "security", "match": ["mfa", "two-factor", "break_glass"] },
+  "migrate-kit": { "tag": "platform", "match": ["migrate_kit", "migrate-kit"] },
+  "migration-import": { "tag": "platform", "match": ["migration"] },
+  "phone-otp": { "tag": "security", "match": ["phone_otp", "phone-otp"] },
+  "workspace-branding": { "tag": "security", "match": ["branding"] }
+}

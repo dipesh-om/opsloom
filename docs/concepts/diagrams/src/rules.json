@@ -1,0 +1,527 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Rules",
+    "subtitle": "How a rule is saved, published, run and recomputed",
+    "output": "rules.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "8986d16d07239d823caa5963e6e4874417b28f0f"
+    }
+  },
+  "components": [
+    {
+      "id": "controller",
+      "type": "backend",
+      "label": "Rules API",
+      "sublabel": "RulesController, /v1 routes",
+      "pos": [
+        50,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rules.controller.ts",
+          "line": 100,
+          "end_line": 114,
+          "label": "list and create routes"
+        },
+        {
+          "path": "apps/server/src/modules/rules/rules.controller.ts",
+          "line": 205,
+          "end_line": 217,
+          "label": "publish route, publish_rules"
+        }
+      ]
+    },
+    {
+      "id": "service",
+      "type": "backend",
+      "label": "RulesService",
+      "sublabel": "drafts, versions, try, tests",
+      "pos": [
+        270,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rules.service.ts",
+          "line": 62,
+          "end_line": 76,
+          "label": "injects runner, usages, recompute"
+        },
+        {
+          "path": "apps/server/src/modules/rules/rules.service.ts",
+          "line": 162,
+          "end_line": 170,
+          "label": "saveDraftInTx"
+        },
+        {
+          "path": "apps/server/src/modules/rules/rules.service.ts",
+          "line": 306,
+          "end_line": 311,
+          "label": "publish"
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "type": "backend",
+      "label": "Publish checks",
+      "sublabel": "seven steps, in order",
+      "pos": [
+        490,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/publish.ts",
+          "line": 80,
+          "end_line": 90,
+          "label": "publishRuleVersion"
+        },
+        {
+          "path": "apps/server/src/modules/rules/publish.ts",
+          "line": 130,
+          "end_line": 160,
+          "label": "validate, then run saved tests"
+        },
+        {
+          "path": "apps/server/src/modules/rules/publish.ts",
+          "line": 203,
+          "end_line": 218,
+          "label": "usages, audit, recompute"
+        }
+      ]
+    },
+    {
+      "id": "recompute",
+      "type": "backend",
+      "label": "RuleRecomputeService",
+      "sublabel": "one job per following column",
+      "pos": [
+        710,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rule-recompute.service.ts",
+          "line": 60,
+          "end_line": 66,
+          "label": "afterPublish"
+        },
+        {
+          "path": "apps/server/src/modules/rules/rule-recompute.service.ts",
+          "line": 76,
+          "end_line": 92,
+          "label": "finds following columns"
+        },
+        {
+          "path": "apps/server/src/modules/rules/rule-recompute.service.ts",
+          "line": 96,
+          "end_line": 106,
+          "label": "enqueues calc_recompute"
+        }
+      ]
+    },
+    {
+      "id": "queue",
+      "type": "messagebus",
+      "label": "calc_recompute jobs",
+      "sublabel": "queue_outbox, wb_maintenance",
+      "pos": [
+        960,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rule-recompute.service.ts",
+          "line": 100,
+          "end_line": 106,
+          "label": "jobs.enqueue"
+        },
+        {
+          "path": "apps/server/src/modules/rules/calc-recompute.consumer.ts",
+          "line": 86,
+          "end_line": 88,
+          "label": "consumer on wb_maintenance"
+        }
+      ]
+    },
+    {
+      "id": "runner",
+      "type": "backend",
+      "label": "RuleRunner",
+      "sublabel": "preloads callees, runs one rule",
+      "pos": [
+        270,
+        230
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rule-runner.ts",
+          "line": 15,
+          "end_line": 26,
+          "label": "source() preloads callees"
+        },
+        {
+          "path": "apps/server/src/modules/rules/rule-runner.ts",
+          "line": 38,
+          "end_line": 59,
+          "label": "runRule with pool runner"
+        }
+      ]
+    },
+    {
+      "id": "resolver",
+      "type": "backend",
+      "label": "RuleResolver",
+      "sublabel": "version in force, pins, cache",
+      "pos": [
+        490,
+        230
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rule-resolver.ts",
+          "line": 23,
+          "end_line": 34,
+          "label": "pickInForce"
+        },
+        {
+          "path": "apps/server/src/modules/rules/rule-resolver.ts",
+          "line": 131,
+          "end_line": 156,
+          "label": "versionInForce, pinned, resolve"
+        },
+        {
+          "path": "apps/server/src/modules/rules/rule-resolver.ts",
+          "line": 162,
+          "end_line": 175,
+          "label": "sourceFor walks callees"
+        }
+      ]
+    },
+    {
+      "id": "consumer",
+      "type": "backend",
+      "label": "CalcRecomputeConsumer",
+      "sublabel": "chunks of rows, system actor",
+      "pos": [
+        960,
+        230
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/calc-recompute.consumer.ts",
+          "line": 86,
+          "end_line": 102,
+          "label": "consumer and its ports"
+        },
+        {
+          "path": "apps/server/src/modules/rules/calc-recompute.consumer.ts",
+          "line": 116,
+          "end_line": 126,
+          "label": "skips stale messages"
+        },
+        {
+          "path": "apps/server/src/modules/rules/calc-recompute.consumer.ts",
+          "line": 254,
+          "end_line": 254,
+          "label": "RowWriter write, calc all"
+        }
+      ]
+    },
+    {
+      "id": "calcstep",
+      "type": "backend",
+      "label": "CalcStep",
+      "sublabel": "calculated columns on row write",
+      "pos": [
+        710,
+        230
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/calc/calc-step.ts",
+          "line": 106,
+          "end_line": 113,
+          "label": "CalcStep class"
+        },
+        {
+          "path": "apps/server/src/modules/tables/calc/calc-step.ts",
+          "line": 145,
+          "end_line": 145,
+          "label": "resolves the column rule"
+        },
+        {
+          "path": "apps/server/src/modules/tables/calc/calc-step.ts",
+          "line": 192,
+          "end_line": 192,
+          "label": "runs it through RuleRunner"
+        }
+      ]
+    },
+    {
+      "id": "logic",
+      "type": "backend",
+      "label": "@wb/logic",
+      "sublabel": "pure evaluator, no I/O",
+      "pos": [
+        270,
+        400
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/logic/src/index.ts",
+          "line": 1,
+          "end_line": 6,
+          "label": "evaluate and exports"
+        },
+        {
+          "path": "packages/logic/src/index.ts",
+          "line": 7,
+          "end_line": 9,
+          "label": "evaluateRule, runRule, validateRule"
+        },
+        {
+          "path": "packages/logic/src/index.ts",
+          "line": 12,
+          "end_line": 13,
+          "label": "printExpr, parseExpr"
+        }
+      ]
+    },
+    {
+      "id": "pool",
+      "type": "backend",
+      "label": "FunctionPool",
+      "sublabel": "sandbox for code rules",
+      "pos": [
+        50,
+        400
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/functions/pool.ts",
+          "line": 28,
+          "end_line": 29,
+          "label": "FunctionPool"
+        },
+        {
+          "path": "apps/server/src/modules/rules/rule-runner.ts",
+          "line": 48,
+          "end_line": 52,
+          "label": "runner calls pool.run"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "rules, rule_versions, rule_usages",
+      "pos": [
+        490,
+        400
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rule-resolver.ts",
+          "line": 117,
+          "end_line": 125,
+          "label": "reads published versions"
+        },
+        {
+          "path": "apps/server/src/modules/rules/publish.ts",
+          "line": 185,
+          "end_line": 198,
+          "label": "marks the draft published"
+        },
+        {
+          "path": "apps/server/src/modules/rules/publish.ts",
+          "line": 48,
+          "end_line": 57,
+          "label": "usages replaced"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "apps/server rules module",
+      "wraps": [
+        "controller",
+        "service",
+        "publish",
+        "recompute",
+        "runner",
+        "resolver",
+        "consumer"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "controller",
+      "to": "service",
+      "label": "calls",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c2",
+      "from": "service",
+      "to": "publish",
+      "label": "publish"
+    },
+    {
+      "id": "c3",
+      "from": "service",
+      "to": "runner",
+      "label": "try, tests"
+    },
+    {
+      "id": "c4",
+      "from": "publish",
+      "to": "runner",
+      "label": "validate, run tests"
+    },
+    {
+      "id": "c5",
+      "from": "publish",
+      "to": "recompute",
+      "label": "afterPublish",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c6",
+      "from": "recompute",
+      "to": "queue",
+      "label": "enqueue"
+    },
+    {
+      "id": "c7",
+      "from": "queue",
+      "to": "consumer",
+      "label": "deliver"
+    },
+    {
+      "id": "c8",
+      "from": "consumer",
+      "to": "calcstep",
+      "label": "write, calc all"
+    },
+    {
+      "id": "c9",
+      "from": "calcstep",
+      "to": "runner",
+      "label": "run column rule"
+    },
+    {
+      "id": "c10",
+      "from": "runner",
+      "to": "resolver",
+      "label": "callees"
+    },
+    {
+      "id": "c11",
+      "from": "runner",
+      "to": "logic",
+      "label": "runRule"
+    },
+    {
+      "id": "c12",
+      "from": "runner",
+      "to": "pool",
+      "label": "code rules",
+      "variant": "dashed"
+    },
+    {
+      "id": "c13",
+      "from": "resolver",
+      "to": "db",
+      "label": "reads versions"
+    },
+    {
+      "id": "c14",
+      "from": "publish",
+      "to": "db",
+      "label": "writes version"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Flow",
+      "items": [
+        "A rule is saved as a draft, tried and tested, then published with an effective date",
+        "Publish queues one recompute job for each calculated column that follows the rule",
+        "Every run goes through RuleRunner, which preloads called rules and uses @wb/logic"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "Explain, compare and impact reports, and the usages list",
+        "The browser, which runs the same @wb/logic library"
+      ]
+    }
+  ]
+}

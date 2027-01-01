@@ -1,0 +1,67 @@
+key: visit_request
+name: Visit request
+description: Books a visit; the priority decides what else is asked for (a high one names the asset, a low one a date, a normal one the hours expected)
+table: work_orders
+settings:
+  layout: single
+  store_at: null
+  submit_label: Request visit
+sections:
+  - columns: 2
+    description: null
+    fields:
+      - column: title
+        key: title
+        label: Title
+        required: true
+        type: text
+      - column: site
+        key: site
+        label: Site
+        required: true
+        type: link
+      - column: priority
+        key: priority
+        label: Priority
+        required: true
+        type: select
+      - column: asset
+        key: asset
+        label: Asset
+        required_if:
+          ==:
+            - var: form.priority
+            - high
+        type: link
+        visible_if:
+          ==:
+            - var: form.priority
+            - high
+      - column: scheduled_at
+        key: scheduled_at
+        label: Scheduled
+        required_if:
+          ==:
+            - var: form.priority
+            - low
+        type: datetime
+        visible_if:
+          ==:
+            - var: form.priority
+            - low
+      - column: labour_hours
+        key: labour_hours
+        label: Hours expected
+        required_if:
+          ==:
+            - var: form.priority
+            - normal
+        type: number
+        visible_if:
+          ==:
+            - var: form.priority
+            - normal
+    id: main
+    title: Visit
+    visible_if: null
+actions: []

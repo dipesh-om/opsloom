@@ -1,0 +1,29 @@
+key: work_orders_by_region
+name: Work orders by region
+definition:
+  dimensions:
+    - key: region
+      label: Region
+      ref: site.region
+  filters: []
+  joins:
+    - as: site
+      from: source
+      link: site
+  measures:
+    - fn: count
+      key: orders
+      label: Orders
+  source:
+    kind: table
+    table: work_orders
+  version: 1
+schedule: 0 6 * * *
+refreshOnChange: false
+debounceSeconds: 300
+access:
+  grants:
+    - actions:
+        - view
+      role: supervisor
+  overrides: []

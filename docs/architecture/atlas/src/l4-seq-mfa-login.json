@@ -1,0 +1,270 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "L4 Sign-in with a second factor",
+    "subtitle": "Password step, one-time-code step, session marked aal2, and the status read that applies the MFA policy",
+    "output": "l4-seq-mfa-login.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "column_fit": "spread",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "participants": [
+    {
+      "id": "actions",
+      "type": "frontend",
+      "label": "Auth actions",
+      "sublabel": "packages/core, injected client",
+      "sources": [
+        {
+          "path": "packages/core/src/auth/actions.ts",
+          "line": 46,
+          "end_line": 54,
+          "label": "signInWithPassword, needsSecondFactor"
+        },
+        {
+          "path": "packages/core/src/auth/actions.ts",
+          "line": 63,
+          "end_line": 103,
+          "label": "error mapping, verifyTotp, verifyBackupCode"
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "label": "Auth instance",
+      "sublabel": "Better Auth, identity module",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/identity/auth.ts",
+          "line": 266,
+          "end_line": 299,
+          "label": "before hook: lock, failure count, code claim"
+        },
+        {
+          "path": "apps/server/src/modules/identity/auth.ts",
+          "line": 320,
+          "end_line": 340,
+          "label": "after hook: security event, release lock"
+        },
+        {
+          "path": "apps/server/src/modules/identity/auth.ts",
+          "line": 362,
+          "end_line": 370,
+          "label": "session created with aal2"
+        }
+      ]
+    },
+    {
+      "id": "policy",
+      "type": "backend",
+      "label": "MFA policy",
+      "sublabel": "mfaRequiredByPolicy",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/identity/mfa-policy.ts",
+          "line": 9,
+          "end_line": 15
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "type": "backend",
+      "label": "Security service",
+      "sublabel": "status read for the caller",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/identity/security.service.ts",
+          "line": 28,
+          "end_line": 30
+        },
+        {
+          "path": "apps/server/src/modules/identity/security.service.ts",
+          "line": 49,
+          "end_line": 64
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "identity schema",
+      "sublabel": "Postgres tables and functions",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/identity/auth.ts",
+          "line": 286,
+          "end_line": 298,
+          "label": "failure count, used-code insert"
+        },
+        {
+          "path": "apps/server/src/modules/identity/mfa-policy.ts",
+          "line": 10,
+          "end_line": 13,
+          "label": "mfa_policy_covers, is_platform_member"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 215,
+      "label": "Password step"
+    },
+    {
+      "from": 225,
+      "to": 420,
+      "label": "Code step"
+    },
+    {
+      "from": 430,
+      "to": 560,
+      "label": "Status + policy"
+    }
+  ],
+  "messages": [
+    {
+      "id": "sign-in",
+      "from": "actions",
+      "to": "auth",
+      "y": 160,
+      "label": "signIn.email (signInWithPassword)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "redirect",
+      "from": "auth",
+      "to": "actions",
+      "y": 190,
+      "label": "twoFactorRedirect, no session yet",
+      "variant": "return",
+      "note": "needsSecondFactor is set client side"
+    },
+    {
+      "id": "verify",
+      "from": "actions",
+      "to": "auth",
+      "y": 230,
+      "label": "twoFactor.verifyTotp / verifyBackupCode",
+      "variant": "emphasis"
+    },
+    {
+      "id": "lock",
+      "from": "auth",
+      "to": "db",
+      "y": 262,
+      "label": "before hook: per-user advisory lock",
+      "variant": "security",
+      "note": "held until the after hook; busy answers MFA_VERIFY_BUSY"
+    },
+    {
+      "id": "count-failures",
+      "from": "auth",
+      "to": "db",
+      "y": 292,
+      "label": "count recent mfa_failed (session path only)",
+      "variant": "security",
+      "note": "10 failures in 15 minutes answers ACCOUNT_TEMPORARILY_LOCKED"
+    },
+    {
+      "id": "claim-code",
+      "from": "auth",
+      "to": "db",
+      "y": 322,
+      "label": "claim code hash in two_factor_used_codes",
+      "variant": "security",
+      "note": "no row inserted answers totp_reused or backup_code_reused"
+    },
+    {
+      "id": "session-aal2",
+      "from": "auth",
+      "to": "db",
+      "y": 382,
+      "label": "create session with aal2 = true",
+      "variant": "emphasis",
+      "note": "after the twoFactor plugin accepts the code (its internals are not read: unknown); path starts with /two-factor/verify-"
+    },
+    {
+      "id": "after-hook",
+      "from": "auth",
+      "to": "db",
+      "y": 412,
+      "label": "after hook: security event, release lock",
+      "variant": "dashed",
+      "note": "mfa_failed on failure, recovery_code_used on backup code; lock refusals not recorded"
+    },
+    {
+      "id": "result",
+      "from": "auth",
+      "to": "actions",
+      "y": 442,
+      "label": "ok, or mapped error message",
+      "variant": "return",
+      "note": "restart flag when the challenge is gone or after too many tries"
+    },
+    {
+      "id": "status",
+      "from": "security",
+      "to": "policy",
+      "y": 480,
+      "label": "status(): mfaRequiredByPolicy(pool, config, userId)",
+      "variant": "default",
+      "note": "the caller reaches the service through a controller not traced here"
+    },
+    {
+      "id": "policy-query",
+      "from": "policy",
+      "to": "db",
+      "y": 510,
+      "label": "mfa_policy_covers, is_platform_member",
+      "variant": "security",
+      "note": "platform check only when PLATFORM_REQUIRE_AAL2 is on"
+    },
+    {
+      "id": "policy-bool",
+      "from": "policy",
+      "to": "security",
+      "y": 538,
+      "label": "boolean only",
+      "variant": "return"
+    },
+    {
+      "id": "disable-guard",
+      "from": "auth",
+      "to": "policy",
+      "y": 566,
+      "label": "two-factor/disable guard asks the same policy",
+      "variant": "dashed",
+      "note": "refused as mfa_required_by_policy"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "actions",
+      "from": 155,
+      "to": 450,
+      "type": "frontend"
+    },
+    {
+      "participant": "auth",
+      "from": 155,
+      "to": 570,
+      "type": "security"
+    },
+    {
+      "participant": "db",
+      "from": 257,
+      "to": 515,
+      "type": "database"
+    }
+  ]
+}

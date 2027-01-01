@@ -1,0 +1,39 @@
+# Per-worktree dev/agent stack (Supabase reduction §14.2). Always run through scripts/stack.mjs, which sets the project
+# name (wb-<name>), the ports and the volume. Postgres, Redis and Mailpit (the identity mailer's SMTP sink); file storage is a local directory (no fake-gcs).
+services:
+  db:
+    image: wb-postgres-dev:17
+    mem_limit: 2g
+    build: .
+    # dev and test only: fsync=off and full_page_writes=off trade crash safety for speed.
+    command: ["postgres", "-c", "max_locks_per_transaction=256", "-c", "fsync=off", "-c", "full_page_writes=off"]
+    environment:
+      POSTGRES_PASSWORD: ${STACK_PG_PASSWORD:?set by scripts/stack.mjs}
+      POSTGRES_DB: postgres
+    ports: ["127.0.0.1:${STACK_PG_PORT:?}:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7
+    mem_limit: 256m
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory-policy", "noeviction"]
+    ports: ["127.0.0.1:${STACK_REDIS_PORT:?}:6379"]
+    volumes: ["redisdata:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+  mailpit:
+    image: public.ecr.aws/supabase/mailpit:v1.30.2
+    mem_limit: 128m
+    # opt-in: `stack.mjs up <name> <base> --with mail`
+    profiles: ["mail"]
+    ports: ["127.0.0.1:${STACK_SMTP_PORT:?}:1025", "127.0.0.1:${STACK_MAIL_PORT:?}:8025"]
+volumes:
+  pgdata:
+  redisdata:

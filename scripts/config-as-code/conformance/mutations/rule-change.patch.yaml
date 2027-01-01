@@ -1,0 +1,14 @@
+name: rule-change
+kind: rule
+change: change
+description: The soon threshold of service_band drops to 7500
+edits:
+  - op: set
+    file: rules/service_band/rule.yaml
+    path: params.soon.value
+    value: 7500
+expect:
+  - op: change
+    kind: rule
+    key: service_band
+    verdict: safe

@@ -1,0 +1,9 @@
+key: supervisor_unmask_is_audited
+description: A supervisor sees the customer phone masked and may reveal it with unmask_data (each reveal is audited)
+role: supervisor
+table: work_orders
+actions:
+  edit: true
+  view: true
+columns:
+  customer_phone: hidden

@@ -1,0 +1,5 @@
+key: serial
+rows:
+  - serial: AC-0001
+    site: { $link: sites/North Depot }
+    kind: hvac

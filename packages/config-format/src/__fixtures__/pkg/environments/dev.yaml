@@ -1,0 +1,16 @@
+key: dev
+server: https://dev.example.test
+workspace: car-handover-dev
+lock: open
+values:
+  CRM_BASE_URL: https://crm.dev.example.test
+secrets:
+  - CRM_KEY
+schedules: []
+allowedHosts:
+  - crm.dev.example.test
+mocks:
+  - operation: crm.search_lead
+    response:
+      leads:
+        - id: lead-1

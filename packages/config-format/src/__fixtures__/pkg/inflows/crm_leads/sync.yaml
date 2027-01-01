@@ -1,0 +1,13 @@
+key: crm_leads
+name: CRM leads
+table: car_handovers
+stream: file
+params: {}
+filters: null
+trigger: manual
+scheduleCron: null
+upsertKey: reg_no
+mode: full
+cursorField: null
+onDelete: keep
+enabled: true

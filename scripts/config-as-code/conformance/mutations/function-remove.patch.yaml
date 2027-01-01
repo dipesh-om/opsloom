@@ -1,0 +1,16 @@
+name: function-remove
+kind: function
+change: remove
+description: plate_format is removed
+edits:
+  - op: delete_file
+    file: functions/plate_format/function.yaml
+  - op: delete_file
+    file: functions/plate_format/index.js
+  - op: delete_file
+    file: functions/plate_format/tests.yaml
+expect:
+  - op: remove
+    kind: function
+    key: plate_format
+    verdict: safe

@@ -1,0 +1,13 @@
+key: pending
+name: Pending receive
+isDefault: true
+filters: []
+sorts:
+  - column: reg_no
+    dir: asc
+columns:
+  - key: days_late
+    position: 2
+    width: 140
+  - key: reg_no
+    position: 1

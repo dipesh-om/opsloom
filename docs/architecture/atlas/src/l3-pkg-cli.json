@@ -1,0 +1,769 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Package cli",
+    "subtitle": "The wb command line: dispatcher, command groups, credentials and the /v1 API client",
+    "output": "l3-pkg-cli.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "bin",
+      "type": "external",
+      "label": "wb binary",
+      "sublabel": "bin/wb.mjs",
+      "pos": [
+        20,
+        230
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/bin/wb.mjs",
+          "line": 2,
+          "end_line": 4,
+          "label": "calls main with argv"
+        }
+      ]
+    },
+    {
+      "id": "main",
+      "type": "backend",
+      "label": "Dispatcher",
+      "sublabel": "src/main.ts, run()",
+      "pos": [
+        250,
+        230
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/main.ts",
+          "line": 74,
+          "end_line": 91,
+          "label": "ALLOWED options per command"
+        },
+        {
+          "path": "packages/cli/src/main.ts",
+          "line": 104,
+          "end_line": 189,
+          "label": "run: parse, dispatch, map errors to exit codes"
+        },
+        {
+          "path": "packages/cli/src/main.ts",
+          "line": 191,
+          "end_line": 193,
+          "label": "main binds the process Io"
+        }
+      ]
+    },
+    {
+      "id": "local",
+      "type": "backend",
+      "label": "Local commands",
+      "sublabel": "init, lint, rename, upgrade, docs",
+      "pos": [
+        520,
+        60
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/commands/lint.ts",
+          "line": 8,
+          "end_line": 19,
+          "label": "lint"
+        },
+        {
+          "path": "packages/cli/src/commands/upgrade.ts",
+          "line": 55,
+          "label": "upgrade"
+        },
+        {
+          "path": "packages/cli/src/commands/docs.ts",
+          "line": 9,
+          "end_line": 58,
+          "label": "docs generate, import-reviews"
+        }
+      ]
+    },
+    {
+      "id": "remote",
+      "type": "backend",
+      "label": "Server commands",
+      "sublabel": "seven sync commands, incl. watch",
+      "pos": [
+        520,
+        230
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/commands/pull.ts",
+          "line": 93,
+          "end_line": 100,
+          "label": "pull reads the export"
+        },
+        {
+          "path": "packages/cli/src/commands/plan.ts",
+          "line": 61,
+          "end_line": 140,
+          "label": "diff, plan, apply"
+        },
+        {
+          "path": "packages/cli/src/commands/secrets.ts",
+          "line": 59,
+          "end_line": 79,
+          "label": "secrets set and list"
+        }
+      ]
+    },
+    {
+      "id": "testcmd",
+      "type": "backend",
+      "label": "Test command",
+      "sublabel": "local tests, optional sample runs",
+      "pos": [
+        520,
+        400
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/commands/test.ts",
+          "line": 89,
+          "label": "testCmd"
+        },
+        {
+          "path": "packages/cli/src/commands/test.ts",
+          "line": 127,
+          "end_line": 134,
+          "label": "function and rule tests run locally"
+        },
+        {
+          "path": "packages/cli/src/commands/test.ts",
+          "line": 148,
+          "label": "samples run on the server"
+        }
+      ]
+    },
+    {
+      "id": "rollback",
+      "type": "backend",
+      "label": "Rollback",
+      "sublabel": "git show, then apply",
+      "pos": [
+        250,
+        400
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/commands/rollback.ts",
+          "line": 10,
+          "end_line": 12,
+          "label": "git helper"
+        },
+        {
+          "path": "packages/cli/src/commands/rollback.ts",
+          "line": 49,
+          "end_line": 52,
+          "label": "files at a commit are applied"
+        }
+      ]
+    },
+    {
+      "id": "login",
+      "type": "security",
+      "label": "Login",
+      "sublabel": "hidden key prompt",
+      "pos": [
+        250,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/commands/login.ts",
+          "line": 7,
+          "label": "readSecret"
+        },
+        {
+          "path": "packages/cli/src/commands/login.ts",
+          "line": 84,
+          "label": "login"
+        }
+      ]
+    },
+    {
+      "id": "env",
+      "type": "backend",
+      "label": "Environment resolver",
+      "sublabel": "src/env.ts",
+      "pos": [
+        790,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/env.ts",
+          "line": 33,
+          "label": "resolveEnv reads environments/<name>.yaml"
+        },
+        {
+          "path": "packages/cli/src/env.ts",
+          "line": 45,
+          "label": "validated with the environment schema"
+        }
+      ]
+    },
+    {
+      "id": "creds",
+      "type": "security",
+      "label": "Credentials",
+      "sublabel": "src/credentials.ts",
+      "pos": [
+        800,
+        260
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/credentials.ts",
+          "line": 83,
+          "label": "loadKey: env var, keychain, file"
+        },
+        {
+          "path": "packages/cli/src/credentials.ts",
+          "line": 129,
+          "label": "saveKey"
+        }
+      ]
+    },
+    {
+      "id": "client",
+      "type": "backend",
+      "label": "ConfigClient",
+      "sublabel": "src/client.ts",
+      "pos": [
+        1030,
+        230
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/client.ts",
+          "line": 38,
+          "label": "https or localhost only",
+          "end_line": 40
+        },
+        {
+          "path": "packages/cli/src/client.ts",
+          "line": 46,
+          "label": "bearer-key fetch, no redirects"
+        },
+        {
+          "path": "packages/cli/src/client.ts",
+          "line": 84,
+          "label": "waitJob polling"
+        }
+      ]
+    },
+    {
+      "id": "fspkg",
+      "type": "backend",
+      "label": "Package files",
+      "sublabel": "src/fs-package.ts",
+      "pos": [
+        800,
+        430
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/fs-package.ts",
+          "line": 39,
+          "label": "readPackageDir"
+        },
+        {
+          "path": "packages/cli/src/fs-package.ts",
+          "line": 112,
+          "label": "writePackageDir"
+        },
+        {
+          "path": "packages/cli/src/fs-package.ts",
+          "line": 210,
+          "label": "applyPackageChanges"
+        }
+      ]
+    },
+    {
+      "id": "ioout",
+      "type": "backend",
+      "label": "Io and output",
+      "sublabel": "src/io.ts, src/output.ts",
+      "pos": [
+        20,
+        400
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/io.ts",
+          "line": 7,
+          "label": "Io interface"
+        },
+        {
+          "path": "packages/cli/src/output.ts",
+          "line": 18,
+          "label": "CliError"
+        },
+        {
+          "path": "packages/cli/src/output.ts",
+          "line": 29,
+          "label": "Out"
+        }
+      ]
+    },
+    {
+      "id": "format",
+      "type": "external",
+      "label": "@wb/config-format",
+      "sublabel": "parse, lint, render, diff",
+      "pos": [
+        1030,
+        400
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/commands/lint.ts",
+          "line": 1,
+          "label": "lintPackage, parsePackage, scanSecrets"
+        },
+        {
+          "path": "packages/cli/src/env.ts",
+          "line": 3,
+          "label": "FILE_SCHEMAS, parseYaml"
+        },
+        {
+          "path": "packages/cli/package.json",
+          "line": 15,
+          "label": "dependency"
+        }
+      ]
+    },
+    {
+      "id": "server",
+      "type": "backend",
+      "label": "Server /v1 API",
+      "sublabel": "config routes of the platform server",
+      "pos": [
+        1290,
+        230
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/config.controller.ts",
+          "line": 22,
+          "label": "v1/workspaces/:ws/config controller"
+        },
+        {
+          "path": "packages/cli/src/commands/pull.ts",
+          "line": 100,
+          "label": "GET export"
+        },
+        {
+          "path": "packages/cli/src/commands/secrets.ts",
+          "line": 69,
+          "label": "PUT secrets"
+        }
+      ]
+    },
+    {
+      "id": "keychain",
+      "type": "external",
+      "label": "OS keychain",
+      "sublabel": "security or secret-tool",
+      "pos": [
+        1290,
+        60
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/credentials.ts",
+          "line": 104,
+          "label": "exec security or secret-tool lookup"
+        },
+        {
+          "path": "packages/cli/src/credentials.ts",
+          "line": 26,
+          "label": "defaultExec"
+        }
+      ]
+    },
+    {
+      "id": "pkgdir",
+      "type": "database",
+      "label": "Config package",
+      "sublabel": "YAML files in a directory",
+      "pos": [
+        1290,
+        400
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/fs-package.ts",
+          "line": 39,
+          "label": "read files"
+        },
+        {
+          "path": "packages/cli/src/commands/init.ts",
+          "line": 6,
+          "label": "init writes a new package"
+        }
+      ]
+    },
+    {
+      "id": "wbtypes",
+      "type": "external",
+      "label": "@wb/types",
+      "sublabel": "DTO schemas",
+      "pos": [
+        790,
+        145
+      ],
+      "size": [
+        150,
+        50
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/commands/plan.ts",
+          "line": 4,
+          "label": "plan and diff DTO schemas"
+        },
+        {
+          "path": "packages/cli/src/commands/status.ts",
+          "line": 3,
+          "label": "StatusDTOSchema"
+        }
+      ]
+    },
+    {
+      "id": "runners",
+      "type": "external",
+      "label": "@wb/functions, @wb/logic",
+      "sublabel": "local test runners",
+      "pos": [
+        520,
+        570
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/commands/test.ts",
+          "line": 3,
+          "end_line": 5,
+          "label": "runTests, runRule, runRuleTests"
+        }
+      ]
+    },
+    {
+      "id": "git",
+      "type": "external",
+      "label": "git",
+      "sublabel": "child process",
+      "pos": [
+        250,
+        570
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/commands/rollback.ts",
+          "line": 12,
+          "label": "execFileSync git"
+        },
+        {
+          "path": "packages/cli/src/commands/init-ci.ts",
+          "line": 33,
+          "label": "git config core.hooksPath"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "packages/cli",
+      "wraps": [
+        "main",
+        "local",
+        "remote",
+        "testcmd",
+        "rollback",
+        "login",
+        "env",
+        "creds",
+        "client",
+        "fspkg"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "bin-main",
+      "from": "bin",
+      "to": "main",
+      "label": "argv"
+    },
+    {
+      "id": "main-local",
+      "from": "main",
+      "to": "local",
+      "label": "dispatch"
+    },
+    {
+      "id": "main-remote",
+      "from": "main",
+      "to": "remote",
+      "label": "dispatch"
+    },
+    {
+      "id": "main-testcmd",
+      "from": "main",
+      "to": "testcmd",
+      "label": "dispatch"
+    },
+    {
+      "id": "main-rollback",
+      "from": "main",
+      "to": "rollback",
+      "label": "dispatch"
+    },
+    {
+      "id": "main-login",
+      "from": "main",
+      "to": "login",
+      "label": "dispatch"
+    },
+    {
+      "id": "rollback-remote",
+      "from": "rollback",
+      "to": "remote",
+      "label": "apply with files"
+    },
+    {
+      "id": "rollback-git",
+      "from": "rollback",
+      "to": "git",
+      "label": "git show",
+      "variant": "dashed"
+    },
+    {
+      "id": "local-format",
+      "from": "local",
+      "to": "format",
+      "label": "parse and render"
+    },
+    {
+      "id": "local-fspkg",
+      "from": "local",
+      "to": "fspkg",
+      "label": "read, write"
+    },
+    {
+      "id": "remote-env",
+      "from": "remote",
+      "to": "env",
+      "label": "environment"
+    },
+    {
+      "id": "remote-creds",
+      "from": "remote",
+      "to": "creds",
+      "label": "key"
+    },
+    {
+      "id": "remote-client",
+      "from": "remote",
+      "to": "client",
+      "label": "calls"
+    },
+    {
+      "id": "remote-fspkg",
+      "from": "remote",
+      "to": "fspkg",
+      "label": "read, write"
+    },
+    {
+      "id": "remote-format",
+      "from": "remote",
+      "to": "format",
+      "label": "parse, diff"
+    },
+    {
+      "id": "remote-wbtypes",
+      "from": "remote",
+      "to": "wbtypes",
+      "label": "validate replies"
+    },
+    {
+      "id": "testcmd-runners",
+      "from": "testcmd",
+      "to": "runners",
+      "label": "run tests"
+    },
+    {
+      "id": "testcmd-client",
+      "from": "testcmd",
+      "to": "client",
+      "label": "sample runs"
+    },
+    {
+      "id": "testcmd-format",
+      "from": "testcmd",
+      "to": "format",
+      "label": "parse"
+    },
+    {
+      "id": "login-creds",
+      "from": "login",
+      "to": "creds",
+      "label": "save key",
+      "variant": "security"
+    },
+    {
+      "id": "login-env",
+      "from": "login",
+      "to": "env",
+      "label": "environment"
+    },
+    {
+      "id": "env-format",
+      "from": "env",
+      "to": "format",
+      "label": "schema and YAML"
+    },
+    {
+      "id": "creds-keychain",
+      "from": "creds",
+      "to": "keychain",
+      "label": "lookup, store",
+      "variant": "security"
+    },
+    {
+      "id": "client-server",
+      "from": "client",
+      "to": "server",
+      "label": "/v1 API",
+      "variant": "emphasis"
+    },
+    {
+      "id": "fspkg-pkgdir",
+      "from": "fspkg",
+      "to": "pkgdir",
+      "label": "files"
+    },
+    {
+      "id": "fspkg-format",
+      "from": "fspkg",
+      "to": "format",
+      "label": "locate files"
+    },
+    {
+      "id": "main-ioout",
+      "from": "main",
+      "to": "ioout",
+      "label": "Io and Out",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Flow",
+      "items": [
+        "bin/wb.mjs hands argv to run(), which validates options per command before any file or network access; docs generate and docs import-reviews read and write local files only",
+        "Commands that talk to the server resolve the environment file, load the key bound to its origin, then call ConfigClient",
+        "Every request goes to /v1/workspaces/<ws>/config/... with a bearer key; redirects are refused"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "Tests, the CI template and the prod gate scripts under gate/ are left out",
+        "Reply shapes are validated with DTO schemas from @wb/types before use"
+      ]
+    }
+  ]
+}

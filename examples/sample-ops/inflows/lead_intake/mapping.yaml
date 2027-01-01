@@ -1,0 +1,9 @@
+mapping:
+  - column: enquiry
+    source: $.enquiry
+  - column: lead_ref
+    source: $.lead_ref
+  - column: name
+    source: $.name
+  - column: region
+    source: $.region

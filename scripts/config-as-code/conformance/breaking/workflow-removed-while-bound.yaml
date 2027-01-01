@@ -1,0 +1,17 @@
+name: workflow-removed-while-bound
+code: removed_but_referenced
+description: service_flow is removed while a target-only status column still drives from it
+seed:
+  targetOnly:
+    - table: bays
+      column: stage
+      statusWorkflow: service_flow
+patch:
+  - op: delete_file
+    file: workflows/service_flow/workflow.yaml
+  - op: delete_file
+    file: workflows/service_flow/transitions/finish.yaml
+expect:
+  verdict: blocks
+  code: removed_but_referenced
+  unchanged: true

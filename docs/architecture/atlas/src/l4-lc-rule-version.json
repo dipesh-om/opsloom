@@ -1,0 +1,271 @@
+{
+  "schema_version": 2,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "L4 Lifecycle: Rule version",
+    "subtitle": "rule_versions.status (draft, published, retired) and the derived in-force state of a published version",
+    "output": "l4-lc-rule-version.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "lanes": [
+    {
+      "id": "main",
+      "label": "Stored status"
+    },
+    {
+      "id": "derived",
+      "label": "Published, by date"
+    },
+    {
+      "id": "terminal",
+      "label": "Retired"
+    }
+  ],
+  "states": [
+    {
+      "id": "draft",
+      "type": "start",
+      "label": "Draft",
+      "sublabel": "no version number yet",
+      "tag": "one per rule",
+      "lane": "main",
+      "col": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rules.service.ts",
+          "line": 101,
+          "end_line": 130,
+          "label": "createInTx"
+        },
+        {
+          "path": "apps/server/src/modules/rules/rules.service.ts",
+          "line": 162,
+          "end_line": 215,
+          "label": "saveDraftInTx"
+        },
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 2208,
+          "end_line": 2210,
+          "label": "rule_versions checks"
+        }
+      ]
+    },
+    {
+      "id": "published",
+      "type": "active",
+      "label": "Published",
+      "sublabel": "numbered and dated",
+      "tag": "stored",
+      "lane": "main",
+      "col": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/publish.ts",
+          "line": 192,
+          "end_line": 207,
+          "label": "draft becomes published"
+        },
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 8429,
+          "end_line": 8461,
+          "label": "guard_rule_version"
+        },
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 5043,
+          "end_line": 5043,
+          "label": "rule_versions_one_draft"
+        }
+      ]
+    },
+    {
+      "id": "scheduled",
+      "type": "waiting",
+      "label": "Scheduled",
+      "sublabel": "effective_from after today",
+      "tag": "derived",
+      "lane": "derived",
+      "col": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rule-resolver.ts",
+          "line": 24,
+          "end_line": 33,
+          "label": "pickInForce skips later dates"
+        },
+        {
+          "path": "apps/server/src/modules/rules/publish.ts",
+          "line": 260,
+          "end_line": 263,
+          "label": "retire needs a future date"
+        }
+      ]
+    },
+    {
+      "id": "in_force",
+      "type": "success",
+      "label": "In force",
+      "sublabel": "newest effective_from reached",
+      "tag": "derived",
+      "lane": "derived",
+      "col": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rule-resolver.ts",
+          "line": 24,
+          "end_line": 33,
+          "label": "pickInForce"
+        },
+        {
+          "path": "apps/server/src/modules/rules/rule-resolver.ts",
+          "line": 131,
+          "end_line": 139,
+          "label": "versionInForce"
+        },
+        {
+          "path": "apps/server/src/modules/rules/publish.ts",
+          "line": 221,
+          "end_line": 224,
+          "label": "versionInForce (publish)"
+        }
+      ]
+    },
+    {
+      "id": "superseded",
+      "type": "neutral",
+      "label": "Superseded",
+      "sublabel": "still published, still pinnable",
+      "tag": "derived",
+      "lane": "derived",
+      "col": 3,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/publish.ts",
+          "line": 221,
+          "end_line": 224,
+          "label": "later date or higher number wins"
+        },
+        {
+          "path": "apps/server/src/modules/rules/rule-resolver.ts",
+          "line": 141,
+          "end_line": 152,
+          "label": "published version by number"
+        }
+      ]
+    },
+    {
+      "id": "retired",
+      "type": "failure",
+      "label": "Retired",
+      "sublabel": "never resolves again",
+      "tag": "terminal",
+      "lane": "terminal",
+      "col": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/publish.ts",
+          "line": 241,
+          "end_line": 271,
+          "label": "retireRuleVersion guards"
+        },
+        {
+          "path": "apps/server/src/modules/rules/publish.ts",
+          "line": 326,
+          "end_line": 332,
+          "label": "status set to retired"
+        },
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 2210,
+          "end_line": 2210,
+          "label": "rule_versions_status_check"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "draft-published",
+      "from": "draft",
+      "to": "published",
+      "label": "publish_rules, 5 checks pass",
+      "variant": "emphasis",
+      "labelDy": -31
+    },
+    {
+      "id": "published-scheduled",
+      "from": "published",
+      "to": "scheduled",
+      "label": "effective_from after today",
+      "variant": "dashed"
+    },
+    {
+      "id": "published-in_force",
+      "from": "published",
+      "to": "in_force",
+      "label": "effective_from today or past",
+      "variant": "dashed"
+    },
+    {
+      "id": "scheduled-in_force",
+      "from": "scheduled",
+      "to": "in_force",
+      "label": "today reaches effective_from",
+      "variant": "dashed",
+      "labelDy": -31
+    },
+    {
+      "id": "in_force-superseded",
+      "from": "in_force",
+      "to": "superseded",
+      "label": "a later version takes effect",
+      "variant": "dashed",
+      "labelDy": -31
+    },
+    {
+      "id": "scheduled-retired",
+      "from": "scheduled",
+      "to": "retired",
+      "label": "retire: unpinned, callers ok",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Publish guards, in order",
+      "items": [
+        "Four-eyes (optional setting), valid definition, at least one passing test.",
+        "Effective date not before the latest published date or today; every following caller still checks.",
+        "A failed check leaves the draft a draft (422 or 403).",
+        "The database accepts draft to published only inside this step."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Stored versus derived",
+      "items": [
+        "Only draft, published and retired are stored.",
+        "Scheduled, in force and superseded come from effective_from on the day asked.",
+        "A rule that is archived takes no new draft but still resolves."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Retire",
+      "items": [
+        "Only a published version whose date is after today, with no consumer pinning it.",
+        "No code path leaves retired. A new version needs a new draft; version numbers only rise (max + 1)."
+      ]
+    }
+  ]
+}

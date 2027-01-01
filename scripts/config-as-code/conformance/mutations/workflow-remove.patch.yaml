@@ -1,0 +1,14 @@
+name: workflow-remove
+kind: workflow
+change: remove
+description: The service flow is removed
+edits:
+  - op: delete_file
+    file: workflows/service_flow/workflow.yaml
+  - op: delete_file
+    file: workflows/service_flow/transitions/finish.yaml
+expect:
+  - op: remove
+    kind: workflow
+    key: service_flow
+    verdict: safe

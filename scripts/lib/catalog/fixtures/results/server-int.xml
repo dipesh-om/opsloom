@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="7" failures="1" errors="1" time="4.812">
+  <testsuite name="test/integration/rows_write.int-spec.ts" errors="0" failures="0" skipped="1" timestamp="2026-09-28T05:42:10" time="1.204" tests="3">
+    <testcase classname="[rows] RowWriter" name="insert assigns ids" time="0.041" file="test/integration/rows_write.int-spec.ts">
+    </testcase>
+    <testcase classname="[rows] RowWriter" name="rejects a stale version" time="0" file="test/integration/rows_write.int-spec.ts">
+      <skipped/>
+    </testcase>
+    <testcase classname="[rows] RowWriter › [security] isolation" name="zed gets 404" time="0.018" file="test/integration/rows_write.int-spec.ts">
+    </testcase>
+  </testsuite>
+  <testsuite name="test/contract/tables.contract-spec.ts" errors="0" failures="1" skipped="0" timestamp="2026-09-28T05:42:11" time="0.733" tests="4">
+    <testcase classname="[tenancy] cross-workspace access" name="get /v1/tables/1 from another workspace → 404" time="0.022" file="test/contract/tables.contract-spec.ts">
+    </testcase>
+    <testcase classname="[tenancy] cross-workspace access" name="post /v1/tables/1/rows from another workspace → 404" time="0.019" file="test/contract/tables.contract-spec.ts">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 404
+Received: 200
+    at Object.&lt;anonymous&gt; (/home/dev/workflow-builder/apps/server/test/contract/tables.contract-spec.ts:9:31)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
+    </testcase>
+    <testcase classname="[tenancy] cross-workspace access" name="rejects code a with 400" time="0.004" file="test/contract/tables.contract-spec.ts">
+    </testcase>
+    <testcase classname="[tenancy] cross-workspace access" name="rejects code b with 400" time="0.003" file="test/contract/tables.contract-spec.ts">
+    </testcase>
+  </testsuite>
+  <testsuite name="test/integration/broken.int-spec.ts" errors="1" failures="0" skipped="0" timestamp="2026-09-28T05:42:12" time="0" tests="0">
+    <testcase classname="Test suite failed to run" name="test/integration/broken.int-spec.ts" time="0" file="test/integration/broken.int-spec.ts">
+      <error>  ● Test suite failed to run
+
+    Cannot find module &apos;../support/missing&apos; from &apos;test/integration/broken.int-spec.ts&apos;
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:863:11)</error>
+    </testcase>
+  </testsuite>
+</testsuites>

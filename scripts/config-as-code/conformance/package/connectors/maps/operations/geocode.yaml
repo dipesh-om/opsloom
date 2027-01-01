@@ -1,0 +1,21 @@
+key: geocode
+name: Geocode
+description: null
+method: GET
+path: /geocode
+query:
+  q: "{{inputs.q}}"
+headers: {}
+body: null
+inputs:
+  - key: q
+    label: Query
+    required: true
+    type: string
+outputMapping:
+  lat: $.lat
+outputSchema: null
+successCondition: null
+errorMessage: null
+readOnly: true
+idempotent: true

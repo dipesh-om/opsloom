@@ -1,0 +1,395 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "L4 Apply a config deployment",
+    "subtitle": "wb plan, then apply: CLI, config controller, plan job, apply service and state",
+    "output": "l4-seq-apply-deployment.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "column_fit": "spread",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "participants": [
+    {
+      "id": "cli",
+      "type": "external",
+      "label": "wb CLI",
+      "sublabel": "plan.ts commands",
+      "sources": [
+        {
+          "path": "packages/cli/src/commands/plan.ts",
+          "line": 104,
+          "end_line": 111
+        },
+        {
+          "path": "packages/cli/src/commands/plan.ts",
+          "line": 90,
+          "end_line": 102
+        },
+        {
+          "path": "packages/cli/src/commands/plan.ts",
+          "line": 131,
+          "end_line": 136
+        }
+      ]
+    },
+    {
+      "id": "ctl",
+      "type": "backend",
+      "label": "Controller",
+      "sublabel": "config.controller",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/config.controller.ts",
+          "line": 119,
+          "end_line": 125
+        },
+        {
+          "path": "apps/server/src/modules/config/config.controller.ts",
+          "line": 141,
+          "end_line": 146
+        },
+        {
+          "path": "apps/server/src/modules/config/config.controller.ts",
+          "line": 164,
+          "end_line": 170
+        }
+      ]
+    },
+    {
+      "id": "plans",
+      "type": "backend",
+      "label": "Plan service",
+      "sublabel": "ConfigPlanService",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 122,
+          "end_line": 130
+        },
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 146,
+          "end_line": 162
+        },
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 343,
+          "end_line": 379
+        }
+      ]
+    },
+    {
+      "id": "consumer",
+      "type": "backend",
+      "label": "Plan consumer",
+      "sublabel": "ConfigPlanConsumer",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/plan/plan.consumer.ts",
+          "line": 16,
+          "end_line": 27
+        },
+        {
+          "path": "apps/server/src/modules/config/plan/plan.consumer.ts",
+          "line": 30,
+          "end_line": 48
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "config tables",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 142
+        },
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 179,
+          "end_line": 181
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 526,
+          "end_line": 529
+        }
+      ]
+    },
+    {
+      "id": "apply",
+      "type": "backend",
+      "label": "Apply service",
+      "sublabel": "ConfigApplyService",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 187,
+          "end_line": 228
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 464,
+          "end_line": 484
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 518,
+          "end_line": 546
+        }
+      ]
+    },
+    {
+      "id": "state",
+      "type": "backend",
+      "label": "Apply state",
+      "sublabel": "ApplyState",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/apply/apply-state.ts",
+          "line": 21,
+          "end_line": 49
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/apply-state.ts",
+          "line": 53,
+          "end_line": 106
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 180,
+      "to": 292,
+      "label": "Plan: accepted"
+    },
+    {
+      "from": 330,
+      "to": 406,
+      "label": "Plan: job"
+    },
+    {
+      "from": 444,
+      "to": 482,
+      "label": "Poll"
+    },
+    {
+      "from": 520,
+      "to": 998,
+      "label": "Apply"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "cli",
+      "to": "ctl",
+      "y": 190,
+      "label": "POST /plans (package files + environment)",
+      "variant": "emphasis",
+      "note": "Request body is built by planRequest"
+    },
+    {
+      "id": "m2",
+      "from": "ctl",
+      "to": "plans",
+      "y": 228,
+      "label": "create(plan request)",
+      "variant": "default"
+    },
+    {
+      "id": "m3",
+      "from": "plans",
+      "to": "db",
+      "y": 266,
+      "label": "insert config_plans row, status running",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m4",
+      "from": "ctl",
+      "to": "cli",
+      "y": 304,
+      "label": "202 {planId}",
+      "variant": "return"
+    },
+    {
+      "id": "m5",
+      "from": "plans",
+      "to": "consumer",
+      "y": 342,
+      "label": "job config.plan on wb_maintenance (delivery not traced)",
+      "variant": "dashed",
+      "note": "How the enqueued job reaches the handler is an explicit unknown in this diagram"
+    },
+    {
+      "id": "m6",
+      "from": "consumer",
+      "to": "plans",
+      "y": 380,
+      "label": "prepare: begin(planId) reads the running row",
+      "variant": "default"
+    },
+    {
+      "id": "m7",
+      "from": "plans",
+      "to": "db",
+      "y": 418,
+      "label": "perform: make, read-only snapshot on primary, no tx held",
+      "variant": "default"
+    },
+    {
+      "id": "m8",
+      "from": "plans",
+      "to": "db",
+      "y": 456,
+      "label": "finish: update config_plans to ready (or failed with a code)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m9",
+      "from": "cli",
+      "to": "ctl",
+      "y": 494,
+      "label": "GET plans/:id, polled until not running",
+      "variant": "default"
+    },
+    {
+      "id": "m10",
+      "from": "ctl",
+      "to": "cli",
+      "y": 532,
+      "label": "plan: changes, findings, blocked, expiry",
+      "variant": "return"
+    },
+    {
+      "id": "m11",
+      "from": "cli",
+      "to": "ctl",
+      "y": 570,
+      "label": "POST deployments {planId, accept, commit}",
+      "variant": "emphasis",
+      "note": "A second person approves the plan in the app first (POST plans/:id/approve); the CLI never approves"
+    },
+    {
+      "id": "m12",
+      "from": "ctl",
+      "to": "plans",
+      "y": 608,
+      "label": "applyPlan: re-check approval, accepted codes, environment",
+      "variant": "default"
+    },
+    {
+      "id": "m13",
+      "from": "plans",
+      "to": "apply",
+      "y": 646,
+      "label": "applyModel(parsed package, plan hashes, approver)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m14",
+      "from": "apply",
+      "to": "db",
+      "y": 684,
+      "label": "withDdl: advisory lock; plan ready to applied; recheck hashes",
+      "variant": "security"
+    },
+    {
+      "id": "m15",
+      "from": "apply",
+      "to": "state",
+      "y": 722,
+      "label": "createApplyState, load ids",
+      "variant": "default"
+    },
+    {
+      "id": "m16",
+      "from": "apply",
+      "to": "state",
+      "y": 760,
+      "label": "appliers run, deferred steps",
+      "variant": "default"
+    },
+    {
+      "id": "m17",
+      "from": "state",
+      "to": "apply",
+      "y": 798,
+      "label": "post work, webhooks, warnings",
+      "variant": "return"
+    },
+    {
+      "id": "m18",
+      "from": "apply",
+      "to": "db",
+      "y": 836,
+      "label": "insert config_deployments (applied), record objects, audit entry",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m19",
+      "from": "apply",
+      "to": "db",
+      "y": 874,
+      "label": "on failure before commit: roll back, failed deployment row",
+      "variant": "dashed",
+      "note": "Code only on the row, never a message"
+    },
+    {
+      "id": "m20",
+      "from": "apply",
+      "to": "plans",
+      "y": 912,
+      "label": "runPostCommit after commit, then result",
+      "variant": "return"
+    },
+    {
+      "id": "m21",
+      "from": "ctl",
+      "to": "cli",
+      "y": 950,
+      "label": "200 deployment id, result, warnings, webhooks",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Plan is a job",
+      "items": [
+        "POST /plans stores a running row and enqueues config.plan in one transaction, then answers 202",
+        "The CLI polls GET plans/:id until the status leaves running",
+        "A job that dies leaves the plan failed with a code"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Apply is one transaction",
+      "items": [
+        "A per-workspace advisory lock makes a second apply fail at once",
+        "The plan row moves to applied inside the same transaction, so a rollback leaves the plan usable",
+        "Post-commit work runs after the commit; a failure is recorded on the deployment"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not traced",
+      "items": [
+        "How the enqueued job is delivered to the consumer",
+        "The per-kind appliers and what ApplyState steps they queue",
+        "wb apply without --plan (POST push) is not drawn"
+      ]
+    }
+  ]
+}

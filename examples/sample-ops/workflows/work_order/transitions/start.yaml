@@ -1,0 +1,23 @@
+key: start
+name: Start
+fromStateKey: assigned
+toStateKey: in_progress
+formKey: null
+isAutomatic: false
+systemOnly: false
+priority: 0
+condition: null
+allowedRoles:
+  - technician
+checks: []
+preCalls: []
+transforms: []
+mappings: {}
+commitEffects: []
+escalateAfterHours: null
+escalationRoles: []
+fourEyes: null
+inputSchema: null
+onPrecheckFailure: null
+readAs: actor
+requireAssignee: false

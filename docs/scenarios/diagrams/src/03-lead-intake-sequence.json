@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Scenario 3 sequence: one lead POST",
+    "subtitle": "A repeat of the same body is a replay; a changed body with the same lead_ref updates the row",
+    "output": "03-lead-intake-sequence.html",
+    "locale": "en",
+    "viewBox": [
+      1080,
+      696
+    ],
+    "column_fit": "spread",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    },
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "form",
+      "type": "external",
+      "label": "Web form",
+      "sublabel": "sender",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.controller.ts",
+          "line": 31,
+          "end_line": 34,
+          "label": "POST route"
+        }
+      ]
+    },
+    {
+      "id": "ctrl",
+      "type": "backend",
+      "label": "Controller",
+      "sublabel": "WebhookController",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.controller.ts",
+          "line": 31,
+          "end_line": 62,
+          "label": "receive"
+        }
+      ]
+    },
+    {
+      "id": "svc",
+      "type": "backend",
+      "label": "Service",
+      "sublabel": "InflowWebhookService",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.service.ts",
+          "line": 98,
+          "end_line": 180,
+          "label": "receive"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.service.ts",
+          "line": 212,
+          "end_line": 300,
+          "label": "#process"
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "label": "Auth",
+      "sublabel": "webhook-auth",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook-auth.ts",
+          "line": 27,
+          "end_line": 42,
+          "label": "verify"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook-auth.ts",
+          "line": 53,
+          "end_line": 60,
+          "label": "receiptKey"
+        }
+      ]
+    },
+    {
+      "id": "up",
+      "type": "backend",
+      "label": "Upserter",
+      "sublabel": "InflowUpserter",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/upserter.ts",
+          "line": 123,
+          "end_line": 160,
+          "label": "upsertBatch start"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/upserter.ts",
+          "line": 225,
+          "end_line": 247,
+          "label": "write per row"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "leads",
+      "sublabel": "Postgres",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.service.ts",
+          "line": 245,
+          "end_line": 250,
+          "label": "load table, check key"
+        }
+      ]
+    },
+    {
+      "id": "hook",
+      "type": "backend",
+      "label": "Create hook",
+      "sublabel": "on_create",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/row-create.hook.ts",
+          "line": 55,
+          "end_line": 76,
+          "label": "hook"
+        },
+        {
+          "path": "apps/server/src/modules/rows/row-writer.ts",
+          "line": 530,
+          "end_line": 537,
+          "label": "hook call"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "from": "form",
+      "to": "ctrl",
+      "y": 166,
+      "label": "POST /v1/inflow/webhooks/:syncId",
+      "variant": "emphasis"
+    },
+    {
+      "from": "ctrl",
+      "to": "svc",
+      "y": 194,
+      "label": "receive(raw body, headers)",
+      "variant": "default"
+    },
+    {
+      "from": "svc",
+      "to": "auth",
+      "y": 222,
+      "label": "signature or x-wb-secret",
+      "variant": "security"
+    },
+    {
+      "from": "auth",
+      "to": "svc",
+      "y": 250,
+      "label": "valid, else 401",
+      "variant": "return"
+    },
+    {
+      "from": "svc",
+      "to": "db",
+      "y": 278,
+      "label": "receipt insert, key = body hash",
+      "variant": "default"
+    },
+    {
+      "from": "db",
+      "to": "svc",
+      "y": 306,
+      "label": "seen before: 202, all zeros",
+      "variant": "return"
+    },
+    {
+      "from": "svc",
+      "to": "db",
+      "y": 334,
+      "label": "check lead_ref is unique and indexed",
+      "variant": "default"
+    },
+    {
+      "from": "svc",
+      "to": "up",
+      "y": 362,
+      "label": "map records, upsertBatch",
+      "variant": "emphasis"
+    },
+    {
+      "from": "up",
+      "to": "db",
+      "y": 390,
+      "label": "look up lead_ref",
+      "variant": "default"
+    },
+    {
+      "from": "db",
+      "to": "up",
+      "y": 418,
+      "label": "none, or the stored row",
+      "variant": "return"
+    },
+    {
+      "from": "up",
+      "to": "db",
+      "y": 446,
+      "label": "insert, or update if hash differs",
+      "variant": "emphasis"
+    },
+    {
+      "from": "db",
+      "to": "hook",
+      "y": 474,
+      "label": "after insert only",
+      "variant": "default"
+    },
+    {
+      "from": "hook",
+      "to": "db",
+      "y": 502,
+      "label": "no on_create binding: no run",
+      "variant": "return"
+    },
+    {
+      "from": "up",
+      "to": "svc",
+      "y": 530,
+      "label": "counts: inserted, updated",
+      "variant": "return"
+    },
+    {
+      "from": "svc",
+      "to": "ctrl",
+      "y": 558,
+      "label": "result",
+      "variant": "return"
+    },
+    {
+      "from": "ctrl",
+      "to": "form",
+      "y": 586,
+      "label": "202 {inserted, updated, unchanged, failed}",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Why a repeat is harmless",
+      "items": [
+        "The receipt key is the body hash, so the same bytes answer 202 with zeros",
+        "A changed body with the same lead_ref is an update, not a second row"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Not drawn",
+      "items": [
+        "Errors: 401, 404, 409 sync_running, 413, 422, 429, 503",
+        "A unique clash, a bad value or a pending matchBy reference fails that row only; the rest commit",
+        "The hook only starts a run when a workflow is bound on_create to the table"
+      ]
+    }
+  ]
+}

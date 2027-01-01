@@ -1,0 +1,19 @@
+key: late_fee
+name: Late fee
+description: Days late times the daily fee
+kind: expression
+effectiveFrom: "2026-01-01"
+inputs:
+  daily_fee:
+    required: true
+    type: currency
+  days_late:
+    required: true
+    type: number
+params: {}
+output:
+  type: currency
+body:
+  "*":
+    - var: days_late
+    - var: daily_fee

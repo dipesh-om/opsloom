@@ -1,0 +1,14 @@
+grants:
+  - actions:
+      - create
+      - edit
+      - view
+    role: dispatcher
+  - actions:
+      - edit
+      - view
+    role: supervisor
+  - actions:
+      - view
+    role: viewer
+columns: []

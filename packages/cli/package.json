@@ -1,0 +1,26 @@
+{
+  "name": "@wb/cli",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "wb": "./bin/wb.mjs"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "mkdir -p ../../.test-results && node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=../../.test-results/cli.xml 'src/**/*.test.ts'",
+    "lint": "echo 'no lint for @wb/cli'"
+  },
+  "dependencies": {
+    "@wb/config-format": "*",
+    "@wb/docs-review": "*",
+    "@wb/functions": "*",
+    "@wb/logic": "*",
+    "@wb/types": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
+  }
+}

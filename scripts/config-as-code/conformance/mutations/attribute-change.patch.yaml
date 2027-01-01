@@ -1,0 +1,14 @@
+name: attribute-change
+kind: attribute
+change: change
+description: The zone attribute gets a new label
+edits:
+  - op: set
+    file: workspace/attributes.yaml
+    path: attributes[key=zone].label
+    value: Delivery zone
+expect:
+  - op: change
+    kind: attribute
+    key: zone
+    verdict: safe

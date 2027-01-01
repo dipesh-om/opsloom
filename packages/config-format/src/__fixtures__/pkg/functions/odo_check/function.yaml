@@ -1,0 +1,24 @@
+key: odo_check
+name: Odometer check
+description: The out reading must not be below the in reading
+inputSchema:
+  properties:
+    odometer_in:
+      type: number
+      x-wb-type: number
+    odometer_out:
+      type: number
+      x-wb-type: number
+  type: object
+  x-wb-type: object
+outputSchema:
+  properties:
+    ok:
+      type: boolean
+      x-wb-type: boolean
+  required:
+    - ok
+  type: object
+  x-wb-type: object
+usedBy:
+  - transition:car_handover.receive

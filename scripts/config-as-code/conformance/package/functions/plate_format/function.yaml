@@ -1,0 +1,22 @@
+key: plate_format
+name: Plate format
+description: True when a registration looks like two letters and digits
+inputSchema:
+  properties:
+    reg_no:
+      type: string
+      x-wb-type: text
+  required:
+    - reg_no
+  type: object
+  x-wb-type: object
+outputSchema:
+  properties:
+    ok:
+      type: boolean
+      x-wb-type: boolean
+  required:
+    - ok
+  type: object
+  x-wb-type: object
+usedBy: []

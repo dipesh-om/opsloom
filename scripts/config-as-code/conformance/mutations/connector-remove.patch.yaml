@@ -1,0 +1,14 @@
+name: connector-remove
+kind: connector
+change: remove
+description: The maps connector is removed with its operation
+edits:
+  - op: delete_file
+    file: connectors/maps/connector.yaml
+  - op: delete_file
+    file: connectors/maps/operations/geocode.yaml
+expect:
+  - op: remove
+    kind: connector
+    key: maps
+    verdict: safe

@@ -1,0 +1,10 @@
+key: finance
+name: Finance
+description: Invoices completed work
+permissions:
+  - ledger_read
+moduleAccess:
+  - actions:
+      - view
+    module: field_service
+    scopes: {}

@@ -1,0 +1,11 @@
+tests:
+  - expect: 0
+    input:
+      hours: 0
+      rate: 1200
+    name: no hours
+  - expect: 3600
+    input:
+      hours: 3
+      rate: 1200
+    name: three hours

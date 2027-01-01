@@ -1,0 +1,423 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "How a report definition becomes rows you can read",
+    "output": "reports.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1080,
+      520
+    ],
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "stages": [
+    {
+      "label": "Define"
+    },
+    {
+      "label": "Compile"
+    },
+    {
+      "label": "Build"
+    },
+    {
+      "label": "Store"
+    },
+    {
+      "label": "Read"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "designer",
+      "type": "frontend",
+      "label": "Designer",
+      "sublabel": "saves, then builds",
+      "stage": 0,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/reports.controller.ts",
+          "line": 96,
+          "end_line": 108,
+          "label": "PUT definition"
+        },
+        {
+          "path": "apps/server/src/modules/reports/reports.controller.ts",
+          "line": 119,
+          "end_line": 129,
+          "label": "POST build"
+        }
+      ]
+    },
+    {
+      "id": "resolve",
+      "type": "backend",
+      "label": "Resolve definition",
+      "sublabel": "keys to ids, checks",
+      "stage": 1,
+      "row": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/definition.ts",
+          "line": 100,
+          "end_line": 130,
+          "label": "resolveDefinition"
+        },
+        {
+          "path": "apps/server/src/modules/reports/definition.ts",
+          "line": 363,
+          "end_line": 371,
+          "label": "definitionHash"
+        }
+      ]
+    },
+    {
+      "id": "compile",
+      "type": "backend",
+      "label": "Compiler",
+      "sublabel": "definition to one SELECT",
+      "stage": 1,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/compiler/report-compiler.ts",
+          "line": 423,
+          "end_line": 433,
+          "label": "compile checks"
+        },
+        {
+          "path": "apps/server/src/modules/reports/compiler/report-compiler.ts",
+          "line": 476,
+          "end_line": 489,
+          "label": "group by, single statement"
+        }
+      ]
+    },
+    {
+      "id": "size",
+      "type": "security",
+      "label": "Size check",
+      "sublabel": "EXPLAIN vs row cap",
+      "stage": 1,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/report-builder.ts",
+          "line": 137,
+          "end_line": 149,
+          "label": "assertSize"
+        },
+        {
+          "path": "apps/server/src/modules/reports/reports.service.ts",
+          "line": 341,
+          "end_line": 341,
+          "label": "checked before queuing"
+        }
+      ]
+    },
+    {
+      "id": "queue",
+      "type": "messagebus",
+      "label": "build_report job",
+      "sublabel": "one refresh row",
+      "stage": 2,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/reports.service.ts",
+          "line": 342,
+          "end_line": 363,
+          "label": "refresh row, enqueue"
+        },
+        {
+          "path": "apps/server/src/modules/reports/build.consumer.ts",
+          "line": 63,
+          "end_line": 64,
+          "label": "wb_maintenance consumer"
+        }
+      ]
+    },
+    {
+      "id": "builder",
+      "type": "backend",
+      "label": "Build worker",
+      "sublabel": "prepare, perform, finish",
+      "stage": 2,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/build.consumer.ts",
+          "line": 71,
+          "end_line": 103,
+          "label": "prepare: lock, compile"
+        },
+        {
+          "path": "apps/server/src/modules/reports/build.consumer.ts",
+          "line": 105,
+          "end_line": 107,
+          "label": "perform"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-builder.ts",
+          "line": 152,
+          "end_line": 189,
+          "label": "build"
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "type": "database",
+      "label": "Report record",
+      "sublabel": "live definition, hash",
+      "stage": 3,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/report-builder.ts",
+          "line": 318,
+          "end_line": 335,
+          "label": "swap writes live_definition, ready"
+        },
+        {
+          "path": "apps/server/src/modules/reports/build.consumer.ts",
+          "line": 109,
+          "end_line": 128,
+          "label": "finish: busy, failed"
+        }
+      ]
+    },
+    {
+      "id": "built",
+      "type": "database",
+      "label": "Built table + view",
+      "sublabel": "r_key and r_key__v",
+      "stage": 3,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/report-sql.ts",
+          "line": 85,
+          "end_line": 92,
+          "label": "create with no data"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-sql.ts",
+          "line": 95,
+          "end_line": 115,
+          "label": "swap, member-only view"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-builder.ts",
+          "line": 167,
+          "end_line": 180,
+          "label": "populate under lock"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "type": "security",
+      "label": "Access check",
+      "sublabel": "grant, tables, k, scope",
+      "stage": 4,
+      "row": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/report-access.ts",
+          "line": 397,
+          "end_line": 433,
+          "label": "authorize"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-access.ts",
+          "line": 137,
+          "end_line": 146,
+          "label": "readVerdict"
+        }
+      ]
+    },
+    {
+      "id": "reader",
+      "type": "backend",
+      "label": "Report reader",
+      "sublabel": "filter, sort, roll up",
+      "stage": 4,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/report-reader.ts",
+          "line": 420,
+          "end_line": 445,
+          "label": "#prepare"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-reader.ts",
+          "line": 514,
+          "end_line": 524,
+          "label": "rows"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-reader.ts",
+          "line": 490,
+          "end_line": 506,
+          "label": "readFresh"
+        }
+      ]
+    },
+    {
+      "id": "caller",
+      "type": "frontend",
+      "label": "Reader",
+      "sublabel": "rows page or CSV",
+      "stage": 4,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/report-reader.ts",
+          "line": 514,
+          "end_line": 554,
+          "label": "rows result"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-reader.ts",
+          "line": 576,
+          "end_line": 591,
+          "label": "exportCsv"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "f1",
+      "from": "designer",
+      "to": "resolve",
+      "label": "definition",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f2",
+      "from": "resolve",
+      "to": "compile",
+      "label": "ids + hash",
+      "variant": "emphasis",
+      "labelAt": [
+        315,
+        201
+      ]
+    },
+    {
+      "id": "f3",
+      "from": "compile",
+      "to": "size",
+      "label": "SELECT text",
+      "variant": "emphasis",
+      "labelAt": [
+        315,
+        315
+      ]
+    },
+    {
+      "id": "f4",
+      "from": "size",
+      "to": "queue",
+      "label": "under cap",
+      "variant": "security"
+    },
+    {
+      "id": "f5",
+      "from": "queue",
+      "to": "builder",
+      "label": "job",
+      "variant": "emphasis",
+      "labelAt": [
+        530,
+        315
+      ]
+    },
+    {
+      "id": "f6",
+      "from": "builder",
+      "to": "built",
+      "label": "build, swap",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelAt": [
+        650,
+        405
+      ]
+    },
+    {
+      "id": "f7",
+      "from": "builder",
+      "to": "record",
+      "label": "ready or failed",
+      "variant": "dashed",
+      "channelX": 604,
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "f8",
+      "from": "record",
+      "to": "access",
+      "label": "status, live hash",
+      "variant": "dashed"
+    },
+    {
+      "id": "f9",
+      "from": "access",
+      "to": "reader",
+      "label": "verdict, scope, k",
+      "variant": "security",
+      "labelAt": [
+        960,
+        201
+      ]
+    },
+    {
+      "id": "f10",
+      "from": "built",
+      "to": "reader",
+      "label": "tenant-walled view",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f11",
+      "from": "reader",
+      "to": "caller",
+      "label": "rows",
+      "variant": "emphasis",
+      "labelAt": [
+        960,
+        315
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Order matters",
+      "items": [
+        "The size check runs before the job is queued, and again inside the job",
+        "The old data keeps serving until the swap replaces it in one transaction"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Not drawn",
+      "items": [
+        "Scheduled refresh, requeue after an override change and the diff report follow other paths",
+        "Rollups, drill-down and small-group blanking are branches inside the reader"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+name: transition-add
+kind: transition
+change: add
+description: A reopen transition in the service flow
+edits:
+  - op: create_file
+    file: workflows/service_flow/transitions/reopen.yaml
+    value:
+      key: reopen
+      name: Reopen
+      fromStateKey: done
+      toStateKey: open
+      formKey: null
+      isAutomatic: false
+      systemOnly: false
+      priority: 0
+      condition: null
+      allowedRoles:
+        - hub_manager
+      checks: []
+      preCalls: []
+      transforms: []
+      mappings: {}
+      commitEffects: []
+      escalateAfterHours: null
+      escalationRoles: []
+      fourEyes: null
+      inputSchema: null
+      onPrecheckFailure: null
+      readAs: actor
+      requireAssignee: false
+expect:
+  - op: change
+    kind: workflow
+    key: service_flow
+    fields:
+      - transitions.reopen
+    verdict: safe

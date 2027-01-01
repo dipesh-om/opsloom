@@ -1,0 +1,18 @@
+name: target-changed-outside-the-package
+code: drift
+description: the target table parkings was edited by hand after the last apply; a plan without --accept drift refuses
+seed:
+  drift:
+    - kind: table
+      key: parkings
+      changedBy: break_glass
+patch:
+  - op: set
+    file: tables/parkings/table.yaml
+    path: description
+    value: Where cars wait overnight
+expect:
+  verdict: blocks
+  code: drift
+  hint: --accept drift
+  unchanged: true

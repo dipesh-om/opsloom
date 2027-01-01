@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testsuite name="[query] filter and cursor serialization" time="0.017389" disabled="0" errors="0" tests="4" failures="1" skipped="1" hostname="wb-dev">
+		<testcase name="filters round-trip through base64url" time="0.007899" classname="test"/>
+		<testsuite name="decodeFilters &amp; &lt;limits>" time="0.005937" disabled="0" errors="0" tests="2" failures="1" skipped="0" hostname="wb-dev">
+			<testcase name="rejects more than 50 clauses" time="0.003344" classname="test" failure="Expected values to be strictly equal:1 !== 2">
+				<failure type="testCodeFailure" message="Expected values to be strictly equal:1 !== 2">
+Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
+
+1 !== 2
+
+    at TestContext.&lt;anonymous> (file:///home/dev/workflow-builder/packages/types/src/filters.test.ts:14:12) {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure'
+}
+				</failure>
+			</testcase>
+			<testcase name="rejects &amp;quot;garbage&amp;quot; and unknown ops" time="0.001123" classname="test"/>
+		</testsuite>
+		<testcase name="sort encodes as key:dir" time="0.001026" classname="test">
+			<skipped type="skipped" message="true"/>
+		</testcase>
+		<testcase name="cursor rejects a cursor from another sort" time="0.000313" classname="test">
+			<skipped type="todo" message="true"/>
+		</testcase>
+	</testsuite>
+	<testcase name="top-level check" time="0.000571" classname="test"/>
+	<!-- tests 6 -->
+	<!-- suites 2 -->
+	<!-- pass 3 -->
+	<!-- fail 1 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 1 -->
+	<!-- todo 1 -->
+	<!-- duration_ms 204.137191 -->
+</testsuites>

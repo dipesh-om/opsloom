@@ -1,0 +1,54 @@
+key: assets
+module: field_service
+name: Assets
+singularName: Asset
+description: Equipment installed at a site
+position: 2
+recordPrefix: AS
+titleColumn: serial
+data: operational
+columns:
+  - key: installed_on
+    label: Installed on
+    position: 5
+    type: date
+  - key: kind
+    label: Kind
+    options:
+      choices:
+        - label: Air conditioner
+          value: hvac
+        - label: Generator
+          value: generator
+        - label: Lift
+          value: lift
+    position: 3
+    type: single_select
+  - key: photo
+    label: Photo
+    position: 6
+    type: file
+  - key: serial
+    label: Serial
+    position: 2
+    required: true
+    type: text
+    unique: true
+  - key: site
+    label: Site
+    link:
+      onDelete: restrict
+      table: sites
+    position: 1
+    required: true
+    type: link
+  - key: tags
+    label: Tags
+    options:
+      choices:
+        - label: Under warranty
+          value: warranty
+        - label: Critical
+          value: critical
+    position: 4
+    type: multi_select

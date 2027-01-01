@@ -1,0 +1,9 @@
+key: parts_supplier
+name: Parts supplier
+description: A fictional spare-parts supplier
+baseUrl: ${PARTS_SUPPLIER_URL}
+authType: none
+authConfig: {}
+defaultHeaders:
+  Accept: application/json
+timeoutMs: 5000

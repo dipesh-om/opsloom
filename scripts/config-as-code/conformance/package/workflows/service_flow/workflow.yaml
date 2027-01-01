@@ -1,0 +1,43 @@
+format: wb.workflow
+formatVersion: 2
+workflow:
+  correlationPath: null
+  description: Service a car
+  key: service_flow
+  name: Service flow
+version:
+  inputSchema: {}
+  runVariablesSchema: {}
+  startChecks: []
+  startEffects: []
+  startFormKey: null
+states:
+  - color: null
+    key: done
+    kind: final
+    name: Done
+    position:
+      x: 240
+      "y": 0
+    waitsForSignal: false
+  - color: null
+    key: open
+    kind: initial
+    name: Open
+    position:
+      x: 0
+      "y": 0
+    waitsForSignal: false
+timers: []
+emitters: []
+bindings: []
+invokers: []
+access:
+  grants:
+    - canDesign: false
+      canPublish: false
+      canStart: true
+      canViewRuns: true
+      role: hub_manager
+      startCondition: null
+stateLocks: []

@@ -1,0 +1,11 @@
+key: crm
+name: CRM
+description: A fictional CRM
+baseUrl: ${CRM_BASE_URL}
+authType: bearer
+authConfig: {}
+secret:
+  secret: CRM_KEY
+defaultHeaders:
+  Accept: application/json
+timeoutMs: 5000

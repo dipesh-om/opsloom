@@ -1,0 +1,338 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L1 System Context",
+    "subtitle": "The platform, the people who use it and the systems around it",
+    "output": "l1-context.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "builders",
+      "type": "external",
+      "label": "Builders",
+      "sublabel": "builder app",
+      "pos": [
+        30,
+        110
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/config/env-schema.ts",
+          "line": 101,
+          "label": "BUILDER_URL"
+        }
+      ]
+    },
+    {
+      "id": "operators",
+      "type": "external",
+      "label": "Operators",
+      "sublabel": "ops app",
+      "pos": [
+        30,
+        260
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/config/env-schema.ts",
+          "line": 102,
+          "label": "OPS_URL"
+        }
+      ]
+    },
+    {
+      "id": "admins",
+      "type": "external",
+      "label": "Platform admins",
+      "sublabel": "admin app",
+      "pos": [
+        30,
+        410
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/config/env-schema.ts",
+          "line": 192,
+          "label": "ADMIN_URL"
+        }
+      ]
+    },
+    {
+      "id": "platform",
+      "type": "backend",
+      "label": "Workflow platform",
+      "sublabel": "apps/server, one NestJS process",
+      "pos": [
+        470,
+        260
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/main.ts",
+          "line": 26,
+          "end_line": 29,
+          "label": "NestFactory + listen"
+        },
+        {
+          "path": "apps/server/src/config/env-schema.ts",
+          "line": 49,
+          "label": "PORT"
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "type": "security",
+      "label": "Identity (Better Auth)",
+      "sublabel": "in-process, identity schema",
+      "pos": [
+        470,
+        60
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/identity/identity.module.ts",
+          "line": 10,
+          "end_line": 16,
+          "label": "Better Auth inside NestJS"
+        }
+      ]
+    },
+    {
+      "id": "channels",
+      "type": "external",
+      "label": "Message channels",
+      "sublabel": "SMS, WhatsApp, email",
+      "pos": [
+        830,
+        60
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/channels/channel-router.ts",
+          "line": 3,
+          "end_line": 5,
+          "label": "one sender per channel"
+        },
+        {
+          "path": "apps/server/src/config/env-schema.ts",
+          "line": 215,
+          "end_line": 220,
+          "label": "SMTP_URL, NEST_API_BASE"
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "type": "cloud",
+      "label": "Object storage",
+      "sublabel": "local disk or cloud bucket",
+      "pos": [
+        830,
+        200
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/common/storage/storage.service.ts",
+          "line": 43,
+          "label": "backend by STORAGE_BACKEND"
+        },
+        {
+          "path": "apps/server/src/config/env-schema.ts",
+          "line": 75,
+          "label": "STORAGE_BACKEND"
+        }
+      ]
+    },
+    {
+      "id": "payments",
+      "type": "external",
+      "label": "Payment providers",
+      "sublabel": "two providers, signed webhooks",
+      "pos": [
+        830,
+        340
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/install.service.ts",
+          "line": 67,
+          "end_line": 69,
+          "label": "webhook URL per connector"
+        },
+        {
+          "path": "apps/server/src/config/env-schema.ts",
+          "line": 179,
+          "end_line": 181,
+          "label": "provider API bases"
+        }
+      ]
+    },
+    {
+      "id": "connectors",
+      "type": "external",
+      "label": "Data connectors",
+      "sublabel": "REST, Google Sheets, CSV, webhooks",
+      "pos": [
+        830,
+        480
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/registry/manifests.ts",
+          "line": 22,
+          "label": "rest"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/registry/manifests.ts",
+          "line": 56,
+          "end_line": 71,
+          "label": "webhook, csv"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/connectors/google-sheets.connector.ts",
+          "line": 1
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Platform process",
+      "wraps": [
+        "platform",
+        "identity"
+      ],
+      "pad": 24
+    }
+  ],
+  "connections": [
+    {
+      "id": "builders-platform",
+      "from": "builders",
+      "to": "platform",
+      "label": "builder app",
+      "variant": "emphasis"
+    },
+    {
+      "id": "operators-platform",
+      "from": "operators",
+      "to": "platform",
+      "label": "ops app",
+      "variant": "emphasis"
+    },
+    {
+      "id": "admins-platform",
+      "from": "admins",
+      "to": "platform",
+      "label": "admin app",
+      "variant": "emphasis"
+    },
+    {
+      "id": "platform-identity",
+      "from": "platform",
+      "to": "identity",
+      "label": "sign-in, JWT",
+      "variant": "security",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "identity-channels",
+      "from": "identity",
+      "to": "channels",
+      "label": "phone OTP, mail links",
+      "variant": "dashed"
+    },
+    {
+      "id": "platform-channels",
+      "from": "platform",
+      "to": "channels",
+      "label": "notifications",
+      "variant": "dashed"
+    },
+    {
+      "id": "platform-storage",
+      "from": "platform",
+      "to": "storage",
+      "label": "signed URLs"
+    },
+    {
+      "id": "platform-payments",
+      "from": "platform",
+      "to": "payments",
+      "label": "API calls, webhooks in"
+    },
+    {
+      "id": "platform-connectors",
+      "from": "platform",
+      "to": "connectors",
+      "label": "pull and receive"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What this shows",
+      "items": [
+        "Three audiences, each with its own app, all served by one platform process",
+        "Sign-in is Better Auth inside the process; the phone OTP goes out as an SMS through the channel sender",
+        "Files are reached through signed URLs; the backend is local disk or a cloud bucket by configuration"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "Postgres and Redis are internal containers, shown in the L2 container diagram",
+        "The SMS and email providers are configuration: an SMTP URL and an SMS or WhatsApp API base"
+      ]
+    }
+  ]
+}

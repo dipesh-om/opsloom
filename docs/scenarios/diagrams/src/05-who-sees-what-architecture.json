@@ -1,0 +1,405 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Scenario 5 architecture: who sees what",
+    "subtitle": "Row scope, masked columns, unmask and explain in Sample Ops",
+    "output": "05-who-sees-what-architecture.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "grants",
+      "type": "backend",
+      "label": "access.yaml grants",
+      "sublabel": "technician: own assigned rows",
+      "pos": [
+        62,
+        60
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "examples/sample-ops/tables/work_orders/access.yaml",
+          "line": 1,
+          "end_line": 29,
+          "label": "grants and technician scope"
+        }
+      ]
+    },
+    {
+      "id": "columns",
+      "type": "backend",
+      "label": "customer_phone levels",
+      "sublabel": "masked or hidden per role; mask last 4",
+      "pos": [
+        62,
+        230
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "examples/sample-ops/tables/work_orders/access.yaml",
+          "line": 30,
+          "end_line": 45,
+          "label": "column levels"
+        },
+        {
+          "path": "examples/sample-ops/tables/work_orders/table.yaml",
+          "line": 63,
+          "end_line": 66,
+          "label": "mask kind last, n 4"
+        }
+      ]
+    },
+    {
+      "id": "roles",
+      "type": "backend",
+      "label": "supervisor role",
+      "sublabel": "unmask_data permission",
+      "pos": [
+        62,
+        400
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "examples/sample-ops/workspace/roles/supervisor.yaml",
+          "line": 1,
+          "end_line": 7,
+          "label": "unmask_data"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "type": "security",
+      "label": "AccessService",
+      "sublabel": "actions, row predicate, masks",
+      "pos": [
+        359,
+        60
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/access.service.ts",
+          "line": 167,
+          "end_line": 200,
+          "label": "effectiveAccess and effectiveAccessIn"
+        },
+        {
+          "path": "apps/server/src/modules/access/access.service.ts",
+          "line": 404,
+          "end_line": 434,
+          "label": "row predicates and masked columns"
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "type": "security",
+      "label": "Row scope",
+      "sublabel": "compileScope to SQL; evalScope is the reference",
+      "pos": [
+        359,
+        230
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/access.service.ts",
+          "line": 410,
+          "end_line": 413,
+          "label": "compileScope and bindActor per grant"
+        },
+        {
+          "path": "apps/server/src/modules/access/scope/evaluate.ts",
+          "line": 199,
+          "end_line": 211,
+          "label": "evalScope semantics"
+        }
+      ]
+    },
+    {
+      "id": "masks",
+      "type": "security",
+      "label": "masksForRows",
+      "sublabel": "masks left after the row's state locks",
+      "pos": [
+        359,
+        400
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/row-masks.ts",
+          "line": 78,
+          "end_line": 108,
+          "label": "masksForRows"
+        }
+      ]
+    },
+    {
+      "id": "rows",
+      "type": "backend",
+      "label": "Row read",
+      "sublabel": "get(): row filter, masks, state locks",
+      "pos": [
+        656,
+        60
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/rows.service.ts",
+          "line": 29,
+          "end_line": 53,
+          "label": "RowsService.get with masks"
+        }
+      ]
+    },
+    {
+      "id": "unmask",
+      "type": "security",
+      "label": "UnmaskService",
+      "sublabel": "one cell, reason, audit first",
+      "pos": [
+        656,
+        230
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/unmask.service.ts",
+          "line": 98,
+          "end_line": 132,
+          "label": "resolve: view, row scope, mask, permission"
+        },
+        {
+          "path": "apps/server/src/modules/rows/unmask.service.ts",
+          "line": 134,
+          "end_line": 177,
+          "label": "unmask"
+        },
+        {
+          "path": "apps/server/src/modules/rows/unmask.controller.ts",
+          "line": 20,
+          "end_line": 40,
+          "label": "reveal route"
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "type": "security",
+      "label": "ExplainService",
+      "sublabel": "manage_access: why this subject sees this",
+      "pos": [
+        656,
+        400
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/explain.controller.ts",
+          "line": 20,
+          "end_line": 27,
+          "label": "explain route"
+        },
+        {
+          "path": "apps/server/src/modules/access/explain.service.ts",
+          "line": 79,
+          "end_line": 107,
+          "label": "explain"
+        },
+        {
+          "path": "apps/server/src/modules/access/explain.service.ts",
+          "line": 225,
+          "end_line": 252,
+          "label": "column reasons"
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "type": "database",
+      "label": "audit_log",
+      "sublabel": "data.unmask and data.unmask_denied",
+      "pos": [
+        953,
+        230
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/audit.service.ts",
+          "line": 54,
+          "end_line": 68,
+          "label": "writeAuditEntry"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Sample Ops package (examples/sample-ops)",
+      "wraps": [
+        "grants",
+        "columns",
+        "roles"
+      ],
+      "pad": 22
+    },
+    {
+      "kind": "region",
+      "label": "apps/server",
+      "wraps": [
+        "access",
+        "scope",
+        "masks",
+        "rows",
+        "unmask",
+        "explain",
+        "audit"
+      ],
+      "pad": 22
+    }
+  ],
+  "connections": [
+    {
+      "id": "grants-access",
+      "from": "grants",
+      "to": "access",
+      "label": "grants, scopes",
+      "variant": "dashed"
+    },
+    {
+      "id": "columns-access",
+      "from": "columns",
+      "to": "access",
+      "label": "column levels",
+      "variant": "dashed"
+    },
+    {
+      "id": "access-scope",
+      "from": "access",
+      "to": "scope",
+      "label": "each grant's scope",
+      "variant": "default"
+    },
+    {
+      "id": "access-rows",
+      "from": "access",
+      "to": "rows",
+      "label": "predicate, masks",
+      "variant": "emphasis"
+    },
+    {
+      "id": "access-masks",
+      "from": "access",
+      "to": "masks",
+      "label": "maskedColumns",
+      "variant": "default"
+    },
+    {
+      "id": "masks-rows",
+      "from": "masks",
+      "to": "rows",
+      "label": "masks to render",
+      "variant": "emphasis"
+    },
+    {
+      "id": "roles-unmask",
+      "from": "roles",
+      "to": "unmask",
+      "label": "unmask_data",
+      "variant": "dashed"
+    },
+    {
+      "id": "access-unmask",
+      "from": "access",
+      "to": "unmask",
+      "label": "effectiveAccessIn",
+      "variant": "default"
+    },
+    {
+      "id": "unmask-masks",
+      "from": "unmask",
+      "to": "masks",
+      "label": "same masks check",
+      "variant": "default"
+    },
+    {
+      "id": "unmask-audit",
+      "from": "unmask",
+      "to": "audit",
+      "label": "data.unmask",
+      "variant": "emphasis"
+    },
+    {
+      "id": "access-explain",
+      "from": "access",
+      "to": "explain",
+      "label": "accessFor(subject)",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "One resolver, several readers",
+      "items": [
+        "AccessService turns the grants into a row predicate and a set of masked columns; the row read, unmask and explain all start from it.",
+        "A technician's view scope compares the work order's technician member to the actor id, so it filters by assignment."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Unknowns and limits",
+      "items": [
+        "The technician role file says 'own region', but the work_orders scope in access.yaml is by assigned technician; a region scope is on sites, not drawn here.",
+        "No Sample Ops role holds manage_access, so who may call explain is an owner decision outside the package.",
+        "How compileScope builds the SQL (scope/ directory) was not read."
+      ]
+    }
+  ]
+}

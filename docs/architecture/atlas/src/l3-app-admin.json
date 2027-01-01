@@ -1,0 +1,530 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Admin app",
+    "subtitle": "Route groups, data access, auth and the /v1/platform areas the console calls",
+    "output": "l3-app-admin.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "proxy",
+      "type": "security",
+      "label": "proxy.ts",
+      "sublabel": "session cookie gate",
+      "pos": [
+        60,
+        40
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/admin/src/proxy.ts",
+          "line": 6,
+          "end_line": 8,
+          "label": "authProxy with PUBLIC_PATHS"
+        },
+        {
+          "path": "apps/admin/src/lib/public-paths.ts",
+          "line": 2,
+          "label": "/login /auth /api/auth"
+        },
+        {
+          "path": "packages/core/src/auth/proxy.ts",
+          "line": 16
+        }
+      ]
+    },
+    {
+      "id": "auth-routes",
+      "type": "frontend",
+      "label": "Auth pages and routes",
+      "sublabel": "login, auth/*, update-password, no-access",
+      "pos": [
+        60,
+        170
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/admin/src/app/login/page.tsx",
+          "line": 7,
+          "label": "LoginPage"
+        },
+        {
+          "path": "apps/admin/src/app/auth/callback/route.ts",
+          "line": 4,
+          "label": "GET handleAuthCallback"
+        },
+        {
+          "path": "apps/admin/src/app/auth/update-password/page.tsx",
+          "line": 12,
+          "label": "UpdatePasswordPage"
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "type": "security",
+      "label": "Console gate",
+      "sublabel": "(console)/layout.tsx, requirePlatform",
+      "pos": [
+        380,
+        170
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/admin/src/app/(console)/layout.tsx",
+          "line": 14,
+          "end_line": 16,
+          "label": "requireUser then requirePlatform"
+        },
+        {
+          "path": "apps/admin/src/lib/platform.ts",
+          "line": 20,
+          "end_line": 24,
+          "label": "role and view_platform else /no-access"
+        },
+        {
+          "path": "apps/admin/src/lib/platform.ts",
+          "line": 8,
+          "end_line": 11,
+          "label": "GET /v1/platform/me"
+        }
+      ]
+    },
+    {
+      "id": "overview",
+      "type": "frontend",
+      "label": "Overview and system",
+      "sublabel": "(console)/page.tsx, system",
+      "pos": [
+        380,
+        300
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/admin/src/app/(console)/page.tsx",
+          "line": 13
+        },
+        {
+          "path": "apps/admin/src/app/(console)/system/page.tsx",
+          "line": 12
+        },
+        {
+          "path": "apps/admin/src/components/health-panel.tsx",
+          "line": 38
+        }
+      ]
+    },
+    {
+      "id": "workspaces",
+      "type": "frontend",
+      "label": "Workspaces",
+      "sublabel": "list, new, [id] detail, quotas, usage, break-glass",
+      "pos": [
+        60,
+        300
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/admin/src/app/(console)/workspaces/page.tsx"
+        },
+        {
+          "path": "apps/admin/src/app/(console)/workspaces/new/page.tsx"
+        },
+        {
+          "path": "apps/admin/src/app/(console)/workspaces/[id]/page.tsx",
+          "line": 14
+        }
+      ]
+    },
+    {
+      "id": "jobs",
+      "type": "frontend",
+      "label": "Jobs",
+      "sublabel": "jobs, outbox, dlq",
+      "pos": [
+        380,
+        430
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/admin/src/app/(console)/jobs/page.tsx",
+          "line": 17
+        },
+        {
+          "path": "apps/admin/src/app/(console)/jobs/outbox/page.tsx"
+        },
+        {
+          "path": "apps/admin/src/app/(console)/jobs/dlq/page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "staff",
+      "type": "frontend",
+      "label": "Staff and records",
+      "sublabel": "members, access-grants, audit, db-roles, limits",
+      "pos": [
+        60,
+        430
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/admin/src/app/(console)/members/page.tsx",
+          "line": 13
+        },
+        {
+          "path": "apps/admin/src/app/(console)/access-grants/page.tsx"
+        },
+        {
+          "path": "apps/admin/src/app/(console)/audit/page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "hooks",
+      "type": "backend",
+      "label": "Client data access",
+      "sublabel": "lib/ helpers and platform.get/post in components",
+      "pos": [
+        700,
+        300
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/admin/src/components/audit-table.tsx",
+          "line": 54
+        },
+        {
+          "path": "apps/admin/src/components/limits-view.tsx",
+          "line": 42
+        },
+        {
+          "path": "apps/admin/src/lib/jobs.ts",
+          "line": 14,
+          "label": "jobFiltersToQuery"
+        }
+      ]
+    },
+    {
+      "id": "provider",
+      "type": "frontend",
+      "label": "Platform provider",
+      "sublabel": "root layout, client 'admin'",
+      "pos": [
+        700,
+        170
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/admin/src/components/platform-provider.tsx",
+          "line": 18,
+          "end_line": 25,
+          "label": "createPlatformClient, no realtime"
+        },
+        {
+          "path": "apps/admin/src/app/layout.tsx",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "id": "corelib",
+      "type": "backend",
+      "label": "@wb/core",
+      "sublabel": "platformServer, platform client, auth routes, shell",
+      "pos": [
+        700,
+        40
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/core/src/platform/server.ts",
+          "line": 22
+        },
+        {
+          "path": "packages/core/src/platform/client.ts",
+          "line": 208
+        },
+        {
+          "path": "packages/core/src/server/auth-routes.ts"
+        }
+      ]
+    },
+    {
+      "id": "rewrite",
+      "type": "security",
+      "label": "/api/auth rewrite",
+      "sublabel": "next.config.ts, first-party cookie",
+      "pos": [
+        1030,
+        40
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/admin/next.config.ts",
+          "line": 44,
+          "end_line": 46,
+          "label": "/api/auth/:path* to /v1/auth/:path*"
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "type": "security",
+      "label": "Identity",
+      "sublabel": "/v1/auth",
+      "pos": [
+        1380,
+        40
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/app.module.ts",
+          "line": 81,
+          "label": "IdentityModule"
+        }
+      ]
+    },
+    {
+      "id": "v1",
+      "type": "backend",
+      "label": "/v1/platform areas",
+      "sublabel": "workspaces, jobs, outbox, dlq, system, audit, db-roles",
+      "pos": [
+        1030,
+        300
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/app.module.ts",
+          "line": 54,
+          "end_line": 118,
+          "label": "domain modules"
+        },
+        {
+          "path": "apps/admin/src/components/workspace-actions.tsx",
+          "line": 35
+        },
+        {
+          "path": "apps/admin/src/components/db-roles-table.tsx",
+          "line": 77
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "apps/admin (Next.js, src/app)",
+      "wraps": [
+        "gate",
+        "overview",
+        "workspaces",
+        "jobs",
+        "staff",
+        "auth-routes"
+      ],
+      "pad": 26
+    },
+    {
+      "kind": "region",
+      "label": "apps/server (NestJS)",
+      "wraps": [
+        "identity",
+        "v1"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "proxy-auth-routes",
+      "from": "proxy",
+      "to": "auth-routes",
+      "label": "public paths pass",
+      "variant": "dashed"
+    },
+    {
+      "id": "proxy-gate",
+      "from": "proxy",
+      "to": "gate",
+      "label": "cookie present"
+    },
+    {
+      "id": "auth-routes-corelib",
+      "from": "auth-routes",
+      "to": "corelib",
+      "label": "callback, signOut",
+      "variant": "security"
+    },
+    {
+      "id": "gate-corelib",
+      "from": "gate",
+      "to": "corelib",
+      "label": "requireUser, platformServer",
+      "variant": "security"
+    },
+    {
+      "id": "gate-overview",
+      "from": "gate",
+      "to": "overview",
+      "label": "children"
+    },
+    {
+      "id": "gate-workspaces",
+      "from": "gate",
+      "to": "workspaces",
+      "label": "children"
+    },
+    {
+      "id": "gate-jobs",
+      "from": "gate",
+      "to": "jobs",
+      "label": "children"
+    },
+    {
+      "id": "gate-staff",
+      "from": "gate",
+      "to": "staff",
+      "label": "children"
+    },
+    {
+      "id": "overview-hooks",
+      "from": "overview",
+      "to": "hooks",
+      "label": "react-query"
+    },
+    {
+      "id": "workspaces-hooks",
+      "from": "workspaces",
+      "to": "hooks",
+      "label": "react-query"
+    },
+    {
+      "id": "jobs-hooks",
+      "from": "jobs",
+      "to": "hooks",
+      "label": "react-query"
+    },
+    {
+      "id": "staff-hooks",
+      "from": "staff",
+      "to": "hooks",
+      "label": "react-query"
+    },
+    {
+      "id": "hooks-provider",
+      "from": "hooks",
+      "to": "provider",
+      "label": "usePlatform"
+    },
+    {
+      "id": "provider-v1",
+      "from": "provider",
+      "to": "v1",
+      "label": "bearer token, /v1/platform",
+      "variant": "emphasis"
+    },
+    {
+      "id": "corelib-v1",
+      "from": "corelib",
+      "to": "v1",
+      "label": "SSR reads: me, system, jobs",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rewrite-identity",
+      "from": "rewrite",
+      "to": "identity",
+      "label": "/v1/auth",
+      "variant": "security"
+    },
+    {
+      "id": "auth-routes-rewrite",
+      "from": "auth-routes",
+      "to": "rewrite",
+      "label": "sign in from the browser",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Admin console",
+      "items": [
+        "proxy.ts gates on the session cookie; the console layout then asks GET /v1/platform/me and sends anyone without a platform role to /no-access",
+        "Every console page that reads on the server calls requirePlatform again, because a layout is not re-run on client navigation",
+        "Mutations (suspend, quotas, break-glass, retries, role changes) carry a reason and are re-checked by the server"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "The admin app has no realtime client: lists refresh by polling and invalidation",
+        "Server module internals: see the L3 diagrams per server module"
+      ]
+    }
+  ]
+}

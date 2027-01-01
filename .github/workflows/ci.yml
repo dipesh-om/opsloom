@@ -1,0 +1,54 @@
+name: ci
+# Lint, typecheck and unit tests on every pull request and every push to main. GitHub-hosted runners only, no secrets, read-only token.
+# The server integration, database and browser suites need a full stack and are not part of this workflow.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # three server specs talk to a real Redis at WB_TEST_REDIS_PORT
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      WB_TEST_REDIS_PORT: '6379'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      # package tests, then the script tests that work without the maintainers' private CI and server files (scripts/run-script-tests.mjs)
+      # scripts/ui-audit/detect.test.mjs launches chromium and, with CI set, fails when it is missing
+      - run: npx playwright install --with-deps chromium
+      - run: npx turbo run test
+      - run: node scripts/run-script-tests.mjs

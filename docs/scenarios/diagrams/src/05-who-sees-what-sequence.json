@@ -1,0 +1,258 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Scenario 5 sequence: unmask and explain",
+    "subtitle": "A supervisor reveals a customer phone with an audit entry, then an owner asks why a role sees what it sees",
+    "output": "05-who-sees-what-sequence.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "bdc7f4e37c08e9a804d5a0341dba9ebe61d5584f"
+    },
+    "viewBox": [
+      1080,
+      668
+    ],
+    "column_fit": "spread"
+  },
+  "participants": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "Caller",
+      "sublabel": "supervisor or owner",
+      "sources": [
+        {
+          "path": "examples/sample-ops/workspace/roles/supervisor.yaml",
+          "line": 1,
+          "end_line": 7,
+          "label": "supervisor role"
+        }
+      ]
+    },
+    {
+      "id": "ctrl",
+      "type": "backend",
+      "label": "Controller",
+      "sublabel": "UnmaskController",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/unmask.controller.ts",
+          "line": 20,
+          "end_line": 40,
+          "label": "reveal"
+        }
+      ]
+    },
+    {
+      "id": "svc",
+      "type": "security",
+      "label": "Unmask",
+      "sublabel": "UnmaskService",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/unmask.service.ts",
+          "line": 134,
+          "end_line": 177,
+          "label": "unmask"
+        },
+        {
+          "path": "apps/server/src/modules/rows/unmask.service.ts",
+          "line": 98,
+          "end_line": 132,
+          "label": "resolve"
+        },
+        {
+          "path": "apps/server/src/modules/rows/unmask.service.ts",
+          "line": 199,
+          "end_line": 208,
+          "label": "recordDenial"
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "type": "database",
+      "label": "audit_log",
+      "sublabel": "audit rows",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/audit.service.ts",
+          "line": 54,
+          "end_line": 68,
+          "label": "writeAuditEntry"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "type": "security",
+      "label": "Access",
+      "sublabel": "AccessService",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/access.service.ts",
+          "line": 194,
+          "end_line": 196,
+          "label": "effectiveAccessIn"
+        },
+        {
+          "path": "apps/server/src/modules/access/access.service.ts",
+          "line": 225,
+          "end_line": 232,
+          "label": "accessFor"
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "type": "backend",
+      "label": "Explain",
+      "sublabel": "ExplainService",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/access/explain.controller.ts",
+          "line": 20,
+          "end_line": 27,
+          "label": "explain route"
+        },
+        {
+          "path": "apps/server/src/modules/access/explain.service.ts",
+          "line": 79,
+          "end_line": 107,
+          "label": "explain"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "from": "user",
+      "to": "ctrl",
+      "y": 166,
+      "label": "POST .../unmask {reason}",
+      "variant": "emphasis"
+    },
+    {
+      "from": "ctrl",
+      "to": "svc",
+      "y": 194,
+      "label": "unmask(table, row, key, reason)",
+      "variant": "emphasis"
+    },
+    {
+      "from": "svc",
+      "to": "access",
+      "y": 222,
+      "label": "effectiveAccessIn(actor)",
+      "variant": "security"
+    },
+    {
+      "from": "access",
+      "to": "svc",
+      "y": 250,
+      "label": "view, row scope, mask",
+      "variant": "return"
+    },
+    {
+      "from": "svc",
+      "to": "audit",
+      "y": 278,
+      "label": "re-check, then data.unmask",
+      "variant": "security"
+    },
+    {
+      "from": "audit",
+      "to": "svc",
+      "y": 306,
+      "label": "inserted, or rolled back",
+      "variant": "return"
+    },
+    {
+      "from": "svc",
+      "to": "ctrl",
+      "y": 334,
+      "label": "{ value }",
+      "variant": "return"
+    },
+    {
+      "from": "ctrl",
+      "to": "user",
+      "y": 362,
+      "label": "200 no-store",
+      "variant": "return"
+    },
+    {
+      "from": "svc",
+      "to": "audit",
+      "y": 390,
+      "label": "refused: data.unmask_denied",
+      "variant": "security"
+    },
+    {
+      "from": "svc",
+      "to": "ctrl",
+      "y": 418,
+      "label": "refusal cause",
+      "variant": "return"
+    },
+    {
+      "from": "ctrl",
+      "to": "user",
+      "y": 446,
+      "label": "error (Retry-After)",
+      "variant": "return"
+    },
+    {
+      "from": "user",
+      "to": "explain",
+      "y": 474,
+      "label": "POST explain {as, rowId}",
+      "variant": "emphasis"
+    },
+    {
+      "from": "explain",
+      "to": "access",
+      "y": 502,
+      "label": "accessFor(subject)",
+      "variant": "security"
+    },
+    {
+      "from": "access",
+      "to": "explain",
+      "y": 530,
+      "label": "actions, columns, masks",
+      "variant": "return"
+    },
+    {
+      "from": "explain",
+      "to": "user",
+      "y": 558,
+      "label": "access + reasons",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Audit first",
+      "items": [
+        "The reveal is returned only after the data.unmask entry is written in the same transaction; the reason is 10 to 500 characters and must not contain the value.",
+        "Limits per user are 30 an hour and 200 a day, and 1000 a day per workspace."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Not drawn",
+      "items": [
+        "The second-factor check and the pass-one limit buckets in detail.",
+        "Which roles may call explain: no Sample Ops role holds manage_access.",
+        "The masked read of the work order itself (see the architecture diagram)."
+      ]
+    }
+  ]
+}

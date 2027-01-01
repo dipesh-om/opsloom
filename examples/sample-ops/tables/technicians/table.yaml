@@ -1,0 +1,44 @@
+key: technicians
+module: field_service
+name: Technicians
+singularName: Technician
+description: Field staff
+position: 3
+recordPrefix: TC
+titleColumn: name
+data: operational
+columns:
+  - key: email
+    label: E-mail
+    position: 2
+    type: email
+  - key: member
+    label: Member
+    position: 5
+    type: member
+  - key: name
+    label: Name
+    position: 1
+    required: true
+    type: text
+  - key: phone
+    label: Phone
+    mask:
+      kind: last
+      "n": 4
+    position: 3
+    type: phone
+  - key: region
+    label: Region
+    options:
+      choices:
+        - label: North
+          value: north
+        - label: South
+          value: south
+        - label: East
+          value: east
+        - label: West
+          value: west
+    position: 4
+    type: single_select

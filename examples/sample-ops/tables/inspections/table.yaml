@@ -1,0 +1,78 @@
+key: inspections
+module: field_service
+name: Inspections
+singularName: Inspection
+description: A site visit check of an asset
+position: 5
+recordPrefix: IN
+titleColumn: label
+data: operational
+settings:
+  relatedViews:
+    - key: journey
+      label: Journey
+      placements:
+        - step_form
+        - tab
+      source:
+        kind: step
+        statusColumn: status
+columns:
+  - key: asset
+    label: Asset
+    link:
+      onDelete: restrict
+      table: assets
+    position: 2
+    required: true
+    type: link
+  - key: checklist
+    label: Checklist
+    options:
+      checklist:
+        groups:
+          - id: unit
+            shots:
+              - id: front
+                label: Front
+              - id: nameplate
+                label: Nameplate
+                max: 2
+                min: 1
+            title: Unit
+            verdict: true
+    position: 4
+    type: photo_checklist
+  - key: gps
+    label: GPS
+    position: 5
+    type: location
+  - key: inspected_at
+    label: Inspected
+    position: 3
+    type: datetime
+  - key: label
+    label: Label
+    position: 1
+    required: true
+    type: text
+  - key: ocr_text
+    label: Nameplate text (OCR)
+    position: 6
+    type: long_text
+  - key: status
+    label: Status
+    options:
+      choices:
+        - color: "#64748b"
+          label: Draft
+          value: draft
+        - color: "#d97706"
+          label: Submitted
+          value: submitted
+        - color: "#16a34a"
+          label: Approved
+          value: approved
+    position: 7
+    statusWorkflow: inspection
+    type: status

@@ -1,0 +1,370 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "What the payments reconcile job does",
+    "output": "ledger-reconcile.html",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    },
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "tick",
+      "label": "Every 5 minutes"
+    },
+    {
+      "id": "job",
+      "label": "One job per connector"
+    },
+    {
+      "id": "out",
+      "label": "Parts and outcomes"
+    }
+  ],
+  "mainPath": [
+    "claim",
+    "lookup",
+    "decide",
+    "apply"
+  ],
+  "nodes": [
+    {
+      "id": "sched",
+      "lane": "tick",
+      "col": 0,
+      "type": "external",
+      "label": "Scheduler",
+      "sublabel": "wb_payments_reconcile",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/system-schedulers.ts",
+          "line": 45,
+          "label": "every 5 minutes"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "pick",
+      "lane": "tick",
+      "col": 1,
+      "type": "database",
+      "label": "Pick due connectors",
+      "sublabel": "by age and attempts",
+      "sources": [
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 8217,
+          "end_line": 8297,
+          "label": "enqueue_payment_reconcile"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "queue",
+      "lane": "tick",
+      "col": 2,
+      "type": "messagebus",
+      "label": "Job queued",
+      "sublabel": "once per 5 minutes",
+      "sources": [
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 8289,
+          "end_line": 8293,
+          "label": "enqueue once"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "claim",
+      "lane": "job",
+      "col": 0,
+      "type": "database",
+      "label": "Claim rows",
+      "sublabel": "under a lease",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/reconcile.job.ts",
+          "line": 103,
+          "end_line": 198,
+          "label": "prepare"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/reconcile.constants.ts",
+          "line": 12,
+          "end_line": 14,
+          "label": "batch and lease"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "lookup",
+      "lane": "job",
+      "col": 1,
+      "type": "cloud",
+      "label": "Ask the provider",
+      "sublabel": "read only",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/reconcile.job.ts",
+          "line": 211,
+          "end_line": 264,
+          "label": "lookups, requireReadOnly"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "decide",
+      "lane": "job",
+      "col": 2,
+      "type": "backend",
+      "label": "Decide per row",
+      "sublabel": "own savepoint",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/reconcile.logic.ts",
+          "line": 77,
+          "end_line": 96,
+          "label": "decide"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/reconcile.job.ts",
+          "line": 277,
+          "end_line": 289,
+          "label": "wb_reconcile_row"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "refunds",
+      "lane": "out",
+      "col": 0,
+      "type": "backend",
+      "label": "Refunds",
+      "sublabel": "settle or reverse",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/refund-reconcile.logic.ts",
+          "line": 18,
+          "end_line": 23,
+          "label": "what a refund needs"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/refund-reconcile.ts",
+          "line": 170,
+          "end_line": 210,
+          "label": "applyRow"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "backfill",
+      "lane": "out",
+      "col": 1,
+      "type": "backend",
+      "label": "Backfill",
+      "sublabel": "paid, never posted",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/ledger-backfill.ts",
+          "line": 155,
+          "end_line": 220,
+          "label": "post the captures once"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "apply",
+      "lane": "out",
+      "col": 2,
+      "type": "backend",
+      "label": "Apply state",
+      "sublabel": "adopt, expire, status",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/reconcile.job.ts",
+          "line": 369,
+          "end_line": 391,
+          "label": "adopt a found link"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/reconcile.job.ts",
+          "line": 398,
+          "label": "PaymentStatusApplier"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/reconcile.logic.ts",
+          "line": 93,
+          "end_line": 95,
+          "label": "expire a late link"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "retry",
+      "lane": "out",
+      "col": 3,
+      "type": "security",
+      "label": "Back off",
+      "sublabel": "then give up",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/reconcile.constants.ts",
+          "line": 9,
+          "label": "10 attempts"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/reconcile.constants.ts",
+          "line": 18,
+          "end_line": 25,
+          "label": "backoff"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/reconcile.job.ts",
+          "line": 334,
+          "label": "one give-up event"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "none",
+      "lane": "out",
+      "col": 4,
+      "type": "security",
+      "label": "Error",
+      "sublabel": "no such link",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/reconcile.job.ts",
+          "line": 357,
+          "end_line": 364,
+          "label": "definitive none"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/reconcile.logic.ts",
+          "line": 86,
+          "label": "only a creating request"
+        }
+      ],
+      "width": 124
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "sched",
+      "to": "pick",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e2",
+      "from": "pick",
+      "to": "queue",
+      "label": "due",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "queue",
+      "to": "claim",
+      "role": "main",
+      "variant": "emphasis",
+      "toSide": "top"
+    },
+    {
+      "id": "e4",
+      "from": "claim",
+      "to": "lookup",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e5",
+      "from": "lookup",
+      "to": "decide",
+      "label": "found",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e6",
+      "from": "decide",
+      "to": "apply",
+      "label": "apply",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e7",
+      "from": "claim",
+      "to": "refunds",
+      "label": "refund rows",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "id": "e8",
+      "from": "claim",
+      "to": "backfill",
+      "label": "paid rows",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "id": "e9",
+      "from": "decide",
+      "to": "retry",
+      "label": "told nothing",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "id": "e10",
+      "from": "decide",
+      "to": "none",
+      "label": "provider has none",
+      "role": "branch",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Read only",
+      "items": [
+        "Lookups never write to the provider, and a result is applied by the same code as a webhook."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Never re-creates",
+      "items": [
+        "A request the provider has no record of becomes error. A link found at the provider is adopted."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "One bad row is alone",
+      "items": [
+        "Each row has its own savepoint, and failed lookups back off up to 10 attempts."
+      ]
+    }
+  ]
+}

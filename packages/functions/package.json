@@ -1,0 +1,25 @@
+{
+  "name": "@wb/functions",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./browser": "./src/hosts/browser.ts",
+    "./node": "./src/hosts/node.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "mkdir -p ../../.test-results && node --test --test-concurrency=1 --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=../../.test-results/functions.xml 'src/**/*.test.ts'",
+    "lint": "echo 'no lint for @wb/functions'"
+  },
+  "dependencies": {
+    "@wb/types": "*",
+    "quickjs-emscripten": "^0.32.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,36 @@
+name: operation-add
+kind: operation
+change: add
+description: A reverse-geocode operation on maps
+edits:
+  - op: create_file
+    file: connectors/maps/operations/reverse.yaml
+    value:
+      key: reverse
+      name: Reverse geocode
+      description: null
+      method: GET
+      path: /reverse
+      query:
+        lat: "{{inputs.lat}}"
+      headers: {}
+      body: null
+      inputs:
+        - key: lat
+          label: Latitude
+          required: true
+          type: number
+      outputMapping:
+        place: $.place
+      outputSchema: null
+      successCondition: null
+      errorMessage: null
+      readOnly: true
+      idempotent: true
+expect:
+  - op: change
+    kind: connector
+    key: maps
+    fields:
+      - operations.reverse
+    verdict: safe

@@ -1,0 +1,331 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "L4 Firing a transition",
+    "subtitle": "A fire_transition job from request to one commit, then post-commit work and the outbox relay",
+    "output": "l4-seq-fire-transition.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "column_fit": "spread",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "participants": [
+    {
+      "id": "runner",
+      "type": "backend",
+      "label": "Job runner",
+      "sublabel": "three-phase",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/fire-transition.handler.ts",
+          "line": 53,
+          "end_line": 55,
+          "label": "registers fire_transition"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/fire-transition.handler.ts",
+          "line": 57,
+          "end_line": 57,
+          "label": "prepare"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/fire-transition.handler.ts",
+          "line": 112,
+          "end_line": 116,
+          "label": "finish"
+        }
+      ]
+    },
+    {
+      "id": "handler",
+      "type": "backend",
+      "label": "Fire handler",
+      "sublabel": "prepare, perform",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/fire-transition.handler.ts",
+          "line": 57,
+          "end_line": 90,
+          "label": "prepare validates payload"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/fire-transition.handler.ts",
+          "line": 93,
+          "end_line": 110,
+          "label": "perform calls fire, no tx"
+        }
+      ]
+    },
+    {
+      "id": "pipeline",
+      "type": "backend",
+      "label": "Pipeline",
+      "sublabel": "fire, after-commit",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.service.ts",
+          "line": 263,
+          "end_line": 326,
+          "label": "fire, retry loop, commit call"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.service.ts",
+          "line": 339,
+          "end_line": 349,
+          "label": "after-commit work"
+        },
+        {
+          "path": "apps/server/src/common/post-commit.ts",
+          "line": 9,
+          "end_line": 33,
+          "label": "shared helper; not called on this path"
+        }
+      ]
+    },
+    {
+      "id": "commit",
+      "type": "backend",
+      "label": "commitStage",
+      "sublabel": "stage 5, one tx",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/stages/commit.stage.ts",
+          "line": 111,
+          "end_line": 123,
+          "label": "opens tenant or worker tx"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/stages/commit.stage.ts",
+          "line": 125,
+          "end_line": 157,
+          "label": "bind, job lock, replay"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/stages/commit.stage.ts",
+          "line": 232,
+          "end_line": 315,
+          "label": "row write, move, audit, job result"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "run, history, jobs",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/stages/commit.stage.ts",
+          "line": 206,
+          "end_line": 213,
+          "label": "workflow_runs locked"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-move.ts",
+          "line": 134,
+          "end_line": 182,
+          "label": "applyMove updates and hooks"
+        },
+        {
+          "path": "apps/server/src/modules/engine/automation/outbox.ts",
+          "line": 88,
+          "end_line": 100,
+          "label": "events inserted in the tx"
+        }
+      ]
+    },
+    {
+      "id": "relay",
+      "type": "backend",
+      "label": "OutboxRelay",
+      "sublabel": "worker-mode loop",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/outbox-relay.ts",
+          "line": 43,
+          "end_line": 48,
+          "label": "starts only in worker mode"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/outbox-relay.ts",
+          "line": 97,
+          "end_line": 111,
+          "label": "LISTEN wb_outbox plus poll"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/outbox-relay.ts",
+          "line": 133,
+          "end_line": 154,
+          "label": "claim, addBulk, mark dispatched"
+        }
+      ]
+    },
+    {
+      "id": "bull",
+      "type": "messagebus",
+      "label": "BullMQ",
+      "sublabel": "Redis queues",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/outbox-relay.ts",
+          "line": 148,
+          "end_line": 148,
+          "label": "addBulk call site"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/bullmq-transport.ts",
+          "line": 114,
+          "end_line": 126,
+          "label": "transport over Redis"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "from": "runner",
+      "to": "handler",
+      "y": 180,
+      "label": "prepare: check runId, key, trigger, lockVersion",
+      "variant": "emphasis"
+    },
+    {
+      "from": "runner",
+      "to": "handler",
+      "y": 224,
+      "label": "perform(prepared), no tx open",
+      "variant": "emphasis"
+    },
+    {
+      "from": "handler",
+      "to": "pipeline",
+      "y": 268,
+      "label": "fire(system ctx, run, key, grantedKey, job)",
+      "variant": "emphasis"
+    },
+    {
+      "from": "pipeline",
+      "to": "db",
+      "y": 312,
+      "label": "read job result (replay if set); stages 1-4b read",
+      "variant": "default"
+    },
+    {
+      "from": "pipeline",
+      "to": "commit",
+      "y": 356,
+      "label": "commit(p, chain, job, idempotencyKey)",
+      "variant": "emphasis"
+    },
+    {
+      "from": "commit",
+      "to": "db",
+      "y": 400,
+      "label": "BEGIN; set timeouts; bind key; lock jobs row, rows, run",
+      "variant": "emphasis"
+    },
+    {
+      "from": "commit",
+      "to": "db",
+      "y": 444,
+      "label": "write row status, effects, applyMove, audit",
+      "variant": "emphasis"
+    },
+    {
+      "from": "db",
+      "to": "commit",
+      "y": 488,
+      "label": "RowChanged or lock_contention: PipelineService retries once",
+      "variant": "return"
+    },
+    {
+      "from": "commit",
+      "to": "db",
+      "y": 532,
+      "label": "jobs.result = runId; COMMIT",
+      "variant": "emphasis"
+    },
+    {
+      "from": "commit",
+      "to": "pipeline",
+      "y": 576,
+      "label": "CommitOutcome (move, summary)",
+      "variant": "return"
+    },
+    {
+      "from": "pipeline",
+      "to": "handler",
+      "y": 620,
+      "label": "after COMMIT: notify run, runAutomatic; result",
+      "variant": "return"
+    },
+    {
+      "from": "handler",
+      "to": "runner",
+      "y": 664,
+      "label": "{runId, fired} (conflict: fired false)",
+      "variant": "return"
+    },
+    {
+      "from": "db",
+      "to": "relay",
+      "y": 708,
+      "label": "NOTIFY wb_outbox or 1 s poll; wake",
+      "variant": "dashed"
+    },
+    {
+      "from": "relay",
+      "to": "db",
+      "y": 752,
+      "label": "claim due pending rows, skip locked",
+      "variant": "emphasis"
+    },
+    {
+      "from": "relay",
+      "to": "bull",
+      "y": 796,
+      "label": "addBulk(queue, rows)",
+      "variant": "emphasis"
+    },
+    {
+      "from": "relay",
+      "to": "db",
+      "y": 840,
+      "label": "mark dispatched; COMMIT (add fails: rollback)",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "One transaction",
+      "items": [
+        "Row status, effects, run state, history and audit commit together",
+        "The job result is written with the move, so a redelivery replays",
+        "A lock wait over 4.5 s ends as the retryable lock_contention and gets the same single retry as RowChanged"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Post-commit work",
+      "items": [
+        "notifyAfterCommit and runAutomatic run after COMMIT and never fail the fire",
+        "common/post-commit.ts runPostCommit is shared by access and tables code; no call on this path was found"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Outbox relay",
+      "items": [
+        "Where queue_outbox rows are inserted from a move: not traced here (unknown)",
+        "Relay claims, adds to BullMQ, marks dispatched in one transaction"
+      ]
+    }
+  ]
+}

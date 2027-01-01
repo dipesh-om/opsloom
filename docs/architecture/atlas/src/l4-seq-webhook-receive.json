@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "L4 Receiving an inbound webhook",
+    "output": "l4-seq-webhook-receive.html",
+    "locale": "en",
+    "viewBox": [
+      950,
+      608
+    ],
+    "column_fit": "spread",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "participants": [
+    {
+      "id": "sender",
+      "type": "external",
+      "label": "Sender",
+      "sublabel": "unauthenticated caller",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.controller.ts",
+          "line": 31,
+          "end_line": 34,
+          "label": "public POST route"
+        }
+      ]
+    },
+    {
+      "id": "inflowctl",
+      "type": "backend",
+      "label": "Inflow ctl",
+      "sublabel": "webhook.controller",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.controller.ts",
+          "line": 24,
+          "end_line": 63,
+          "label": "receive handler"
+        }
+      ]
+    },
+    {
+      "id": "inflowsvc",
+      "type": "backend",
+      "label": "Inflow svc",
+      "sublabel": "InflowWebhookService",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.service.ts",
+          "line": 97,
+          "end_line": 179,
+          "label": "receive"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.service.ts",
+          "line": 189,
+          "end_line": 204,
+          "label": "authenticate"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.service.ts",
+          "line": 211,
+          "end_line": 300,
+          "label": "process"
+        }
+      ]
+    },
+    {
+      "id": "sig",
+      "type": "security",
+      "label": "Signature",
+      "sublabel": "webhook-signature",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook-signature.ts",
+          "line": 40,
+          "end_line": 59,
+          "label": "verifyConfigured"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook-signature.ts",
+          "line": 62,
+          "end_line": 66,
+          "label": "verifyDefault"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Database",
+      "sublabel": "via DbService",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.service.ts",
+          "line": 99,
+          "end_line": 102,
+          "label": "withQueue target lookup"
+        },
+        {
+          "path": "apps/server/src/modules/engine/automation/webhook.controller.ts",
+          "line": 58,
+          "label": "invoker lookup"
+        }
+      ]
+    },
+    {
+      "id": "enginectl",
+      "type": "backend",
+      "label": "Engine ctl",
+      "sublabel": "automation controller",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/automation/webhook.controller.ts",
+          "line": 132,
+          "end_line": 156,
+          "label": "controller deliver"
+        }
+      ]
+    },
+    {
+      "id": "enginesvc",
+      "type": "backend",
+      "label": "Engine svc",
+      "sublabel": "WebhookService",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/automation/webhook.controller.ts",
+          "line": 55,
+          "end_line": 129,
+          "label": "deliver"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 148,
+      "to": 342,
+      "label": "Inflow: accept, authenticate, process"
+    },
+    {
+      "from": 346,
+      "to": 506,
+      "label": "Engine: invoker webhook"
+    }
+  ],
+  "messages": [
+    {
+      "id": "send-sync",
+      "from": "sender",
+      "to": "inflowctl",
+      "y": 160,
+      "label": "POST body + signature or secret header",
+      "variant": "emphasis"
+    },
+    {
+      "id": "receive-call",
+      "from": "inflowctl",
+      "to": "inflowsvc",
+      "y": 188,
+      "label": "uuid + per-IP check, then receive(raw bytes)",
+      "variant": "default"
+    },
+    {
+      "id": "target-lookup",
+      "from": "inflowsvc",
+      "to": "db",
+      "y": 216,
+      "label": "sync id to workspace (404), read creds",
+      "variant": "default"
+    },
+    {
+      "id": "verify-call",
+      "from": "inflowsvc",
+      "to": "sig",
+      "y": 244,
+      "label": "verify raw body against secrets",
+      "variant": "security"
+    },
+    {
+      "id": "verify-result",
+      "from": "sig",
+      "to": "inflowsvc",
+      "y": 272,
+      "label": "ok, else charge auth bucket, 401",
+      "variant": "return"
+    },
+    {
+      "id": "process-tx",
+      "from": "inflowsvc",
+      "to": "db",
+      "y": 300,
+      "label": "status, capacity, token, lock, upsert rows",
+      "variant": "default"
+    },
+    {
+      "id": "accepted",
+      "from": "inflowctl",
+      "to": "sender",
+      "y": 328,
+      "label": "202 inserted/updated/unchanged/failed",
+      "variant": "return"
+    },
+    {
+      "id": "invoker-post",
+      "from": "sender",
+      "to": "enginectl",
+      "y": 356,
+      "label": "POST JSON + x-invoker-secret",
+      "variant": "emphasis"
+    },
+    {
+      "id": "deliver-call",
+      "from": "enginectl",
+      "to": "enginesvc",
+      "y": 384,
+      "label": "deliver(id, secret, key, body)",
+      "variant": "default"
+    },
+    {
+      "id": "invoker-lookup",
+      "from": "enginesvc",
+      "to": "db",
+      "y": 412,
+      "label": "invoker by id (missing is 404)",
+      "variant": "default"
+    },
+    {
+      "id": "rate-validate",
+      "from": "enginesvc",
+      "to": "db",
+      "y": 440,
+      "label": "auth + delivery buckets, bcrypt, body check",
+      "variant": "security"
+    },
+    {
+      "id": "event-job",
+      "from": "enginesvc",
+      "to": "db",
+      "y": 468,
+      "label": "insert event + queue invoke job",
+      "variant": "emphasis"
+    },
+    {
+      "id": "engine-accepted",
+      "from": "enginectl",
+      "to": "sender",
+      "y": 496,
+      "label": "202 eventId",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Signature check",
+      "items": [
+        "The raw bytes are verified before any JSON parsing",
+        "Current and previous secret are both always compared",
+        "The Engine svc is declared in the Engine controller file"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Unknowns",
+      "items": [
+        "Which database engine DbService uses is not read in these files",
+        "Whether RateLimitService buckets live in the database is unknown here",
+        "Who executes the queued invoke job is outside these sources",
+        "The x-wb-secret path (bcrypt) runs inside the Inflow service, not a separate component"
+      ]
+    }
+  ]
+}

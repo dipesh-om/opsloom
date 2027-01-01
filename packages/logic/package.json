@@ -1,0 +1,26 @@
+{
+  "name": "@wb/logic",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./eval": "./src/eval-entry.ts",
+    "./parity/cases.json": "./src/parity/cases.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "mkdir -p ../../.test-results && node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=../../.test-results/logic.xml 'src/**/*.test.ts'",
+    "lint": "echo 'no lint for @wb/logic'"
+  },
+  "dependencies": {
+    "@wb/functions": "*",
+    "@wb/types": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "fast-check": "^4.0.0",
+    "typescript": "^5.9.3"
+  }
+}

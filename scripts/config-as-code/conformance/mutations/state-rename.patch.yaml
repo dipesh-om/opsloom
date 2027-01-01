@@ -1,0 +1,26 @@
+name: state-rename
+kind: state
+change: rename
+description: service_flow.open becomes service_flow.queued, with the transition that leaves it
+edits:
+  - op: set
+    file: workflows/service_flow/workflow.yaml
+    path: states[key=open].key
+    value: queued
+  - op: set
+    file: workflows/service_flow/transitions/finish.yaml
+    path: fromStateKey
+    value: queued
+  - op: journal
+    entry:
+      kind: state
+      from: service_flow.open
+      to: service_flow.queued
+expect:
+  - op: change
+    kind: workflow
+    key: service_flow
+    fields:
+      - renames.state.open
+      - transitions.finish.fromStateKey
+    verdict: safe

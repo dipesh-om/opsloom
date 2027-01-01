@@ -1,0 +1,11 @@
+key: hub_manager
+name: Hub manager
+description: Runs a hub
+permissions:
+  - design_workflows
+  - monitor_runs
+moduleAccess:
+  - actions:
+      - edit
+      - view
+    module: operations

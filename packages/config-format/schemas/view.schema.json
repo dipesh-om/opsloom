@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,199}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "isDefault": {
+      "type": "boolean"
+    },
+    "filters": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "column": {
+                "type": "string",
+                "minLength": 1
+              },
+              "op": {
+                "type": "string",
+                "enum": [
+                  "contains",
+                  "not_contains",
+                  "eq",
+                  "neq",
+                  "starts",
+                  "ends",
+                  "is_empty",
+                  "is_not_empty",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "between",
+                  "in",
+                  "not_in",
+                  "has_any",
+                  "has_all",
+                  "has_none",
+                  "is_true",
+                  "is_false"
+                ]
+              },
+              "value": {}
+            },
+            "required": [
+              "column",
+              "op"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "any": {
+                "minItems": 2,
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "column": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "contains",
+                        "not_contains",
+                        "eq",
+                        "neq",
+                        "starts",
+                        "ends",
+                        "is_empty",
+                        "is_not_empty",
+                        "gt",
+                        "gte",
+                        "lt",
+                        "lte",
+                        "between",
+                        "in",
+                        "not_in",
+                        "has_any",
+                        "has_all",
+                        "has_none",
+                        "is_true",
+                        "is_false"
+                      ]
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "column",
+                    "op"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "any"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "sorts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dir": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          }
+        },
+        "required": [
+          "column",
+          "dir"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "search": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "frozen": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "position"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "groupBy": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "key",
+    "name",
+    "filters",
+    "sorts",
+    "columns"
+  ],
+  "additionalProperties": false
+}

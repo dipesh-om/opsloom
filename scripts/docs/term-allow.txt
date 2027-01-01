@@ -1,0 +1,2 @@
+# Temporary allow-list for the customer-names rule: <path>  # reason, owner
+# Must be empty by CLEAN4 Task 38.

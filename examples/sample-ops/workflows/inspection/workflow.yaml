@@ -1,0 +1,55 @@
+format: wb.workflow
+formatVersion: 2
+workflow:
+  correlationPath: null
+  description: Visit check of an asset
+  key: inspection
+  name: Inspection
+version:
+  inputSchema: {}
+  runVariablesSchema: {}
+  startChecks: []
+  startEffects: []
+  startFormKey: null
+states:
+  - color: "#16a34a"
+    key: approved
+    kind: final
+    name: Approved
+    position:
+      x: 480
+      "y": 0
+    waitsForSignal: false
+  - color: "#64748b"
+    key: draft
+    kind: initial
+    name: Draft
+    position:
+      x: 0
+      "y": 0
+    waitsForSignal: false
+  - color: "#d97706"
+    key: submitted
+    kind: normal
+    name: Submitted
+    position:
+      x: 240
+      "y": 0
+    waitsForSignal: false
+timers: []
+emitters: []
+bindings:
+  - restartPolicy: never
+    startPolicy: on_create
+    statusColumn: status
+    table: inspections
+invokers: []
+access:
+  grants:
+    - canDesign: false
+      canPublish: false
+      canStart: true
+      canViewRuns: true
+      role: technician
+      startCondition: null
+stateLocks: []

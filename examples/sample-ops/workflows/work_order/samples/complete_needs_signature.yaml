@@ -1,0 +1,11 @@
+key: complete_needs_signature
+name: Completing with absurd hours is refused
+transition: complete
+actor:
+  attributes: {}
+  roles:
+    - technician
+input:
+  labour_hours: 30
+expected:
+  committed: false

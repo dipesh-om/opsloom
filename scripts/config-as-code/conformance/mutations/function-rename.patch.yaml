@@ -1,0 +1,29 @@
+name: function-rename
+kind: function
+change: rename
+description: plate_format becomes plate_check
+edits:
+  - op: move_file
+    file: functions/plate_format/function.yaml
+    to: functions/plate_check/function.yaml
+  - op: move_file
+    file: functions/plate_format/index.js
+    to: functions/plate_check/index.js
+  - op: move_file
+    file: functions/plate_format/tests.yaml
+    to: functions/plate_check/tests.yaml
+  - op: set
+    file: functions/plate_check/function.yaml
+    path: key
+    value: plate_check
+  - op: journal
+    entry:
+      kind: function
+      from: plate_format
+      to: plate_check
+expect:
+  - op: rename
+    kind: function
+    key: plate_check
+    fromKey: plate_format
+    verdict: safe

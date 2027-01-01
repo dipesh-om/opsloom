@@ -1,0 +1,15 @@
+key: supervisor
+name: Supervisor
+description: Runs a team; the only role that may unmask a customer phone
+permissions:
+  - manage_members
+  - monitor_runs
+  - unmask_data
+memberScope: team_lead
+moduleAccess:
+  - actions:
+      - create
+      - edit
+      - view
+    module: field_service
+    scopes: {}

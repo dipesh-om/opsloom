@@ -1,0 +1,10 @@
+key: submit_ok
+name: Technician submits an inspection
+transition: submit
+actor:
+  attributes: {}
+  roles:
+    - technician
+input: {}
+expected:
+  committed: true

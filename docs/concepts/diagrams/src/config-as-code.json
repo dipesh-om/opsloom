@@ -1,0 +1,358 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "How config as code plans and applies a package",
+    "output": "config-as-code.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "files",
+      "type": "external",
+      "label": "Package files",
+      "sublabel": "YAML in git, one file per object",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/config-format/src/index.ts",
+          "line": 19,
+          "end_line": 19,
+          "label": "parsePackage"
+        },
+        {
+          "path": "packages/config-format/src/index.ts",
+          "line": 22,
+          "end_line": 22,
+          "label": "renderPackage"
+        }
+      ]
+    },
+    {
+      "id": "cli",
+      "type": "frontend",
+      "label": "wb CLI",
+      "sublabel": "lint, plan, apply, status, watch",
+      "pos": [
+        330,
+        40
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/main.ts",
+          "line": 21,
+          "end_line": 48,
+          "label": "usage: the commands"
+        },
+        {
+          "path": "packages/cli/src/main.ts",
+          "line": 104,
+          "end_line": 189,
+          "label": "run: command dispatch"
+        }
+      ]
+    },
+    {
+      "id": "format",
+      "type": "backend",
+      "label": "config-format",
+      "sublabel": "parse, lint, hash, diff, stubs",
+      "pos": [
+        330,
+        190
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/config-format/src/index.ts",
+          "line": 7,
+          "end_line": 7,
+          "label": "lintPackage"
+        },
+        {
+          "path": "packages/config-format/src/index.ts",
+          "line": 28,
+          "end_line": 28,
+          "label": "diffPackages"
+        },
+        {
+          "path": "packages/config-format/src/index.ts",
+          "line": 31,
+          "end_line": 31,
+          "label": "draft-only stubs"
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "type": "backend",
+      "label": "Plan service",
+      "sublabel": "parse, lint, diff, run checks",
+      "pos": [
+        620,
+        40
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "tag": "read-only snapshot",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 123,
+          "end_line": 130,
+          "label": "create: store the plan, queue the job"
+        },
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 187,
+          "end_line": 271,
+          "label": "compute the changes and findings"
+        }
+      ]
+    },
+    {
+      "id": "approval",
+      "type": "security",
+      "label": "Second-person approval",
+      "sublabel": "a signed-in admin, never a key",
+      "pos": [
+        910,
+        40
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "tag": "approver is not the applier",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 302,
+          "end_line": 320,
+          "label": "approve"
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 438,
+          "end_line": 457,
+          "label": "fourEyes at apply"
+        }
+      ]
+    },
+    {
+      "id": "draft",
+      "type": "backend",
+      "label": "Draft-only rule",
+      "sublabel": "stubs are left alone",
+      "pos": [
+        620,
+        190
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/apply/apply-plan.ts",
+          "line": 39,
+          "end_line": 49,
+          "label": "stubs compared as absent"
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/apply-plan.ts",
+          "line": 188,
+          "end_line": 190,
+          "label": "unpublished_reference refusal"
+        }
+      ]
+    },
+    {
+      "id": "apply",
+      "type": "backend",
+      "label": "Apply engine",
+      "sublabel": "one transaction, one lock",
+      "pos": [
+        910,
+        190
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "tag": "one apply per workspace",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 187,
+          "end_line": 228,
+          "label": "applyModel"
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 464,
+          "end_line": 545,
+          "label": "applyInTx: lock, appliers, deployment row"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Deployment record",
+      "sublabel": "objects, hashes, audit entry",
+      "pos": [
+        1240,
+        190
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 524,
+          "end_line": 531,
+          "label": "config_deployments row"
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 534,
+          "end_line": 543,
+          "label": "object hashes and audit"
+        }
+      ]
+    },
+    {
+      "id": "watch",
+      "type": "backend",
+      "label": "Watch",
+      "sublabel": "failures before and after a deploy",
+      "pos": [
+        910,
+        340
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/watch/config-watch.service.ts",
+          "line": 31,
+          "end_line": 60,
+          "label": "two equal windows tied to the plan's changes"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Your repository",
+      "wraps": [
+        "files",
+        "cli",
+        "format"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "API server",
+      "wraps": [
+        "plan",
+        "approval",
+        "draft",
+        "apply",
+        "watch"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "files",
+      "to": "cli",
+      "label": "read the files",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c2",
+      "from": "cli",
+      "to": "format",
+      "label": "lint and rename locally",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "c3",
+      "from": "cli",
+      "to": "plan",
+      "label": "plan or diff",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c4",
+      "from": "plan",
+      "to": "draft",
+      "label": "skip stubs",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "c5",
+      "from": "plan",
+      "to": "approval",
+      "label": "plan id",
+      "variant": "security"
+    },
+    {
+      "id": "c6",
+      "from": "approval",
+      "to": "apply",
+      "label": "approved plan",
+      "variant": "security",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "c7",
+      "from": "apply",
+      "to": "db",
+      "label": "changes and deployment row"
+    },
+    {
+      "id": "c8",
+      "from": "apply",
+      "to": "watch",
+      "label": "deployment id",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}

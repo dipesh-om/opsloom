@@ -1,0 +1,31 @@
+name: role-rename
+kind: role
+change: rename
+description: auditor becomes reviewer, with the access test that names it
+edits:
+  - op: move_file
+    file: workspace/roles/auditor.yaml
+    to: workspace/roles/reviewer.yaml
+  - op: set
+    file: workspace/roles/reviewer.yaml
+    path: key
+    value: reviewer
+  - op: journal
+    entry:
+      kind: role
+      from: auditor
+      to: reviewer
+  - op: set
+    file: tests/access/auditor_cannot_edit_vehicles.yaml
+    path: role
+    value: reviewer
+expect:
+  - op: change
+    kind: accessTest
+    key: auditor_cannot_edit_vehicles
+    verdict: safe
+  - op: rename
+    kind: role
+    key: reviewer
+    fromKey: auditor
+    verdict: safe

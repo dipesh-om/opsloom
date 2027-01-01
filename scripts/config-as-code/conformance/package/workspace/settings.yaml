@@ -1,0 +1,21 @@
+timezone: Asia/Kolkata
+businessHours:
+  days:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+  end: "18:00"
+  start: "09:00"
+modules:
+  - color: null
+    description: null
+    icon: null
+    key: operations
+    name: Operations
+    position: 1
+defaultRoleKeys:
+  - driver
+reports:
+  enabled: true

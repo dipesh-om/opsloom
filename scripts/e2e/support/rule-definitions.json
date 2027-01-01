@@ -1,0 +1,1024 @@
+{
+  "travel_allowance": {
+    "kind": "expression",
+    "inputs": {
+      "visit_km": {
+        "required": true,
+        "type": "number"
+      }
+    },
+    "params": {
+      "base_km_per_day": {
+        "value": 15,
+        "type": "number"
+      },
+      "rate_per_km": {
+        "value": 5,
+        "type": "currency"
+      }
+    },
+    "body": {
+      "*": [
+        {
+          "+": [
+            {
+              "var": "visit_km"
+            },
+            {
+              "param": "base_km_per_day"
+            }
+          ]
+        },
+        {
+          "param": "rate_per_km"
+        }
+      ]
+    },
+    "output": {
+      "type": "currency"
+    },
+    "tests": [
+      {
+        "name": "185 km",
+        "input": {
+          "visit_km": 185
+        },
+        "expect": 1000
+      }
+    ]
+  },
+  "billable_km": {
+    "kind": "expression",
+    "inputs": {
+      "visit_km": {
+        "required": true,
+        "type": "number"
+      },
+      "override_online_km": {
+        "required": false,
+        "type": "number"
+      }
+    },
+    "params": {
+      "base_km_per_day": {
+        "value": 15,
+        "type": "number"
+      }
+    },
+    "body": {
+      "+": [
+        {
+          "param": "base_km_per_day"
+        },
+        {
+          "coalesce": [
+            {
+              "var": "override_online_km"
+            },
+            {
+              "var": "visit_km"
+            }
+          ]
+        }
+      ]
+    },
+    "output": {
+      "type": "number"
+    },
+    "tests": [
+      {
+        "name": "no override",
+        "input": {
+          "visit_km": 185
+        },
+        "expect": 200
+      }
+    ]
+  },
+  "balance_band": {
+    "kind": "decision_table",
+    "inputs": {
+      "balance": {
+        "required": true,
+        "type": "currency"
+      }
+    },
+    "params": {
+      "yellow": {
+        "value": 2000,
+        "type": "currency"
+      },
+      "orange": {
+        "value": 5000,
+        "type": "currency"
+      },
+      "red": {
+        "value": 10000,
+        "type": "currency"
+      }
+    },
+    "body": {
+      "hitPolicy": "first",
+      "inputs": [
+        {
+          "name": "balance",
+          "expr": {
+            "var": "balance"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "band",
+          "type": "text"
+        }
+      ],
+      "rows": [
+        {
+          "tests": [
+            {
+              ">=": [
+                {
+                  "param": "red"
+                }
+              ]
+            }
+          ],
+          "outputs": [
+            "red"
+          ]
+        },
+        {
+          "tests": [
+            {
+              ">=": [
+                {
+                  "param": "orange"
+                }
+              ]
+            }
+          ],
+          "outputs": [
+            "orange"
+          ]
+        },
+        {
+          "tests": [
+            {
+              ">=": [
+                {
+                  "param": "yellow"
+                }
+              ]
+            }
+          ],
+          "outputs": [
+            "yellow"
+          ]
+        }
+      ],
+      "default": [
+        "green"
+      ]
+    },
+    "output": {
+      "type": "text"
+    },
+    "tests": [
+      {
+        "name": "yellow",
+        "input": {
+          "balance": 2400
+        },
+        "expect": "yellow"
+      },
+      {
+        "name": "orange",
+        "input": {
+          "balance": 6800
+        },
+        "expect": "orange"
+      },
+      {
+        "name": "red",
+        "input": {
+          "balance": 12500
+        },
+        "expect": "red"
+      },
+      {
+        "name": "negative is green",
+        "input": {
+          "balance": -500
+        },
+        "expect": "green"
+      }
+    ]
+  },
+  "expense_allowance": {
+    "kind": "expression",
+    "inputs": {
+      "kind": {
+        "required": true,
+        "type": "text"
+      },
+      "trips": {
+        "required": true,
+        "type": "number"
+      }
+    },
+    "params": {
+      "toll": {
+        "value": 100,
+        "type": "currency"
+      },
+      "food": {
+        "value": 150,
+        "type": "currency"
+      },
+      "parking": {
+        "value": 50,
+        "type": "currency"
+      },
+      "water": {
+        "value": 20,
+        "type": "currency"
+      }
+    },
+    "body": {
+      "*": [
+        {
+          "var": "trips"
+        },
+        {
+          "if": [
+            {
+              "===": [
+                {
+                  "var": "kind"
+                },
+                "toll"
+              ]
+            },
+            {
+              "param": "toll"
+            },
+            {
+              "===": [
+                {
+                  "var": "kind"
+                },
+                "food"
+              ]
+            },
+            {
+              "param": "food"
+            },
+            {
+              "===": [
+                {
+                  "var": "kind"
+                },
+                "parking"
+              ]
+            },
+            {
+              "param": "parking"
+            },
+            {
+              "===": [
+                {
+                  "var": "kind"
+                },
+                "water"
+              ]
+            },
+            {
+              "param": "water"
+            },
+            0
+          ]
+        }
+      ]
+    },
+    "output": {
+      "type": "currency"
+    },
+    "tests": [
+      {
+        "name": "food x 3",
+        "input": {
+          "kind": "food",
+          "trips": 3
+        },
+        "expect": 450
+      }
+    ]
+  },
+  "expense_auto_approve": {
+    "kind": "expression",
+    "inputs": {
+      "amount": {
+        "required": true,
+        "type": "currency"
+      }
+    },
+    "params": {
+      "expense_auto_approve_limit": {
+        "value": 500,
+        "type": "currency"
+      }
+    },
+    "body": {
+      "<=": [
+        {
+          "var": "amount"
+        },
+        {
+          "param": "expense_auto_approve_limit"
+        }
+      ]
+    },
+    "output": {
+      "type": "boolean"
+    },
+    "tests": [
+      {
+        "name": "450",
+        "input": {
+          "amount": 450
+        },
+        "expect": true
+      },
+      {
+        "name": "600",
+        "input": {
+          "amount": 600
+        },
+        "expect": false
+      }
+    ]
+  },
+  "business_day": {
+    "kind": "expression",
+    "inputs": {
+      "at": {
+        "required": true,
+        "type": "datetime"
+      }
+    },
+    "params": {
+      "zone": {
+        "value": "Asia/Kolkata",
+        "type": "text"
+      },
+      "cutoff_minutes": {
+        "value": 240,
+        "type": "number"
+      }
+    },
+    "body": {
+      "local_date": [
+        {
+          "add_minutes": [
+            {
+              "var": "at"
+            },
+            {
+              "-": [
+                0,
+                {
+                  "param": "cutoff_minutes"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "param": "zone"
+        }
+      ]
+    },
+    "output": {
+      "type": "date"
+    },
+    "tests": [
+      {
+        "name": "02:30 IST",
+        "input": {
+          "at": "2026-09-10T21:00:00.000Z"
+        },
+        "asOf": "2026-09-10",
+        "expect": "2026-09-10"
+      }
+    ]
+  },
+  "is_site_visit": {
+    "kind": "expression",
+    "inputs": {
+      "service_uuid": {
+        "required": true,
+        "type": "text"
+      }
+    },
+    "params": {
+      "visit_service_ids": {
+        "value": [
+          "a1b2c3d4-0000-4000-8000-000000000003",
+          "a1b2c3d4-0000-4000-8000-000000000004"
+        ],
+        "type": {
+          "list": "text"
+        }
+      }
+    },
+    "body": {
+      "in": [
+        {
+          "var": "service_uuid"
+        },
+        {
+          "param": "visit_service_ids"
+        }
+      ]
+    },
+    "output": {
+      "type": "boolean"
+    },
+    "tests": []
+  },
+  "invoice_due": {
+    "kind": "term_list",
+    "inputs": {
+      "paid_cash": {
+        "required": false,
+        "default": 0,
+        "type": "currency"
+      },
+      "tip": {
+        "required": false,
+        "default": 0,
+        "type": "currency"
+      },
+      "paid_online": {
+        "required": false,
+        "default": 0,
+        "type": "currency"
+      },
+      "expenses": {
+        "required": false,
+        "default": 0,
+        "type": "currency"
+      },
+      "labour": {
+        "required": false,
+        "default": 0,
+        "type": "currency"
+      },
+      "parts": {
+        "required": false,
+        "default": 0,
+        "type": "currency"
+      },
+      "received": {
+        "required": false,
+        "default": 0,
+        "type": "currency"
+      },
+      "call_out_fee": {
+        "required": false,
+        "default": 0,
+        "type": "currency"
+      },
+      "extra_mileage": {
+        "required": false,
+        "default": 0,
+        "type": "currency"
+      },
+      "late_fee": {
+        "required": false,
+        "default": 0,
+        "type": "currency"
+      },
+      "storage_fee": {
+        "required": false,
+        "default": 0,
+        "type": "currency"
+      },
+      "old_balance": {
+        "required": false,
+        "default": 0,
+        "type": "currency"
+      },
+      "discount": {
+        "required": false,
+        "default": 0,
+        "type": "currency"
+      }
+    },
+    "params": {},
+    "body": {
+      "lines": [
+        {
+          "sign": -1,
+          "source": {
+            "var": "paid_cash"
+          }
+        },
+        {
+          "sign": -1,
+          "source": {
+            "var": "tip"
+          }
+        },
+        {
+          "sign": -1,
+          "source": {
+            "var": "paid_online"
+          }
+        },
+        {
+          "sign": -1,
+          "source": {
+            "var": "expenses"
+          }
+        },
+        {
+          "sign": 1,
+          "source": {
+            "var": "labour"
+          }
+        },
+        {
+          "sign": 1,
+          "source": {
+            "var": "parts"
+          }
+        },
+        {
+          "sign": -1,
+          "source": {
+            "var": "received"
+          }
+        },
+        {
+          "sign": 1,
+          "source": {
+            "var": "call_out_fee"
+          }
+        },
+        {
+          "sign": 1,
+          "source": {
+            "var": "extra_mileage"
+          }
+        },
+        {
+          "sign": 1,
+          "source": {
+            "var": "late_fee"
+          }
+        },
+        {
+          "sign": 1,
+          "source": {
+            "var": "storage_fee"
+          }
+        },
+        {
+          "sign": 1,
+          "source": {
+            "var": "old_balance"
+          }
+        },
+        {
+          "sign": -1,
+          "source": {
+            "var": "discount"
+          }
+        }
+      ],
+      "round": 2
+    },
+    "output": {
+      "type": {
+        "record": {
+          "total": "currency",
+          "lines": {
+            "list": {
+              "record": {
+                "index": "number",
+                "amount": "currency",
+                "skipped": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "tests": [
+      {
+        "name": "settle.test.mjs fixture",
+        "input": {
+          "paid_cash": 500,
+          "tip": 50,
+          "paid_online": 300,
+          "expenses": 400,
+          "labour": 6000,
+          "parts": 1000,
+          "received": 2500,
+          "call_out_fee": 500,
+          "extra_mileage": 150,
+          "late_fee": 300,
+          "storage_fee": 250,
+          "old_balance": 200,
+          "discount": 100
+        },
+        "expect": {
+          "total": 4550,
+          "lines": [
+            {
+              "index": 0,
+              "amount": -500,
+              "skipped": false
+            },
+            {
+              "index": 1,
+              "amount": -50,
+              "skipped": false
+            },
+            {
+              "index": 2,
+              "amount": -300,
+              "skipped": false
+            },
+            {
+              "index": 3,
+              "amount": -400,
+              "skipped": false
+            },
+            {
+              "index": 4,
+              "amount": 6000,
+              "skipped": false
+            },
+            {
+              "index": 5,
+              "amount": 1000,
+              "skipped": false
+            },
+            {
+              "index": 6,
+              "amount": -2500,
+              "skipped": false
+            },
+            {
+              "index": 7,
+              "amount": 500,
+              "skipped": false
+            },
+            {
+              "index": 8,
+              "amount": 150,
+              "skipped": false
+            },
+            {
+              "index": 9,
+              "amount": 300,
+              "skipped": false
+            },
+            {
+              "index": 10,
+              "amount": 250,
+              "skipped": false
+            },
+            {
+              "index": 11,
+              "amount": 200,
+              "skipped": false
+            },
+            {
+              "index": 12,
+              "amount": -100,
+              "skipped": false
+            }
+          ]
+        }
+      },
+      {
+        "name": "tip 80",
+        "input": {
+          "paid_cash": 500,
+          "tip": 80,
+          "paid_online": 300,
+          "expenses": 400,
+          "labour": 6000,
+          "parts": 1000,
+          "received": 2500,
+          "call_out_fee": 500,
+          "extra_mileage": 150,
+          "late_fee": 300,
+          "storage_fee": 250,
+          "old_balance": 200,
+          "discount": 100
+        },
+        "expect": {
+          "total": 4520,
+          "lines": [
+            {
+              "index": 0,
+              "amount": -500,
+              "skipped": false
+            },
+            {
+              "index": 1,
+              "amount": -80,
+              "skipped": false
+            },
+            {
+              "index": 2,
+              "amount": -300,
+              "skipped": false
+            },
+            {
+              "index": 3,
+              "amount": -400,
+              "skipped": false
+            },
+            {
+              "index": 4,
+              "amount": 6000,
+              "skipped": false
+            },
+            {
+              "index": 5,
+              "amount": 1000,
+              "skipped": false
+            },
+            {
+              "index": 6,
+              "amount": -2500,
+              "skipped": false
+            },
+            {
+              "index": 7,
+              "amount": 500,
+              "skipped": false
+            },
+            {
+              "index": 8,
+              "amount": 150,
+              "skipped": false
+            },
+            {
+              "index": 9,
+              "amount": 300,
+              "skipped": false
+            },
+            {
+              "index": 10,
+              "amount": 250,
+              "skipped": false
+            },
+            {
+              "index": 11,
+              "amount": 200,
+              "skipped": false
+            },
+            {
+              "index": 12,
+              "amount": -100,
+              "skipped": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "plan_matches_asset": {
+    "kind": "expression",
+    "inputs": {
+      "plan": {
+        "required": true,
+        "type": {
+          "record": {
+            "city": "text",
+            "business_type": "text",
+            "make_model": "text",
+            "fuel": "text",
+            "year_from": "number",
+            "year_to": "number"
+          }
+        }
+      },
+      "asset": {
+        "required": true,
+        "type": {
+          "record": {
+            "city": "text",
+            "business_type": "text",
+            "make_model": "text",
+            "fuel": "text",
+            "year": "number"
+          }
+        }
+      }
+    },
+    "params": {},
+    "body": {
+      "and": [
+        {
+          "===": [
+            {
+              "var": "plan.city"
+            },
+            {
+              "var": "asset.city"
+            }
+          ]
+        },
+        {
+          "===": [
+            {
+              "var": "plan.business_type"
+            },
+            {
+              "var": "asset.business_type"
+            }
+          ]
+        },
+        {
+          "===": [
+            {
+              "var": "plan.make_model"
+            },
+            {
+              "var": "asset.make_model"
+            }
+          ]
+        },
+        {
+          "===": [
+            {
+              "var": "plan.fuel"
+            },
+            {
+              "var": "asset.fuel"
+            }
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "asset.year"
+            },
+            {
+              "var": "plan.year_from"
+            }
+          ]
+        },
+        {
+          "<=": [
+            {
+              "var": "asset.year"
+            },
+            {
+              "var": "plan.year_to"
+            }
+          ]
+        }
+      ]
+    },
+    "output": {
+      "type": "boolean"
+    },
+    "tests": []
+  },
+  "deposit_refund": {
+    "kind": "decision_table",
+    "inputs": {
+      "active_days": {
+        "type": "number",
+        "required": true
+      },
+      "deposit_paid": {
+        "type": "currency",
+        "required": true
+      },
+      "dues": {
+        "type": "currency",
+        "required": false,
+        "default": 0
+      }
+    },
+    "params": {
+      "min_days": {
+        "type": "number",
+        "value": 30
+      }
+    },
+    "body": {
+      "hitPolicy": "first",
+      "inputs": [
+        {
+          "name": "active_days",
+          "expr": {
+            "var": "active_days"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "allowed",
+          "type": "boolean"
+        },
+        {
+          "name": "reason",
+          "type": "text"
+        },
+        {
+          "name": "amount",
+          "type": "currency"
+        }
+      ],
+      "rows": [
+        {
+          "tests": [
+            {
+              "<": [
+                {
+                  "param": "min_days"
+                }
+              ]
+            }
+          ],
+          "outputs": [
+            false,
+            "active < 30 days",
+            0
+          ]
+        }
+      ],
+      "default": [
+        true,
+        null,
+        {
+          "round": [
+            {
+              "max": [
+                {
+                  "-": [
+                    {
+                      "var": "deposit_paid"
+                    },
+                    {
+                      "var": "dues"
+                    }
+                  ]
+                },
+                0
+              ]
+            },
+            2
+          ]
+        }
+      ]
+    },
+    "output": {
+      "type": {
+        "record": {
+          "allowed": "boolean",
+          "reason": "text",
+          "amount": "currency"
+        }
+      }
+    },
+    "tests": [
+      {
+        "name": "under 30 days",
+        "input": {
+          "active_days": 12,
+          "deposit_paid": 4000
+        },
+        "expect": {
+          "allowed": false,
+          "reason": "active < 30 days",
+          "amount": 0
+        }
+      },
+      {
+        "name": "after 30 days",
+        "input": {
+          "active_days": 45,
+          "deposit_paid": 4000,
+          "dues": 700
+        },
+        "expect": {
+          "allowed": true,
+          "reason": null,
+          "amount": 3300
+        }
+      }
+    ]
+  }
+}

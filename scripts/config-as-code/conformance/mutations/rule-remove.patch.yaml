@@ -1,0 +1,14 @@
+name: rule-remove
+kind: rule
+change: remove
+description: service_band is removed
+edits:
+  - op: delete_file
+    file: rules/service_band/rule.yaml
+  - op: delete_file
+    file: rules/service_band/tests.yaml
+expect:
+  - op: remove
+    kind: rule
+    key: service_band
+    verdict: safe

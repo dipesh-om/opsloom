@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,199}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "transition": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {}
+    },
+    "actor": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "roles": {
+          "default": [],
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "attributes": {
+          "default": {},
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "additionalProperties": false
+    },
+    "expected": {
+      "type": "object",
+      "properties": {
+        "committed": {
+          "type": "boolean"
+        },
+        "stages": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "access",
+              "input",
+              "checks",
+              "pre_calls",
+              "transforms",
+              "commit",
+              "post_actions",
+              "timers"
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "failed",
+              "warned",
+              "skipped",
+              "queued"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "key",
+    "name",
+    "transition",
+    "input",
+    "actor",
+    "expected"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,14 @@
+name: inflow-change
+kind: inflow
+change: change
+description: fleet_import runs at 03:00
+edits:
+  - op: set
+    file: inflows/fleet_import/sync.yaml
+    path: scheduleCron
+    value: 0 3 * * *
+expect:
+  - op: change
+    kind: inflow
+    key: fleet_import
+    verdict: safe

@@ -1,0 +1,23 @@
+key: assign
+name: Assign
+fromStateKey: open
+toStateKey: assigned
+formKey: null
+isAutomatic: false
+systemOnly: false
+priority: 0
+condition: null
+allowedRoles:
+  - dispatcher
+checks: []
+preCalls: []
+transforms: []
+mappings: {}
+commitEffects: []
+escalateAfterHours: null
+escalationRoles: []
+fourEyes: null
+inputSchema: null
+onPrecheckFailure: null
+readAs: actor
+requireAssignee: false

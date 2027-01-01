@@ -1,0 +1,120 @@
+key: vehicles
+module: operations
+name: Vehicles
+singularName: Vehicle
+description: One row per car in the fleet
+position: 3
+recordPrefix: VH
+titleColumn: reg_no
+data: operational
+columns:
+  - key: condition_photos
+    label: Condition photos
+    options:
+      checklist:
+        groups:
+          - id: exterior
+            shots:
+              - id: front
+                label: Front
+              - id: rear
+                label: Rear
+                max: 2
+                min: 1
+            title: Exterior
+            verdict: true
+    position: 16
+    type: photo_checklist
+  - key: features
+    label: Features
+    options:
+      choices:
+        - label: Sunroof
+          value: sunroof
+        - label: Roof rack
+          value: roof_rack
+    position: 12
+    type: multi_select
+  - key: fleet_manager
+    label: Fleet manager
+    position: 13
+    type: member
+  - key: fuel
+    label: Fuel
+    options:
+      choices:
+        - label: Petrol
+          value: petrol
+        - label: Diesel
+          value: diesel
+        - label: CNG
+          value: cng
+    position: 11
+    type: single_select
+  - defaultValue: true
+    key: is_active
+    label: Active
+    position: 10
+    type: checkbox
+  - key: last_service_at
+    label: Last service
+    position: 9
+    type: datetime
+  - key: manual_url
+    label: Manual
+    position: 4
+    type: url
+  - key: notes
+    label: Notes
+    position: 2
+    type: long_text
+  - key: owner_email
+    label: Owner e-mail
+    mask:
+      kind: email
+    position: 3
+    type: email
+  - key: parked_at
+    label: Parked at
+    position: 17
+    type: location
+  - key: puc_expiry
+    label: PUC expiry
+    position: 8
+    type: date
+  - key: purchase_price
+    label: Purchase price
+    options:
+      currency: INR
+      precision: 2
+    position: 7
+    type: currency
+  - key: rc_scan
+    label: RC scan
+    position: 15
+    type: file
+  - key: reg_no
+    label: Registration
+    position: 1
+    required: true
+    type: text
+    unique: true
+  - key: scheme
+    label: Scheme
+    link:
+      onDelete: restrict
+      table: fee_schemes
+    position: 14
+    type: link
+  - key: seats
+    label: Seats
+    position: 6
+    rules:
+      integer: true
+      max: 9
+      min: 2
+    type: number
+  - key: service_phone
+    label: Service phone
+    position: 5
+    type: phone

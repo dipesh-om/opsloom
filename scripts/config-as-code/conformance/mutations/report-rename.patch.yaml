@@ -1,0 +1,23 @@
+name: report-rename
+kind: report
+change: rename
+description: fuel_mix becomes fuel_split
+edits:
+  - op: move_file
+    file: reports/fuel_mix.yaml
+    to: reports/fuel_split.yaml
+  - op: set
+    file: reports/fuel_split.yaml
+    path: key
+    value: fuel_split
+  - op: journal
+    entry:
+      kind: report
+      from: fuel_mix
+      to: fuel_split
+expect:
+  - op: rename
+    kind: report
+    key: fuel_split
+    fromKey: fuel_mix
+    verdict: safe

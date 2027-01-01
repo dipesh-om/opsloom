@@ -1,0 +1,505 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Server: Functions",
+    "subtitle": "Function definitions, publish gating, binding resolution and the sandbox worker pool",
+    "output": "l3-server-functions.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "fnctl",
+      "type": "backend",
+      "label": "FunctionsController",
+      "sublabel": "/v1 functions, versions, publish",
+      "pos": [
+        50,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/functions/functions.module.ts",
+          "line": 18,
+          "end_line": 18,
+          "label": "module entry: controllers"
+        },
+        {
+          "path": "apps/server/src/modules/functions/functions.controller.ts",
+          "line": 106,
+          "end_line": 114,
+          "label": "POST function-versions/:id/publish"
+        }
+      ]
+    },
+    {
+      "id": "bindctl",
+      "type": "backend",
+      "label": "BindingsController",
+      "sublabel": "POST bindings and run",
+      "pos": [
+        50,
+        195
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/functions/bindings.controller.ts",
+          "line": 36,
+          "end_line": 45
+        },
+        {
+          "path": "apps/server/src/modules/functions/bindings.controller.ts",
+          "line": 80,
+          "end_line": 125,
+          "label": "run: resolve, execute, audit"
+        }
+      ]
+    },
+    {
+      "id": "callers",
+      "type": "external",
+      "label": "In-process callers",
+      "sublabel": "engine, forms, Inflow; sites unknown",
+      "pos": [
+        50,
+        330
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/functions/invoke.ts",
+          "line": 1,
+          "end_line": 3,
+          "label": "header comment names callers; sites not traced"
+        }
+      ]
+    },
+    {
+      "id": "svc",
+      "type": "backend",
+      "label": "FunctionsService",
+      "sublabel": "definitions, drafts, publish, invoke",
+      "pos": [
+        325,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/functions/functions.module.ts",
+          "line": 19,
+          "end_line": 19,
+          "label": "providers"
+        },
+        {
+          "path": "apps/server/src/modules/functions/functions.service.ts",
+          "line": 100,
+          "end_line": 101,
+          "label": "insert functions row"
+        },
+        {
+          "path": "apps/server/src/modules/functions/functions.service.ts",
+          "line": 345,
+          "end_line": 351,
+          "label": "publish in a tenant transaction"
+        }
+      ]
+    },
+    {
+      "id": "invoke",
+      "type": "backend",
+      "label": "invoke()",
+      "sublabel": "load version, resolve, run, audit",
+      "pos": [
+        325,
+        330
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/functions/invoke.ts",
+          "line": 45,
+          "end_line": 95,
+          "label": "sequence with no transaction open during the run"
+        },
+        {
+          "path": "apps/server/src/modules/functions/functions.service.ts",
+          "line": 374,
+          "end_line": 376,
+          "label": "FunctionsService.invoke"
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "type": "backend",
+      "label": "Publish gate",
+      "sublabel": "schema check, tests, archive previous",
+      "pos": [
+        600,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/functions/publish.ts",
+          "line": 62,
+          "end_line": 64
+        },
+        {
+          "path": "apps/server/src/modules/functions/publish.ts",
+          "line": 80,
+          "end_line": 112,
+          "label": "lock rows, shape and test gates"
+        },
+        {
+          "path": "apps/server/src/modules/functions/publish.ts",
+          "line": 114,
+          "end_line": 136,
+          "label": "archive old, publish, set published_version_id"
+        }
+      ]
+    },
+    {
+      "id": "resolver",
+      "type": "backend",
+      "label": "BindingResolver",
+      "sublabel": "reads tables as the acting user",
+      "pos": [
+        600,
+        195
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/functions/binding-resolver.ts",
+          "line": 116,
+          "end_line": 125,
+          "label": "constructor ports"
+        },
+        {
+          "path": "apps/server/src/modules/functions/binding-resolver.ts",
+          "line": 189,
+          "end_line": 190,
+          "label": "catalog load and row get"
+        },
+        {
+          "path": "apps/server/src/modules/functions/binding-resolver.ts",
+          "line": 261,
+          "end_line": 261,
+          "label": "query list"
+        }
+      ]
+    },
+    {
+      "id": "pool",
+      "type": "backend",
+      "label": "FunctionPool",
+      "sublabel": "worker_threads pool, FIFO, hard timeout",
+      "pos": [
+        600,
+        330
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/functions/pool.ts",
+          "line": 27,
+          "end_line": 37
+        },
+        {
+          "path": "apps/server/src/modules/functions/functions.module.ts",
+          "line": 19,
+          "end_line": 19,
+          "label": "provided by factory"
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "type": "backend",
+      "label": "Audit writer",
+      "sublabel": "one function_results row per run",
+      "pos": [
+        600,
+        465
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/functions/audit.ts",
+          "line": 30,
+          "end_line": 34,
+          "label": "writeAudit insert"
+        },
+        {
+          "path": "apps/server/src/modules/functions/invoke.ts",
+          "line": 84,
+          "end_line": 93,
+          "label": "skipped when audit is false or suppressed"
+        }
+      ]
+    },
+    {
+      "id": "tables",
+      "type": "external",
+      "label": "Tables, Rows, Access",
+      "sublabel": "Catalog, Rows, Query, ROW_ACCESS",
+      "pos": [
+        875,
+        195
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/functions/functions.module.ts",
+          "line": 17,
+          "end_line": 17,
+          "label": "imports"
+        },
+        {
+          "path": "apps/server/src/modules/functions/binding-resolver.ts",
+          "line": 122,
+          "end_line": 123,
+          "label": "QueryService, ROW_ACCESS"
+        },
+        {
+          "path": "apps/server/src/modules/functions/binding-resolver.ts",
+          "line": 182,
+          "end_line": 182,
+          "label": "effectiveAccess via the port"
+        }
+      ]
+    },
+    {
+      "id": "host",
+      "type": "external",
+      "label": "Worker threads host",
+      "sublabel": "@wb/functions/node sandbox",
+      "pos": [
+        875,
+        330
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/functions/pool.ts",
+          "line": 3,
+          "end_line": 3,
+          "label": "createNodeFunctionHost import"
+        },
+        {
+          "path": "apps/server/src/modules/functions/pool.ts",
+          "line": 34,
+          "end_line": 35,
+          "label": "run on the host"
+        }
+      ]
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "functions, versions, results",
+      "pos": [
+        1150,
+        262.5
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/functions/publish.ts",
+          "line": 123,
+          "end_line": 136
+        },
+        {
+          "path": "apps/server/src/modules/functions/audit.ts",
+          "line": 33,
+          "end_line": 33,
+          "label": "function_results"
+        },
+        {
+          "path": "apps/server/src/modules/functions/invoke.ts",
+          "line": 63,
+          "end_line": 68,
+          "label": "function_versions read"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "apps/server functions module",
+      "wraps": [
+        "fnctl",
+        "bindctl",
+        "svc",
+        "invoke",
+        "gate",
+        "resolver",
+        "pool",
+        "audit"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "fnctl-svc",
+      "from": "fnctl",
+      "to": "svc",
+      "label": "CRUD, publish"
+    },
+    {
+      "id": "svc-gate",
+      "from": "svc",
+      "to": "gate",
+      "label": "publish",
+      "variant": "emphasis"
+    },
+    {
+      "id": "gate-pg",
+      "from": "gate",
+      "to": "pg",
+      "label": "set published",
+      "variant": "emphasis"
+    },
+    {
+      "id": "bindctl-resolver",
+      "from": "bindctl",
+      "to": "resolver",
+      "label": "resolve"
+    },
+    {
+      "id": "resolver-tables",
+      "from": "resolver",
+      "to": "tables",
+      "label": "reads"
+    },
+    {
+      "id": "bindctl-pool",
+      "from": "bindctl",
+      "to": "pool",
+      "label": "execute",
+      "variant": "dashed"
+    },
+    {
+      "id": "callers-invoke",
+      "from": "callers",
+      "to": "invoke",
+      "label": "invoke()",
+      "variant": "emphasis"
+    },
+    {
+      "id": "svc-invoke",
+      "from": "svc",
+      "to": "invoke",
+      "label": "invoke"
+    },
+    {
+      "id": "invoke-resolver",
+      "from": "invoke",
+      "to": "resolver",
+      "label": "resolve"
+    },
+    {
+      "id": "invoke-pool",
+      "from": "invoke",
+      "to": "pool",
+      "label": "run sandbox",
+      "variant": "dashed"
+    },
+    {
+      "id": "pool-host",
+      "from": "pool",
+      "to": "host",
+      "label": "worker call",
+      "variant": "dashed"
+    },
+    {
+      "id": "invoke-audit",
+      "from": "invoke",
+      "to": "audit",
+      "label": "after the run"
+    },
+    {
+      "id": "bindctl-audit",
+      "from": "bindctl",
+      "to": "audit",
+      "label": "writeAudit"
+    },
+    {
+      "id": "audit-pg",
+      "from": "audit",
+      "to": "pg",
+      "label": "insert row"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Reading the diagram",
+      "items": [
+        "invoke() loads the version and resolves bindings in short transactions, runs the function with no transaction open, then writes the audit row in a separate transaction",
+        "Publish locks the function and version rows, gates on schema shape and passing tests, archives the previous version and sets published_version_id in the caller transaction",
+        "BindingsController run shares the resolve, execute and audit pieces but not invoke() itself"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "Call sites of the in-process callers (engine, forms, Inflow) were not traced; they are named only in the invoke.ts header comment",
+        "Definition CRUD writes in FunctionsService (functions and function_versions inserts) reach Postgres directly and are folded into the Postgres node",
+        "The precheck and test-run publish paths (precheckContent, publishPrecheckedInTx in functions.service.ts) run tests before the transaction and reuse the same gate",
+        "The sandbox itself lives in the @wb/functions package and is not expanded here"
+      ]
+    }
+  ]
+}

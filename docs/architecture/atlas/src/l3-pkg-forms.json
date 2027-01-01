@@ -1,0 +1,647 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Package: @wb/forms",
+    "subtitle": "Form definitions (schema_version 3): one shared validator plus the React renderer",
+    "output": "l3-pkg-forms.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "entry",
+      "type": "backend",
+      "label": "Package entry",
+      "sublabel": "src/index.ts; logic subpath is React-free",
+      "pos": [
+        60,
+        240
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/forms/src/index.ts",
+          "line": 1,
+          "end_line": 50,
+          "label": "re-exports logic, renderer and hooks"
+        },
+        {
+          "path": "packages/forms/package.json",
+          "line": 6,
+          "end_line": 9,
+          "label": "exports . and ./logic"
+        }
+      ]
+    },
+    {
+      "id": "schema",
+      "type": "backend",
+      "label": "Definition schema",
+      "sublabel": "zod, FIELD_KEY_RE, field rules",
+      "pos": [
+        340,
+        60
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/forms/src/logic/schema.ts",
+          "line": 1,
+          "end_line": 12,
+          "label": "formDefinitionSchema"
+        },
+        {
+          "path": "packages/forms/src/logic/schema.ts",
+          "line": 217,
+          "label": "a section may start collapsed"
+        }
+      ]
+    },
+    {
+      "id": "columns",
+      "type": "backend",
+      "label": "Column binding",
+      "sublabel": "resolveDefinition, autoFormDefinition",
+      "pos": [
+        340,
+        160
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/forms/src/logic/columns.ts",
+          "line": 112,
+          "label": "resolveDefinition"
+        },
+        {
+          "path": "packages/forms/src/logic/columns.ts",
+          "line": 137,
+          "label": "autoFormDefinition"
+        },
+        {
+          "path": "packages/forms/src/logic/columns.ts",
+          "line": 268,
+          "label": "formValuesSchema"
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "type": "backend",
+      "label": "Publish checks",
+      "sublabel": "checkDefinition",
+      "pos": [
+        340,
+        260
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/forms/src/logic/check.ts",
+          "line": 435,
+          "label": "checkDefinition"
+        },
+        {
+          "path": "packages/forms/src/logic/check.ts",
+          "line": 356,
+          "label": "unsafePattern"
+        }
+      ]
+    },
+    {
+      "id": "evaluate",
+      "type": "backend",
+      "label": "Evaluation helpers",
+      "sublabel": "overlays, visibility, options",
+      "pos": [
+        340,
+        360
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/forms/src/logic/evaluate.ts",
+          "line": 77,
+          "label": "overlayFields"
+        },
+        {
+          "path": "packages/forms/src/logic/evaluate.ts",
+          "line": 125,
+          "label": "fieldOptions"
+        }
+      ]
+    },
+    {
+      "id": "validate",
+      "type": "security",
+      "label": "validateForm",
+      "sublabel": "the one validator",
+      "pos": [
+        620,
+        260
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/forms/src/logic/validate.ts",
+          "line": 1,
+          "end_line": 7,
+          "label": "browser and platform use it"
+        },
+        {
+          "path": "packages/forms/src/logic/validate.ts",
+          "line": 539,
+          "label": "validateForm"
+        },
+        {
+          "path": "packages/forms/src/logic/validate.ts",
+          "line": 34,
+          "label": "ServerChecks"
+        }
+      ]
+    },
+    {
+      "id": "ruleeval",
+      "type": "backend",
+      "label": "Rule evaluator",
+      "sublabel": "JSONLogic or @wb/logic",
+      "pos": [
+        620,
+        380
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/forms/src/logic/rule-eval.ts",
+          "line": 98,
+          "label": "makeFormEval"
+        },
+        {
+          "path": "packages/forms/src/logic/logic.ts",
+          "line": 4,
+          "label": "evaluate from @wb/logic/eval"
+        }
+      ]
+    },
+    {
+      "id": "templates",
+      "type": "backend",
+      "label": "Templates and options",
+      "sublabel": "renderInputs, sourcedOptions, link filter",
+      "pos": [
+        620,
+        480
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/forms/src/logic/templates.ts",
+          "line": 15,
+          "label": "renderInputs"
+        },
+        {
+          "path": "packages/forms/src/logic/options-source.ts",
+          "line": 26,
+          "label": "sourcedOptions"
+        },
+        {
+          "path": "packages/forms/src/logic/link-filter.ts",
+          "line": 49,
+          "label": "resolveLinkFilter"
+        }
+      ]
+    },
+    {
+      "id": "renderer",
+      "type": "frontend",
+      "label": "FormRenderer",
+      "sublabel": "layouts, collapsible sections, fields",
+      "pos": [
+        900,
+        160
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/forms/src/components/form-renderer.tsx",
+          "line": 3,
+          "end_line": 18,
+          "label": "edit or read mode on React Hook Form"
+        },
+        {
+          "path": "packages/forms/src/components/form-renderer.tsx",
+          "line": 481,
+          "label": "FieldWidget per field"
+        },
+        {
+          "path": "packages/forms/src/components/form-renderer.tsx",
+          "line": 32,
+          "end_line": 33,
+          "label": "collapsed sections draw through CollapsedSection"
+        }
+      ]
+    },
+    {
+      "id": "hooks",
+      "type": "frontend",
+      "label": "Form hooks",
+      "sublabel": "definition form, actions, autosave",
+      "pos": [
+        900,
+        270
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/forms/src/components/use-definition-form.ts",
+          "line": 21,
+          "label": "useDefinitionForm"
+        },
+        {
+          "path": "packages/forms/src/components/use-form-actions.ts",
+          "line": 41,
+          "label": "useFormActions"
+        },
+        {
+          "path": "packages/forms/src/components/autosave.ts",
+          "line": 33,
+          "end_line": 33,
+          "label": "createAutosave"
+        }
+      ]
+    },
+    {
+      "id": "resolver",
+      "type": "frontend",
+      "label": "RHF resolver",
+      "sublabel": "validateForm without server checks",
+      "pos": [
+        900,
+        380
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/forms/src/components/resolver.ts",
+          "line": 81,
+          "end_line": 97,
+          "label": "clientErrors, formResolver"
+        }
+      ]
+    },
+    {
+      "id": "widgets",
+      "type": "frontend",
+      "label": "Field widgets",
+      "sublabel": "text, choice, link, file, group, panel ...",
+      "pos": [
+        900,
+        480
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/forms/src/components/fields/dispatch.tsx",
+          "line": 3,
+          "end_line": 67,
+          "label": "routes by field type"
+        },
+        {
+          "path": "packages/forms/src/components/field-shell.tsx",
+          "line": 18,
+          "label": "FieldShell"
+        }
+      ]
+    },
+    {
+      "id": "executor",
+      "type": "backend",
+      "label": "Integrations executor",
+      "sublabel": "POST /v1/integrations/execute",
+      "pos": [
+        1180,
+        240
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/forms/src/components/executor.ts",
+          "line": 40,
+          "label": "createHttpExecutor"
+        },
+        {
+          "path": "packages/forms/src/components/integrations.tsx",
+          "line": 50,
+          "label": "useResolvedExecutor"
+        }
+      ]
+    },
+    {
+      "id": "server",
+      "type": "external",
+      "label": "apps/server forms module",
+      "sublabel": "authoritative validation",
+      "pos": [
+        60,
+        460
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 6,
+          "label": "imports checkDefinition, validateForm"
+        },
+        {
+          "path": "apps/server/src/modules/forms/form-server-checks.ts",
+          "line": 13,
+          "label": "server checks from @wb/forms/logic"
+        }
+      ]
+    },
+    {
+      "id": "apps",
+      "type": "frontend",
+      "label": "Ops app",
+      "sublabel": "hosts the renderer",
+      "pos": [
+        1180,
+        60
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/ops/src/components/ops-context.tsx",
+          "line": 6,
+          "end_line": 6,
+          "label": "FormRenderer, useDefinitionForm"
+        }
+      ]
+    },
+    {
+      "id": "photos",
+      "type": "frontend",
+      "label": "Photo checklist",
+      "sublabel": "draft, upload queue, resize, device store",
+      "pos": [
+        1180,
+        480
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/forms/src/components/fields/photo-checklist-field.tsx",
+          "line": 1,
+          "end_line": 12,
+          "label": "photo_checklist field widget"
+        },
+        {
+          "path": "packages/forms/src/components/photo-checklist/upload-queue.ts",
+          "line": 1,
+          "end_line": 12,
+          "label": "upload queue: bounded concurrency, retry"
+        },
+        {
+          "path": "packages/forms/src/components/photo-checklist/pending-store.ts",
+          "line": 1,
+          "end_line": 10,
+          "label": "pending photos kept on the device"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "packages/forms/src/logic (pure)",
+      "wraps": [
+        "schema",
+        "columns",
+        "check",
+        "evaluate",
+        "validate",
+        "ruleeval",
+        "templates"
+      ],
+      "pad": 26
+    },
+    {
+      "kind": "region",
+      "label": "packages/forms/src/components (React)",
+      "wraps": [
+        "renderer",
+        "hooks",
+        "resolver",
+        "widgets",
+        "executor",
+        "photos"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "entry-schema",
+      "from": "entry",
+      "to": "schema",
+      "label": "export *"
+    },
+    {
+      "id": "entry-validate",
+      "from": "entry",
+      "to": "validate",
+      "label": "export *"
+    },
+    {
+      "id": "entry-renderer",
+      "from": "entry",
+      "to": "renderer",
+      "label": "FormRenderer"
+    },
+    {
+      "id": "entry-hooks",
+      "from": "entry",
+      "to": "hooks",
+      "label": "hooks"
+    },
+    {
+      "id": "columns-schema",
+      "from": "columns",
+      "to": "schema",
+      "label": "ParsedFormDefinition",
+      "variant": "dashed"
+    },
+    {
+      "id": "check-schema",
+      "from": "check",
+      "to": "schema",
+      "label": "formDefinitionSchema"
+    },
+    {
+      "id": "check-columns",
+      "from": "check",
+      "to": "columns",
+      "label": "FIELD_TYPE_FOR_COLUMN"
+    },
+    {
+      "id": "validate-evaluate",
+      "from": "validate",
+      "to": "evaluate",
+      "label": "overlays, scope",
+      "variant": "dashed"
+    },
+    {
+      "id": "validate-ruleeval",
+      "from": "validate",
+      "to": "ruleeval",
+      "label": "makeFormEval"
+    },
+    {
+      "id": "evaluate-templates",
+      "from": "evaluate",
+      "to": "templates",
+      "label": "renderInputs",
+      "variant": "dashed"
+    },
+    {
+      "id": "resolver-validate",
+      "from": "resolver",
+      "to": "validate",
+      "label": "validateForm",
+      "variant": "emphasis"
+    },
+    {
+      "id": "hooks-resolver",
+      "from": "hooks",
+      "to": "resolver",
+      "label": "formResolver"
+    },
+    {
+      "id": "renderer-hooks",
+      "from": "renderer",
+      "to": "hooks"
+    },
+    {
+      "id": "renderer-widgets",
+      "from": "renderer",
+      "to": "widgets",
+      "label": "FieldWidget"
+    },
+    {
+      "id": "hooks-executor",
+      "from": "hooks",
+      "to": "executor",
+      "label": "execute(call)",
+      "variant": "dashed"
+    },
+    {
+      "id": "server-validate",
+      "from": "server",
+      "to": "validate",
+      "label": "validateForm with ServerChecks",
+      "variant": "emphasis"
+    },
+    {
+      "id": "server-check",
+      "from": "server",
+      "to": "check",
+      "label": "publish and /check",
+      "variant": "emphasis"
+    },
+    {
+      "id": "apps-renderer",
+      "from": "apps",
+      "to": "renderer",
+      "label": "mounts"
+    },
+    {
+      "id": "widgets-photos",
+      "from": "widgets",
+      "to": "photos",
+      "label": "photo_checklist field"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "One validator",
+      "items": [
+        "validateForm is pure and shared: the browser resolver calls it without server checks, the platform service calls it with ServerChecks injected and is authoritative",
+        "A rule or param call in an expression runs through @wb/logic; other expressions keep the forms evaluator, and in the browser an unresolved rule call is unknown",
+        "checkDefinition is the one publish check list, shared by the server's publish and the builder's issues panel"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Renderer",
+      "items": [
+        "The renderer is app-agnostic: the executor, link search and Function host are injected or default to the platform HTTP call",
+        "Autosave sends only the host's save, never submit or transition; one save is in flight at a time and the latest values win",
+        "Sections may start collapsed; a collapsed section opens for a required empty field or an error. The photo_checklist field keeps its draft and upload queue in this package, and a form can be blocked while an upload runs"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "Other individual field widgets and the file context are collapsed into Field widgets",
+        "Server-side form storage and routes live in apps/server/src/modules/forms, not in this package"
+      ]
+    }
+  ]
+}

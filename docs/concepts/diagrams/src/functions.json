@@ -1,0 +1,349 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Functions: one call from bindings to audit",
+    "output": "functions.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "participants": [
+    {
+      "id": "caller",
+      "type": "external",
+      "label": "Caller",
+      "sublabel": "stage, form or sync",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/functions/invoke.ts",
+          "line": 20,
+          "end_line": 28,
+          "label": "InvokeOptions from the caller"
+        }
+      ]
+    },
+    {
+      "id": "invoke",
+      "type": "backend",
+      "label": "invoke",
+      "sublabel": "orchestrates the call",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/functions/invoke.ts",
+          "line": 45,
+          "end_line": 95,
+          "label": "invoke()"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Database",
+      "sublabel": "versions, audit",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/functions/invoke.ts",
+          "line": 53,
+          "end_line": 71,
+          "label": "load function_versions"
+        },
+        {
+          "path": "apps/server/src/modules/functions/audit.ts",
+          "line": 30,
+          "end_line": 46,
+          "label": "insert function_results"
+        }
+      ]
+    },
+    {
+      "id": "resolver",
+      "type": "backend",
+      "label": "Resolver",
+      "sublabel": "binding reads",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/functions/binding-resolver.ts",
+          "line": 128,
+          "end_line": 165,
+          "label": "resolve() and limits"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "type": "security",
+      "label": "Access",
+      "sublabel": "rows, columns",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/functions/binding-resolver.ts",
+          "line": 175,
+          "end_line": 186,
+          "label": "view check"
+        },
+        {
+          "path": "apps/server/src/modules/functions/binding-resolver.ts",
+          "line": 237,
+          "end_line": 245,
+          "label": "query service read"
+        }
+      ]
+    },
+    {
+      "id": "exec",
+      "type": "backend",
+      "label": "Execute",
+      "sublabel": "schema checks",
+      "sources": [
+        {
+          "path": "packages/functions/src/execute.ts",
+          "line": 25,
+          "end_line": 47,
+          "label": "input and output checks"
+        }
+      ]
+    },
+    {
+      "id": "pool",
+      "type": "messagebus",
+      "label": "Worker pool",
+      "sublabel": "FIFO, fixed size",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/functions/pool.ts",
+          "line": 27,
+          "end_line": 37,
+          "label": "FunctionPool.run"
+        }
+      ]
+    },
+    {
+      "id": "sandbox",
+      "type": "cloud",
+      "label": "Sandbox",
+      "sublabel": "QuickJS in a worker",
+      "sources": [
+        {
+          "path": "packages/functions/src/sandbox.ts",
+          "line": 122,
+          "end_line": 207,
+          "label": "runFunction()"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 160,
+      "to": 276,
+      "label": "Pin a version"
+    },
+    {
+      "from": 286,
+      "to": 450,
+      "label": "Resolve bindings"
+    },
+    {
+      "from": 460,
+      "to": 696,
+      "label": "Run in the sandbox"
+    },
+    {
+      "from": 706,
+      "to": 800,
+      "label": "Record and return"
+    }
+  ],
+  "messages": [
+    {
+      "from": "caller",
+      "to": "invoke",
+      "y": 190,
+      "label": "invoke(ref, input)",
+      "variant": "emphasis"
+    },
+    {
+      "from": "invoke",
+      "to": "db",
+      "y": 230,
+      "label": "load pinned version",
+      "variant": "default"
+    },
+    {
+      "from": "db",
+      "to": "invoke",
+      "y": 266,
+      "label": "code and schemas",
+      "variant": "return"
+    },
+    {
+      "from": "invoke",
+      "to": "resolver",
+      "y": 310,
+      "label": "resolve(bindings)",
+      "variant": "emphasis"
+    },
+    {
+      "from": "resolver",
+      "to": "access",
+      "y": 352,
+      "label": "read as the acting user",
+      "variant": "security"
+    },
+    {
+      "from": "access",
+      "to": "resolver",
+      "y": 392,
+      "label": "visible rows and columns",
+      "variant": "return"
+    },
+    {
+      "from": "resolver",
+      "to": "invoke",
+      "y": 432,
+      "label": "values, or binding_limit",
+      "variant": "return"
+    },
+    {
+      "from": "invoke",
+      "to": "exec",
+      "y": 486,
+      "label": "run(code, input + bindings)",
+      "variant": "emphasis"
+    },
+    {
+      "from": "exec",
+      "to": "pool",
+      "y": 530,
+      "label": "input fits inputSchema",
+      "variant": "default"
+    },
+    {
+      "from": "pool",
+      "to": "sandbox",
+      "y": 574,
+      "label": "post to a worker",
+      "variant": "default"
+    },
+    {
+      "from": "sandbox",
+      "to": "pool",
+      "y": 618,
+      "label": "output or error",
+      "variant": "return"
+    },
+    {
+      "from": "pool",
+      "to": "exec",
+      "y": 656,
+      "label": "result",
+      "variant": "return"
+    },
+    {
+      "from": "exec",
+      "to": "invoke",
+      "y": 692,
+      "label": "ok, or error as data",
+      "variant": "return"
+    },
+    {
+      "from": "invoke",
+      "to": "db",
+      "y": 736,
+      "label": "append function_results",
+      "variant": "security"
+    },
+    {
+      "from": "invoke",
+      "to": "caller",
+      "y": 782,
+      "label": "result",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "invoke",
+      "from": 184,
+      "to": 788,
+      "type": "backend"
+    },
+    {
+      "participant": "db",
+      "from": 224,
+      "to": 272,
+      "type": "database"
+    },
+    {
+      "participant": "resolver",
+      "from": 304,
+      "to": 438,
+      "type": "backend"
+    },
+    {
+      "participant": "access",
+      "from": 346,
+      "to": 398,
+      "type": "security"
+    },
+    {
+      "participant": "exec",
+      "from": 480,
+      "to": 698,
+      "type": "backend"
+    },
+    {
+      "participant": "pool",
+      "from": 524,
+      "to": 662,
+      "type": "messagebus"
+    },
+    {
+      "participant": "sandbox",
+      "from": 568,
+      "to": 624,
+      "type": "cloud"
+    },
+    {
+      "participant": "db",
+      "from": 730,
+      "to": 742,
+      "type": "database"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "No open transaction",
+      "items": [
+        "The version load, each binding read and the audit write are separate short transactions",
+        "The sandbox runs with none open"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Limits",
+      "items": [
+        "At most 10 lookup or query bindings and 5,000 rows in total",
+        "Binding work stops after 2 s",
+        "The code gets 100 ms of CPU and 16 MB of memory"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Fail closed",
+      "items": [
+        "A binding error is thrown, not hidden",
+        "A function error comes back as data, never thrown",
+        "If the audit write fails, the call fails too"
+      ]
+    }
+  ]
+}

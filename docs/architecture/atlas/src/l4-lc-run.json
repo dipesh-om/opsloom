@@ -1,0 +1,310 @@
+{
+  "schema_version": 2,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "L4 Lifecycle: Run",
+    "subtitle": "workflow_runs.status (running, completed, failed, cancelled) and the derived SLA view of a running run",
+    "output": "l4-lc-run.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "lanes": [
+    {
+      "id": "main",
+      "label": "Run status"
+    },
+    {
+      "id": "sla",
+      "label": "SLA (derived)"
+    },
+    {
+      "id": "terminal",
+      "label": "Ended"
+    }
+  ],
+  "states": [
+    {
+      "id": "started",
+      "type": "start",
+      "label": "Started",
+      "sublabel": "insert, any initial state",
+      "tag": "running",
+      "lane": "main",
+      "col": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/start-run.service.ts",
+          "line": 462,
+          "end_line": 485,
+          "label": "insert status running"
+        },
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 5190,
+          "end_line": 5193,
+          "label": "one running per row and column"
+        },
+        {
+          "path": "apps/server/src/modules/engine/adoption/adopt-run.service.ts",
+          "line": 355,
+          "end_line": 381,
+          "label": "adoption inserts a final-state run completed"
+        }
+      ]
+    },
+    {
+      "id": "running",
+      "type": "active",
+      "label": "Running",
+      "sublabel": "moves between states",
+      "tag": "running",
+      "lane": "main",
+      "col": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-move.ts",
+          "line": 134,
+          "end_line": 158,
+          "label": "applyMove guards"
+        },
+        {
+          "path": "packages/types/src/runs.ts",
+          "line": 7,
+          "end_line": 7,
+          "label": "RunStatusEnum"
+        }
+      ]
+    },
+    {
+      "id": "sla_ok",
+      "type": "waiting",
+      "label": "SLA ok",
+      "sublabel": "more than 20% of wait left",
+      "tag": "derived",
+      "lane": "sla",
+      "col": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-sla.service.ts",
+          "line": 63,
+          "end_line": 65,
+          "label": "ok branch of the case"
+        },
+        {
+          "path": "packages/types/src/engine.ts",
+          "line": 525,
+          "end_line": 525,
+          "label": "SlaStatusEnum"
+        }
+      ]
+    },
+    {
+      "id": "sla_risk",
+      "type": "decision",
+      "label": "SLA at risk",
+      "sublabel": "under 20% of wait left",
+      "tag": "derived",
+      "lane": "sla",
+      "col": 3,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-sla.service.ts",
+          "line": 15,
+          "end_line": 15,
+          "label": "AT_RISK_SHARE"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-sla.service.ts",
+          "line": 63,
+          "end_line": 65,
+          "label": "at_risk branch of the case"
+        }
+      ]
+    },
+    {
+      "id": "sla_breached",
+      "type": "failure",
+      "label": "SLA breached",
+      "sublabel": "due, timer not fired",
+      "tag": "derived",
+      "lane": "sla",
+      "col": 4,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-sla.service.ts",
+          "line": 63,
+          "end_line": 64,
+          "label": "breached branch of the case"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-sla.service.ts",
+          "line": 70,
+          "end_line": 71,
+          "label": "live timer join"
+        }
+      ]
+    },
+    {
+      "id": "completed",
+      "type": "success",
+      "label": "Completed",
+      "sublabel": "reached a final state",
+      "tag": "terminal",
+      "lane": "terminal",
+      "col": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-move.ts",
+          "line": 138,
+          "end_line": 146,
+          "label": "status from state kind"
+        },
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 2571,
+          "end_line": 2571,
+          "label": "workflow_runs_status_check"
+        }
+      ]
+    },
+    {
+      "id": "failed",
+      "type": "failure",
+      "label": "Failed",
+      "sublabel": "error state or loop cap",
+      "tag": "terminal",
+      "lane": "terminal",
+      "col": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-move.ts",
+          "line": 138,
+          "end_line": 146,
+          "label": "status from state kind"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/automatic.ts",
+          "line": 22,
+          "end_line": 39,
+          "label": "failLoopedRun"
+        }
+      ]
+    },
+    {
+      "id": "cancelled",
+      "type": "failure",
+      "label": "Cancelled",
+      "sublabel": "stopped by a person",
+      "tag": "terminal",
+      "lane": "terminal",
+      "col": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/runs.service.ts",
+          "line": 233,
+          "end_line": 253,
+          "label": "cancel"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "started-completed",
+      "from": "started",
+      "to": "completed",
+      "label": "adopted into a final state",
+      "variant": "default"
+    },
+    {
+      "id": "started-running",
+      "from": "started",
+      "to": "running",
+      "label": "run inserted",
+      "variant": "emphasis"
+    },
+    {
+      "id": "running-completed",
+      "from": "running",
+      "to": "completed",
+      "label": "move into a final state",
+      "variant": "emphasis"
+    },
+    {
+      "id": "running-failed",
+      "from": "running",
+      "to": "failed",
+      "label": "error state, or over 25 hops",
+      "variant": "security"
+    },
+    {
+      "id": "running-cancelled",
+      "from": "running",
+      "to": "cancelled",
+      "label": "cancel: starter or monitor_runs",
+      "variant": "security"
+    },
+    {
+      "id": "running-sla_ok",
+      "from": "running",
+      "to": "sla_ok",
+      "label": "timer armed on entering a state",
+      "variant": "dashed"
+    },
+    {
+      "id": "sla_ok-sla_risk",
+      "from": "sla_ok",
+      "to": "sla_risk",
+      "label": "under 20% of wait left",
+      "variant": "dashed",
+      "labelDy": -31
+    },
+    {
+      "id": "sla_risk-sla_breached",
+      "from": "sla_risk",
+      "to": "sla_breached",
+      "label": "due_at passed",
+      "variant": "dashed"
+    },
+    {
+      "id": "sla_breached-running",
+      "from": "sla_breached",
+      "to": "running",
+      "label": "timer fires or run moves on",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Status and moves",
+      "items": [
+        "Four stored statuses; only running can change.",
+        "Every state change goes through applyMove, which bumps lock_version and writes run_history.",
+        "Entering a final or error state also stamps completed_at."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Ended runs",
+      "items": [
+        "Completed, Failed and Cancelled have no outgoing transition: every update is guarded on status running.",
+        "Ending a run cancels its pending timers."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "SLA is a view",
+      "items": [
+        "ok, at_risk and breached are computed per query from run_timers; no column stores them.",
+        "One row per run, for its soonest timer; unreadable runs are absent."
+      ]
+    }
+  ]
+}

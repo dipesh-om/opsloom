@@ -1,0 +1,347 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "What happens when a workflow run changes state",
+    "output": "workflows-and-transitions.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "lanes": [
+    {
+      "id": "start",
+      "label": "Who fires, and may they"
+    },
+    {
+      "id": "move",
+      "label": "Check, then commit"
+    },
+    {
+      "id": "jobs",
+      "label": "Jobs for later"
+    }
+  ],
+  "mainPath": [
+    "trigger",
+    "mayfire",
+    "access",
+    "checks",
+    "write",
+    "move",
+    "outbox",
+    "jobs"
+  ],
+  "nodes": [
+    {
+      "id": "trigger",
+      "lane": "start",
+      "col": 0,
+      "type": "external",
+      "label": "A trigger",
+      "sublabel": "user, signal, timer...",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.service.ts",
+          "line": 263,
+          "end_line": 268,
+          "label": "fire"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/may-fire.ts",
+          "line": 15,
+          "end_line": 56,
+          "label": "the trigger kinds"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "mayfire",
+      "lane": "start",
+      "col": 1,
+      "type": "security",
+      "label": "May it fire?",
+      "sublabel": "per trigger kind",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/may-fire.ts",
+          "line": 15,
+          "end_line": 56,
+          "label": "which transitions each trigger may fire"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.service.ts",
+          "line": 397,
+          "end_line": 398,
+          "label": "refusal is transition_role"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "access",
+      "lane": "start",
+      "col": 2,
+      "type": "security",
+      "label": "Access",
+      "sublabel": "roles, condition, scope",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/stages/access.stage.ts",
+          "line": 26,
+          "end_line": 65,
+          "label": "stage 1"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "checks",
+      "lane": "move",
+      "col": 2,
+      "type": "backend",
+      "label": "Input and checks",
+      "sublabel": "checks, calls, transforms",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.service.ts",
+          "line": 466,
+          "end_line": 467,
+          "label": "access and input stages"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.service.ts",
+          "line": 484,
+          "end_line": 489,
+          "label": "checks, pre-calls, transforms"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "write",
+      "lane": "move",
+      "col": 3,
+      "type": "database",
+      "label": "Lock and write",
+      "sublabel": "row and effects",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/stages/commit.stage.ts",
+          "line": 70,
+          "end_line": 91,
+          "label": "stage 5: one transaction"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "move",
+      "lane": "move",
+      "col": 4,
+      "type": "database",
+      "label": "Move the run",
+      "sublabel": "state and history",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-move.ts",
+          "line": 134,
+          "end_line": 188,
+          "label": "applyMove"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "outbox",
+      "lane": "move",
+      "col": 5,
+      "type": "messagebus",
+      "label": "Emitters",
+      "sublabel": "events and jobs",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/automation/emitters.ts",
+          "line": 107,
+          "end_line": 129,
+          "label": "planEmitters"
+        },
+        {
+          "path": "apps/server/src/modules/engine/automation/emitters.ts",
+          "line": 135,
+          "end_line": 143,
+          "label": "fireOrder"
+        },
+        {
+          "path": "apps/server/src/modules/engine/automation/outbox.ts",
+          "line": 88,
+          "end_line": 158,
+          "label": "writeOutbox"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "auto",
+      "lane": "start",
+      "col": 4,
+      "type": "backend",
+      "label": "Automatic steps",
+      "sublabel": "follow-up moves",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/pipeline.service.ts",
+          "line": 340,
+          "end_line": 344,
+          "label": "after commit"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/automatic.ts",
+          "line": 5,
+          "end_line": 9,
+          "label": "25 hops per run"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "fanout",
+      "lane": "jobs",
+      "col": 4,
+      "type": "cloud",
+      "label": "Row fan-out",
+      "sublabel": "one job per row",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/automation/fan-out.runner.ts",
+          "line": 32,
+          "end_line": 128,
+          "label": "one chunk of rows"
+        },
+        {
+          "path": "apps/server/src/modules/engine/automation/fan-out.ts",
+          "line": 95,
+          "end_line": 98,
+          "label": "key stops a repeat"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "jobs",
+      "lane": "jobs",
+      "col": 5,
+      "type": "messagebus",
+      "label": "Job queue",
+      "sublabel": "run later, once",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/automation/outbox.ts",
+          "line": 121,
+          "end_line": 139,
+          "label": "invoke job per subscriber"
+        },
+        {
+          "path": "apps/server/src/modules/engine/automation/fan-out.runner.ts",
+          "line": 87,
+          "end_line": 107,
+          "label": "row jobs queued"
+        }
+      ],
+      "width": 124
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "trigger",
+      "to": "mayfire",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e2",
+      "from": "mayfire",
+      "to": "access",
+      "label": "allowed",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "access",
+      "to": "checks",
+      "label": "passed",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e4",
+      "from": "checks",
+      "to": "write",
+      "label": "all passed",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e5",
+      "from": "write",
+      "to": "move",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e6",
+      "from": "move",
+      "to": "outbox",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e7",
+      "from": "outbox",
+      "to": "jobs",
+      "label": "same transaction",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e8",
+      "from": "fanout",
+      "to": "jobs",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "id": "e9",
+      "from": "move",
+      "to": "auto",
+      "label": "after commit",
+      "role": "branch",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Nothing is written early",
+      "items": [
+        "Access, input, checks, calls and transforms only read",
+        "If the row or run changed meanwhile, the stages run once more, then 409"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Not drawn",
+      "items": [
+        "How a queued job later starts or signals a run",
+        "Timers, which are set by the same move"
+      ]
+    }
+  ]
+}

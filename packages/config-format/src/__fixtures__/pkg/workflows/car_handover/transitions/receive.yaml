@@ -1,0 +1,46 @@
+key: receive
+name: Receive car
+fromStateKey: pending_receive
+toStateKey: received
+formKey: receive_form
+isAutomatic: false
+systemOnly: false
+priority: 0
+condition: null
+allowedRoles:
+  - hub_manager
+checks:
+  - function:
+      bindings:
+        - kind: row
+          name: row
+          table: car_handovers
+      functionId: odo_check
+      versionId: null
+    key: odo_ok
+    label: Odometer plausible
+    message: Odometer looks wrong
+    severity: block
+preCalls:
+  - inputs:
+      term: "{{row.reg_no}}"
+    key: lookup
+    map:
+      lead: $.leads[0].id
+    maxAgeMinutes: 10
+    message: CRM lookup failed
+    operation: crm.search_lead
+    pass: true
+    timeoutMs: 3000
+transforms: []
+mappings:
+  odometer_out:
+    column: odometer_out
+commitEffects: []
+escalateAfterHours: null
+escalationRoles: []
+fourEyes: null
+inputSchema: null
+onPrecheckFailure: null
+readAs: actor
+requireAssignee: false

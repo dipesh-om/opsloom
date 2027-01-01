@@ -1,0 +1,26 @@
+key: order_part
+name: Order part
+description: Orders a part for a work order
+method: POST
+path: /orders
+query: {}
+headers: {}
+body:
+  quantity: "{{inputs.quantity}}"
+  sku: "{{inputs.sku}}"
+inputs:
+  - key: sku
+    label: SKU
+    required: true
+    type: string
+  - key: quantity
+    label: Quantity
+    required: true
+    type: number
+outputMapping:
+  order_id: $.order.id
+outputSchema: null
+successCondition: null
+errorMessage: Order was refused
+readOnly: false
+idempotent: false

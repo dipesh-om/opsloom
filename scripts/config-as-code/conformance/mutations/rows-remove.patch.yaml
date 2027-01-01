@@ -1,0 +1,13 @@
+name: rows-remove
+kind: rows
+change: remove
+description: The premium scheme row is removed
+edits:
+  - op: remove
+    file: tables/fee_schemes/rows.yaml
+    path: rows[scheme=slab_premium]
+expect:
+  - op: change
+    kind: rows
+    key: fee_schemes
+    verdict: safe

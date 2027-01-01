@@ -1,0 +1,52 @@
+key: invoices
+module: field_service
+name: Invoices
+singularName: Invoice
+description: Billing of a completed work order
+position: 6
+recordPrefix: IV
+titleColumn: label
+data: operational
+columns:
+  - key: amount
+    label: Amount
+    options:
+      currency: INR
+      precision: 2
+    position: 3
+    type: currency
+  - key: label
+    label: Label
+    position: 1
+    required: true
+    type: text
+  - defaultValue: false
+    key: paid
+    label: Paid
+    position: 5
+    type: checkbox
+  - key: payment_link
+    label: Payment link
+    position: 4
+    type: url
+  - key: status
+    label: Status
+    options:
+      choices:
+        - color: "#64748b"
+          label: Draft
+          value: draft
+        - color: "#16a34a"
+          label: Approved
+          value: approved
+    position: 6
+    statusWorkflow: invoice
+    type: status
+  - key: work_order
+    label: Work order
+    link:
+      onDelete: restrict
+      table: work_orders
+    position: 2
+    required: true
+    type: link

@@ -1,0 +1,416 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Scenario 6 workflow: shipping a config change",
+    "subtitle": "pull, edit, plan, a second person approves, apply, then watch; rollback and CI reuse the same path",
+    "output": "06-shipping-a-change-workflow.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "lanes": [
+    {
+      "id": "local",
+      "label": "Admin's checkout"
+    },
+    {
+      "id": "plan",
+      "label": "Plan"
+    },
+    {
+      "id": "apply",
+      "label": "Apply and watch"
+    },
+    {
+      "id": "other",
+      "label": "Other routes"
+    }
+  ],
+  "mainPath": [
+    "pull",
+    "edit",
+    "submit",
+    "verdict",
+    "approval",
+    "apply",
+    "deployed",
+    "watch"
+  ],
+  "nodes": [
+    {
+      "id": "pull",
+      "lane": "local",
+      "col": 0,
+      "type": "backend",
+      "label": "wb pull",
+      "sublabel": "export to files",
+      "sources": [
+        {
+          "path": "packages/cli/src/commands/pull.ts",
+          "line": 93,
+          "end_line": 105,
+          "label": "fetch the export"
+        },
+        {
+          "path": "packages/cli/src/commands/pull.ts",
+          "line": 117,
+          "end_line": 119,
+          "label": "write the package dir"
+        }
+      ],
+      "width": 135,
+      "tag": "step 1"
+    },
+    {
+      "id": "edit",
+      "lane": "local",
+      "col": 1,
+      "type": "external",
+      "label": "Edit the files",
+      "sublabel": "sla_chase 480 min",
+      "sources": [
+        {
+          "path": "examples/sample-ops/workflows/work_order/workflow.yaml",
+          "line": 55,
+          "end_line": 64,
+          "label": "sla_chase timer block"
+        }
+      ],
+      "width": 135,
+      "tag": "step 2"
+    },
+    {
+      "id": "submit",
+      "lane": "plan",
+      "col": 1,
+      "type": "backend",
+      "label": "wb plan",
+      "sublabel": "server makes the plan",
+      "sources": [
+        {
+          "path": "packages/cli/src/commands/plan.ts",
+          "line": 104,
+          "end_line": 113,
+          "label": "post plan, wait, print"
+        },
+        {
+          "path": "packages/cli/src/commands/plan.ts",
+          "line": 90,
+          "end_line": 101,
+          "label": "poll until not running"
+        },
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 138,
+          "end_line": 143,
+          "label": "plan row starts running"
+        }
+      ],
+      "width": 135,
+      "tag": "step 3"
+    },
+    {
+      "id": "verdict",
+      "lane": "plan",
+      "col": 2,
+      "type": "security",
+      "label": "Blocked?",
+      "sublabel": "exit 0, 1 or 2",
+      "sources": [
+        {
+          "path": "packages/cli/src/commands/plan.ts",
+          "line": 87,
+          "end_line": 88,
+          "label": "exit code of a plan"
+        }
+      ],
+      "width": 135,
+      "tag": "verdict"
+    },
+    {
+      "id": "approval",
+      "lane": "apply",
+      "col": 2,
+      "type": "external",
+      "label": "Second person",
+      "sublabel": "approves through the API",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 438,
+          "end_line": 457,
+          "label": "approver must be another admin"
+        },
+        {
+          "path": "packages/cli/src/commands/plan.ts",
+          "line": 123,
+          "end_line": 127,
+          "label": "this CLI cannot approve"
+        }
+      ],
+      "width": 135,
+      "tag": "four eyes"
+    },
+    {
+      "id": "apply",
+      "lane": "apply",
+      "col": 3,
+      "type": "backend",
+      "label": "wb apply --plan",
+      "sublabel": "one transaction",
+      "sources": [
+        {
+          "path": "packages/cli/src/commands/plan.ts",
+          "line": 128,
+          "end_line": 137,
+          "label": "apply a plan by id"
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 276,
+          "end_line": 296,
+          "label": "gates and refusals"
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 467,
+          "end_line": 482,
+          "label": "lock, plan marked applied"
+        }
+      ],
+      "width": 135,
+      "tag": "step 4"
+    },
+    {
+      "id": "deployed",
+      "lane": "apply",
+      "col": 4,
+      "type": "database",
+      "label": "Deployment row",
+      "sublabel": "result applied",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 524,
+          "end_line": 532,
+          "label": "config_deployments insert"
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 538,
+          "end_line": 543,
+          "label": "counts-only audit entry"
+        }
+      ],
+      "width": 135,
+      "tag": "recorded"
+    },
+    {
+      "id": "watch",
+      "lane": "apply",
+      "col": 5,
+      "type": "backend",
+      "label": "wb watch",
+      "sublabel": "exit 2 if failures grew",
+      "sources": [
+        {
+          "path": "packages/cli/src/commands/watch.ts",
+          "line": 22,
+          "end_line": 27,
+          "label": "polls every 60 s"
+        },
+        {
+          "path": "packages/cli/src/commands/watch.ts",
+          "line": 62,
+          "end_line": 68,
+          "label": "growing rows set exit 2"
+        },
+        {
+          "path": "apps/server/src/modules/config/watch/watch-logic.ts",
+          "line": 39,
+          "end_line": 48,
+          "label": "tieWindow"
+        }
+      ],
+      "width": 135,
+      "tag": "step 5"
+    },
+    {
+      "id": "rollback",
+      "lane": "other",
+      "col": 0,
+      "type": "backend",
+      "label": "wb rollback",
+      "sublabel": "--to a good commit",
+      "sources": [
+        {
+          "path": "packages/cli/src/commands/rollback.ts",
+          "line": 23,
+          "end_line": 30,
+          "label": "clean tree, git only"
+        },
+        {
+          "path": "packages/cli/src/commands/rollback.ts",
+          "line": 49,
+          "end_line": 52,
+          "label": "git show files, then apply"
+        }
+      ],
+      "width": 135,
+      "tag": "undo"
+    },
+    {
+      "id": "initci",
+      "lane": "other",
+      "col": 2,
+      "type": "backend",
+      "label": "wb init --ci github",
+      "sublabel": "writes the workflow",
+      "sources": [
+        {
+          "path": "packages/cli/src/commands/init-ci.ts",
+          "line": 8,
+          "end_line": 13,
+          "label": "workflow from template"
+        },
+        {
+          "path": "packages/cli/src/commands/init-ci.ts",
+          "line": 17,
+          "end_line": 24,
+          "label": "pre-commit hook text"
+        }
+      ],
+      "width": 135,
+      "tag": "optional"
+    },
+    {
+      "id": "ciflow",
+      "lane": "other",
+      "col": 3,
+      "type": "cloud",
+      "label": "CI workflow",
+      "sublabel": "plan on PR, apply on merge",
+      "sources": [
+        {
+          "path": "packages/cli/templates/github-wb.yml",
+          "line": 79,
+          "end_line": 105,
+          "label": "deploy-qa job"
+        },
+        {
+          "path": "packages/cli/templates/github-wb.yml",
+          "line": 170,
+          "end_line": 179,
+          "label": "prod gate then apply"
+        }
+      ],
+      "width": 135,
+      "tag": "automated"
+    }
+  ],
+  "edges": [
+    {
+      "from": "pull",
+      "to": "edit",
+      "label": "files on disk",
+      "role": "main"
+    },
+    {
+      "from": "edit",
+      "to": "submit",
+      "label": "wb plan",
+      "role": "main"
+    },
+    {
+      "from": "submit",
+      "to": "verdict",
+      "label": "polls plan",
+      "role": "main"
+    },
+    {
+      "from": "verdict",
+      "to": "approval",
+      "label": "ready",
+      "role": "main"
+    },
+    {
+      "from": "verdict",
+      "to": "edit",
+      "label": "blocked",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "from": "approval",
+      "to": "apply",
+      "label": "approved",
+      "role": "main"
+    },
+    {
+      "from": "apply",
+      "to": "deployed",
+      "label": "commit",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "from": "deployed",
+      "to": "watch",
+      "label": "deployment id",
+      "role": "main"
+    },
+    {
+      "from": "rollback",
+      "to": "submit",
+      "label": "old files",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "from": "initci",
+      "to": "ciflow",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "from": "ciflow",
+      "to": "apply",
+      "label": "same commands",
+      "role": "async",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "What the CLI does and does not do",
+      "items": [
+        "wb plan posts the files and polls the plan until it leaves running; the verdict is the exit code (1 blocked, 2 warnings with --strict).",
+        "The CLI cannot approve. wb apply alone plans, then stops with needs: approval and the plan id.",
+        "A second admin approves; the apply then runs as one transaction under a per-workspace lock."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Rollback is an apply",
+      "items": [
+        "wb rollback reads files with git show at the commit, refuses a dirty tree, and sends them through the same apply call.",
+        "Without --plan that call is the push route, which the server refuses with config_locked unless the workspace is open."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Not traced",
+      "items": [
+        "How the approval is recorded from the app is not shown here: the guides say it goes through the API today.",
+        "The CI template runs wb watch without --deployment, while watch.ts requires one. Not reconciled at this revision."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+grants:
+  - actions:
+      - create
+      - edit
+      - view
+    role: dispatcher
+  - actions:
+      - view
+    role: finance
+  - actions:
+      - create
+      - edit
+      - view
+    role: supervisor
+  - actions:
+      - view
+    role: technician
+  - actions:
+      - view
+    role: viewer
+columns: []

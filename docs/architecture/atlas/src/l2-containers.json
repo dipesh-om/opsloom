@@ -1,0 +1,483 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L2 Containers",
+    "subtitle": "The three Next apps, the platform server and the stores it talks to",
+    "output": "l2-containers.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "builder",
+      "type": "frontend",
+      "label": "Builder app",
+      "sublabel": "apps/builder, Next.js",
+      "pos": [
+        20,
+        60
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/builder/next.config.ts",
+          "line": 44,
+          "end_line": 46,
+          "label": "/api/auth rewrite to /v1/auth"
+        },
+        {
+          "path": "apps/builder/src/components/platform-provider.tsx",
+          "line": 24,
+          "label": "realtime client configured"
+        }
+      ]
+    },
+    {
+      "id": "ops",
+      "type": "frontend",
+      "label": "Ops app",
+      "sublabel": "apps/ops, Next.js",
+      "pos": [
+        20,
+        230
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/ops/next.config.ts",
+          "line": 44,
+          "label": "/api/auth rewrite to /v1/auth",
+          "end_line": 46
+        },
+        {
+          "path": "apps/ops/src/components/platform-provider.tsx",
+          "line": 27,
+          "label": "realtime client configured"
+        }
+      ]
+    },
+    {
+      "id": "admin",
+      "type": "frontend",
+      "label": "Admin app",
+      "sublabel": "apps/admin, Next.js",
+      "pos": [
+        20,
+        400
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/admin/next.config.ts",
+          "line": 44,
+          "end_line": 46,
+          "label": "/api/auth rewrite to /v1/auth"
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "type": "security",
+      "label": "Identity",
+      "sublabel": "Better Auth, /v1/auth",
+      "pos": [
+        290,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/app.module.ts",
+          "line": 81,
+          "label": "IdentityModule"
+        },
+        {
+          "path": "apps/server/src/config/env-schema.ts",
+          "line": 214,
+          "label": "AUTH_DB_URL"
+        }
+      ]
+    },
+    {
+      "id": "modules",
+      "type": "backend",
+      "label": "Domain modules",
+      "sublabel": "/v1 controllers and services",
+      "pos": [
+        290,
+        230
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/app.module.ts",
+          "line": 54,
+          "end_line": 118,
+          "label": "module imports and global guards"
+        }
+      ]
+    },
+    {
+      "id": "realtime",
+      "type": "messagebus",
+      "label": "Realtime gateway",
+      "sublabel": "socket.io, /v1/realtime",
+      "pos": [
+        290,
+        400
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/realtime/realtime.gateway.ts",
+          "line": 59
+        },
+        {
+          "path": "packages/core/src/realtime/socket.ts",
+          "line": 91,
+          "label": "createRealtime, socket.io client"
+        }
+      ]
+    },
+    {
+      "id": "queues",
+      "type": "messagebus",
+      "label": "Outbox relay and queues",
+      "sublabel": "BullMQ, 5 queues + 2 DLQs",
+      "pos": [
+        570,
+        230
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/queues.ts",
+          "line": 6,
+          "end_line": 33,
+          "label": "queue routing and DLQs"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/outbox-relay.ts",
+          "line": 16,
+          "end_line": 22,
+          "label": "queue_outbox to BullMQ"
+        }
+      ]
+    },
+    {
+      "id": "workers",
+      "type": "backend",
+      "label": "Job workers",
+      "sublabel": "WORKER_MODE all, api or worker",
+      "pos": [
+        570,
+        400
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/config/env-schema.ts",
+          "line": 104,
+          "label": "WORKER_MODE"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/queues.ts",
+          "line": 6
+        }
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "tenant data, identity, outbox",
+      "pos": [
+        860,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/config/env-schema.ts",
+          "line": 58,
+          "label": "DATABASE_URL"
+        },
+        {
+          "path": "dev/stack/compose.yml",
+          "line": 4
+        }
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "database",
+      "label": "Redis",
+      "sublabel": "BullMQ and socket.io adapter",
+      "pos": [
+        860,
+        230
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/common/redis/redis.config.ts",
+          "line": 32,
+          "label": "connection options"
+        },
+        {
+          "path": "apps/server/src/config/env-schema.ts",
+          "line": 239,
+          "label": "REDIS_URL"
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "type": "cloud",
+      "label": "Object storage",
+      "sublabel": "local disk or cloud bucket",
+      "pos": [
+        860,
+        400
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/common/storage/storage.module.ts",
+          "line": 9
+        },
+        {
+          "path": "apps/server/src/config/env-schema.ts",
+          "line": 75,
+          "label": "STORAGE_BACKEND"
+        }
+      ]
+    },
+    {
+      "id": "devstack",
+      "type": "external",
+      "label": "Dev stack",
+      "sublabel": "dev/test only: Postgres, Redis",
+      "pos": [
+        1130,
+        145
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "dev/stack/compose.yml",
+          "line": 3,
+          "end_line": 35,
+          "label": "db, redis, mailpit"
+        },
+        {
+          "path": "dev/stack/fake-gcs.compose.yml",
+          "line": 1,
+          "label": "fake bucket, cloud backend tests"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "apps/server (NestJS)",
+      "wraps": [
+        "identity",
+        "modules",
+        "realtime",
+        "queues",
+        "workers"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "builder-modules",
+      "from": "builder",
+      "to": "modules",
+      "label": "/v1 API",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ops-modules",
+      "from": "ops",
+      "to": "modules",
+      "label": "/v1 API",
+      "variant": "emphasis"
+    },
+    {
+      "id": "admin-modules",
+      "from": "admin",
+      "to": "modules",
+      "label": "/v1 API",
+      "variant": "emphasis"
+    },
+    {
+      "id": "builder-identity",
+      "from": "builder",
+      "to": "identity",
+      "label": "/api/auth rewrite",
+      "variant": "security"
+    },
+    {
+      "id": "ops-identity",
+      "from": "ops",
+      "to": "identity",
+      "label": "/api/auth rewrite",
+      "variant": "security"
+    },
+    {
+      "id": "admin-identity",
+      "from": "admin",
+      "to": "identity",
+      "label": "/api/auth rewrite",
+      "variant": "security"
+    },
+    {
+      "id": "builder-realtime",
+      "from": "builder",
+      "to": "realtime",
+      "label": "socket.io, ids only",
+      "variant": "dashed"
+    },
+    {
+      "id": "ops-realtime",
+      "from": "ops",
+      "to": "realtime",
+      "label": "socket.io, ids only",
+      "variant": "dashed"
+    },
+    {
+      "id": "modules-postgres",
+      "from": "modules",
+      "to": "postgres",
+      "label": "SQL, outbox rows"
+    },
+    {
+      "id": "identity-postgres",
+      "from": "identity",
+      "to": "postgres",
+      "label": "identity schema",
+      "variant": "security"
+    },
+    {
+      "id": "postgres-queues",
+      "from": "postgres",
+      "to": "queues",
+      "label": "outbox relay",
+      "variant": "dashed"
+    },
+    {
+      "id": "queues-redis",
+      "from": "queues",
+      "to": "redis",
+      "label": "BullMQ",
+      "variant": "dashed"
+    },
+    {
+      "id": "queues-workers",
+      "from": "queues",
+      "to": "workers",
+      "label": "consume",
+      "variant": "dashed"
+    },
+    {
+      "id": "modules-realtime",
+      "from": "modules",
+      "to": "realtime",
+      "label": "ids after commit",
+      "variant": "dashed"
+    },
+    {
+      "id": "realtime-redis",
+      "from": "realtime",
+      "to": "redis",
+      "label": "socket.io adapter",
+      "variant": "dashed"
+    },
+    {
+      "id": "modules-storage",
+      "from": "modules",
+      "to": "storage",
+      "label": "signed URLs"
+    },
+    {
+      "id": "devstack-postgres",
+      "from": "devstack",
+      "to": "postgres",
+      "label": "stands in",
+      "variant": "dashed"
+    },
+    {
+      "id": "devstack-redis",
+      "from": "devstack",
+      "to": "redis",
+      "label": "stands in",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Containers",
+      "items": [
+        "Builder, ops and admin each rewrite /api/auth/* to the server's /v1/auth/*, so the session cookie stays first-party",
+        "Domain modules sit behind the global guards declared in app.module.ts: authenticate, tenant, platform, rate limit",
+        "Jobs are written as queue_outbox rows in Postgres and relayed to BullMQ on Redis; workers run in the same process unless WORKER_MODE splits them"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "The admin app has no realtime client; builder and ops connect through the shared socket.io client in packages/core",
+        "How the apps and server are supervised in a deployment: see the deployment diagram"
+      ]
+    }
+  ]
+}

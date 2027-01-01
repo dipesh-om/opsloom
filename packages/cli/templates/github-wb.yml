@@ -1,0 +1,183 @@
+# Written by `wb init --ci github`. Keys: the secrets WB_API_KEY_QA and WB_API_KEY_PROD (nothing else is read from secrets), each set TWICE:
+#   - as a repository secret: a key with only the scopes config:read and config:plan. The `pr` and `plan-prod` jobs run on pull
+#     requests and on any workflow change, so they must never hold a key that can apply;
+#   - as an environment secret of the `qa` and `prod` environments (Settings, Environments): a key with config:apply as well. An
+#     environment secret overrides the repository secret of the same name, and only the deploy-* jobs run in those environments.
+# Runners: set the repository variable CI_RUNNER to the label of a self-hosted runner to move every job there; unset, they run on ubuntu-latest.
+# The prod gate does not rely on environment required reviewers. The `prod` environment holds secrets only. deploy-prod first runs the
+# gate shipped INSIDE the pinned @wb/cli package (not a file of this repository, which a change could weaken) and applies only the plan id it
+# verified: a repository admin must comment `wb-plan-approved <plan-id> <commit sha>` on the merged pull request after the plan was made (id
+# and sha are in the plan-prod summary), then re-run deploy-prod. By design every merge therefore shows a failed deploy-prod until an admin
+# approves and re-runs it. No plan id, a mismatch, a non-admin approval, an approval before the plan, a plan for another commit or for a
+# commit that is no longer the head of main all fail it.
+# Protect the gate (a pull request runs THIS file from its own branch, so these settings are what keeps the apply key out of its reach):
+#   1. Settings, Environments, `prod` and `qa`: set Deployment branches to `main` only (needs a paid plan on private repositories).
+#   2. Protect `main` with required review, so nothing reaches main unreviewed (branch protection: paid plan on private repositories).
+#   3. Add a CODEOWNERS entry `.github/** @<an admin>` and require code owner review (paid plan on private repositories).
+#   If your plan offers none of these: keep the apply keys OUT of repository-level secrets. Only the `prod` and `qa` environments may hold
+#   them, the repository secrets hold the plan-only keys, and treat anyone who can push a branch as able to run code with those plan keys.
+# Server addresses: the repository variables WB_SERVER_QA and WB_SERVER_PROD (origins, not secrets).
+name: wb
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # Pull requests: lint, test, and show what the change would do to qa and prod. Nothing is applied.
+  pr:
+    if: github.event_name == 'pull_request'
+    runs-on: ${{ vars.CI_RUNNER && fromJSON(format('["self-hosted","{0}"]', vars.CI_RUNNER)) || 'ubuntu-latest' }}
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      # the plans need the keys, which a pull request from a fork never gets: those only lint and test
+      CAN_PLAN: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - run: npm install --global @wb/cli@__WB_CLI_VERSION__
+      - run: wb lint --strict
+      - run: wb test
+      - name: Plan qa
+        if: env.CAN_PLAN == 'true'
+        run: wb plan --env qa --out qa.md
+        env:
+          WB_API_KEY_QA: ${{ secrets.WB_API_KEY_QA }}
+          WB_SERVER_QA: ${{ vars.WB_SERVER_QA }}
+      - name: Plan prod
+        if: env.CAN_PLAN == 'true'
+        run: wb plan --env prod --out prod.md
+        env:
+          WB_API_KEY_PROD: ${{ secrets.WB_API_KEY_PROD }}
+          WB_SERVER_PROD: ${{ vars.WB_SERVER_PROD }}
+      - name: Join the two reports
+        if: env.CAN_PLAN == 'true'
+        run: |
+          {
+            echo '## wb plan: qa'
+            cat qa.md
+            echo
+            echo '## wb plan: prod'
+            cat prod.md
+          } > wb-plan-comment.md
+      - uses: marocchino/sticky-pull-request-comment@52423e01640425a022ef5fd42c6fb5f633a02728 # v2.9.1
+        if: env.CAN_PLAN == 'true'
+        with:
+          header: wb-plan
+          path: wb-plan-comment.md
+
+  # Merged to main: apply to qa, check it, and watch it.
+  deploy-qa:
+    if: github.event_name == 'push'
+    runs-on: ${{ vars.CI_RUNNER && fromJSON(format('["self-hosted","{0}"]', vars.CI_RUNNER)) || 'ubuntu-latest' }}
+    environment: qa # holds the apply key (no reviewer needed: qa applies on every merge)
+    concurrency:
+      group: wb-qa
+      cancel-in-progress: false
+    env:
+      WB_API_KEY_QA: ${{ secrets.WB_API_KEY_QA }}
+      WB_SERVER_QA: ${{ vars.WB_SERVER_QA }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - run: npm install --global @wb/cli@__WB_CLI_VERSION__
+      - name: Apply the plan made for this commit
+        run: |
+          set -euo pipefail
+          id="$(wb plan --env qa --json | jq -r .id)"
+          case "$id" in ''|null|*[!A-Za-z0-9_-]*) echo 'no plan id' >&2; exit 1 ;; esac
+          wb apply --env qa --plan "$id"
+      - run: wb verify --env qa
+      - run: wb watch --env qa --for 30m
+
+  # Prod: a fresh plan, then a person approves it, then it is applied. The plan is made BEFORE the approval so the approver can read it.
+  # Uses the repository (plan-only) key: it never runs in an environment.
+  plan-prod:
+    if: github.event_name == 'push'
+    needs: deploy-qa
+    runs-on: ${{ vars.CI_RUNNER && fromJSON(format('["self-hosted","{0}"]', vars.CI_RUNNER)) || 'ubuntu-latest' }}
+    env:
+      WB_API_KEY_PROD: ${{ secrets.WB_API_KEY_PROD }}
+      WB_SERVER_PROD: ${{ vars.WB_SERVER_PROD }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - run: npm install --global @wb/cli@__WB_CLI_VERSION__
+      - run: wb plan --env prod --out prod.md --json > prod-plan.json
+      - name: Record which plan this is (id, commit) for the approval gate
+        run: |
+          set -euo pipefail
+          # the time is not recorded here: the gate takes it from GitHub (when this job finished), not from this runner's clock
+          jq -n --arg id "$(jq -r .id prod-plan.json)" --arg commit "$GITHUB_SHA" '{id: $id, commit: $commit}' > prod-plan-meta.json
+          {
+            cat prod.md
+            echo
+            echo "To approve, an admin comments on the merged pull request: \`wb-plan-approved $(jq -r .id prod-plan-meta.json) $GITHUB_SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: prod-plan
+          path: |
+            prod.md
+            prod-plan.json
+            prod-plan-meta.json
+          if-no-files-found: error
+
+  deploy-prod:
+    if: github.event_name == 'push'
+    needs: plan-prod
+    runs-on: ${{ vars.CI_RUNNER && fromJSON(format('["self-hosted","{0}"]', vars.CI_RUNNER)) || 'ubuntu-latest' }}
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    environment: prod # holds the apply key (secrets only); the approval gate is the first step below
+    concurrency:
+      group: wb-prod
+      cancel-in-progress: false
+    env:
+      WB_API_KEY_PROD: ${{ secrets.WB_API_KEY_PROD }}
+      WB_SERVER_PROD: ${{ vars.WB_SERVER_PROD }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - run: npm install --global @wb/cli@__WB_CLI_VERSION__
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: prod-plan
+      - name: Approval gate (refuses unless an admin approved this exact plan)
+        id: gate
+        run: node "$(npm root -g)/@wb/cli/gate/wb-prod-gate.mjs"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Apply the approved plan
+        run: |
+          set -euo pipefail
+          case "$WB_PLAN_ID" in ''|*[!A-Za-z0-9_-]*) echo 'no verified plan id' >&2; exit 1 ;; esac
+          wb apply --env prod --plan "$WB_PLAN_ID"
+        env:
+          WB_PLAN_ID: ${{ steps.gate.outputs.plan_id }}
+      - run: wb verify --env prod
+      - run: wb watch --env prod --for 30m

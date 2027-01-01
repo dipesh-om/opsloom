@@ -1,0 +1,21 @@
+name: access-test-add
+kind: accessTest
+change: add
+description: A new access expectation
+edits:
+  - op: create_file
+    file: tests/access/driver_cannot_edit_vehicles.yaml
+    value:
+      key: driver_cannot_edit_vehicles
+      description: A driver may not edit vehicles
+      role: driver
+      table: vehicles
+      actions:
+        edit: false
+        view: true
+      columns: {}
+expect:
+  - op: add
+    kind: accessTest
+    key: driver_cannot_edit_vehicles
+    verdict: safe

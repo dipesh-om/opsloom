@@ -1,0 +1,20 @@
+key: sla_policies
+module: field_service
+name: SLA policies
+singularName: SLA policy
+description: Hours allowed to finish a job, by priority
+position: 7
+recordPrefix: SP
+data: config
+rowKey: priority
+columns:
+  - key: hours
+    label: Hours
+    position: 2
+    type: number
+  - key: priority
+    label: Priority
+    position: 1
+    required: true
+    type: text
+    unique: true

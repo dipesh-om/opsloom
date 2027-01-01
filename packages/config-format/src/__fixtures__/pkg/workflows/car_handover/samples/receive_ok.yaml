@@ -1,0 +1,11 @@
+key: receive_ok
+name: Receive with a good odometer
+transition: receive
+actor:
+  attributes: {}
+  roles:
+    - hub_manager
+input:
+  odometer_out: 1200
+expected:
+  committed: true

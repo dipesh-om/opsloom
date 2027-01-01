@@ -1,0 +1,4 @@
+name: car-handover-demo
+formatVersion: 1
+minPlatformVersion: "1.0.0"
+description: Fictional car handover workspace, used as the format fixture

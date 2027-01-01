@@ -1,0 +1,10 @@
+describe('[tenancy] cross-workspace access', () => {
+  test.each([
+    { method: 'get', path: '/v1/tables/1' },
+    { method: 'post', path: '/v1/tables/1/rows' },
+  ])('$method $path from another workspace → 404', async ({ method, path }) => {});
+
+  for (const code of ['a', 'b']) {
+    it(`rejects code ${code} with 400`, () => {});
+  }
+});

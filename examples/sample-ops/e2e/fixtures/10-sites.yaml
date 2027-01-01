@@ -1,0 +1,5 @@
+key: name
+rows:
+  - name: North Depot
+    region: north
+    address: 1 Example Road, Testville

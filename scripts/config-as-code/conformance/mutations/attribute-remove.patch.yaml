@@ -1,0 +1,13 @@
+name: attribute-remove
+kind: attribute
+change: remove
+description: The zone attribute is dropped
+edits:
+  - op: remove
+    file: workspace/attributes.yaml
+    path: attributes[key=zone]
+expect:
+  - op: remove
+    kind: attribute
+    key: zone
+    verdict: safe

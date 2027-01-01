@@ -1,0 +1,699 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Server: Config as Code",
+    "subtitle": "ConfigModule: export, plan, apply, verify, watch and drift for workspace configuration, and the plan and verify queue jobs",
+    "output": "l3-server-config.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "ctl",
+      "type": "backend",
+      "label": "ConfigController",
+      "sublabel": "v1/workspaces/:ws/config",
+      "pos": [
+        50,
+        60
+      ],
+      "size": [
+        1265,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/config.module.ts",
+          "line": 27,
+          "label": "module entry: controllers, providers"
+        },
+        {
+          "path": "apps/server/src/modules/config/config.controller.ts",
+          "line": 22,
+          "end_line": 33,
+          "label": "controller deps"
+        },
+        {
+          "path": "apps/server/src/modules/config/config.controller.ts",
+          "line": 119,
+          "end_line": 125,
+          "label": "POST plans"
+        }
+      ]
+    },
+    {
+      "id": "drift",
+      "type": "backend",
+      "label": "ConfigDriftService",
+      "sublabel": "status, drift sweep",
+      "pos": [
+        50,
+        195
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/drift/config-drift.ts",
+          "line": 31,
+          "end_line": 39,
+          "label": "deps, registerHandler"
+        },
+        {
+          "path": "apps/server/src/modules/config/drift/config-drift.ts",
+          "line": 103,
+          "label": "private.config_drift_candidates"
+        },
+        {
+          "path": "apps/server/src/modules/config/drift/config-drift.ts",
+          "line": 117,
+          "label": "config_drift_record"
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "type": "backend",
+      "label": "ConfigPlanService",
+      "sublabel": "create, diff, approve, apply",
+      "pos": [
+        325,
+        195
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 94,
+          "end_line": 98,
+          "label": "deps"
+        },
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 125,
+          "end_line": 127,
+          "label": "jobs.enqueue config.plan"
+        },
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 264,
+          "end_line": 264,
+          "label": "run each check"
+        }
+      ]
+    },
+    {
+      "id": "apply",
+      "type": "backend",
+      "label": "ConfigApplyService",
+      "sublabel": "prepare, DDL txn, appliers",
+      "pos": [
+        600,
+        195
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 176,
+          "end_line": 180,
+          "label": "deps"
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 209,
+          "end_line": 209,
+          "label": "db.withDdl"
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 512,
+          "end_line": 512,
+          "label": "applier.apply"
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "type": "backend",
+      "label": "ConfigVerifyService",
+      "sublabel": "request, run checks",
+      "pos": [
+        875,
+        195
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/verify/config-verify.service.ts",
+          "line": 61,
+          "end_line": 66,
+          "label": "deps"
+        },
+        {
+          "path": "apps/server/src/modules/config/verify/config-verify.service.ts",
+          "line": 106,
+          "label": "jobs.enqueue config.verify"
+        },
+        {
+          "path": "apps/server/src/modules/config/verify/config-verify.service.ts",
+          "line": 268,
+          "label": "engine.runSamples"
+        }
+      ]
+    },
+    {
+      "id": "watch",
+      "type": "backend",
+      "label": "ConfigWatchService",
+      "sublabel": "post-deploy watch window",
+      "pos": [
+        1150,
+        195
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/watch/config-watch.service.ts",
+          "line": 26,
+          "end_line": 29,
+          "label": "deps"
+        },
+        {
+          "path": "apps/server/src/modules/config/watch/config-watch.service.ts",
+          "line": 49,
+          "label": "exportStateInTx"
+        },
+        {
+          "path": "apps/server/src/modules/config/watch/config-watch.service.ts",
+          "line": 56,
+          "label": "update watch"
+        }
+      ]
+    },
+    {
+      "id": "checks",
+      "type": "backend",
+      "label": "Plan checks",
+      "sublabel": "built-in and shadow checks",
+      "pos": [
+        187.5,
+        330
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/plan/checks.ts",
+          "line": 138,
+          "end_line": 138,
+          "label": "BUILT_IN_CHECKS"
+        },
+        {
+          "path": "apps/server/src/modules/config/shadow/shadow-checks.ts",
+          "line": 8,
+          "label": "SHADOW_CHECKS"
+        },
+        {
+          "path": "apps/server/src/modules/config/shadow/shadow-runtime.ts",
+          "line": 19,
+          "end_line": 21,
+          "label": "FunctionPool handle"
+        }
+      ]
+    },
+    {
+      "id": "export",
+      "type": "backend",
+      "label": "ConfigExportService",
+      "sublabel": "exportStateInTx, GraphRepo",
+      "pos": [
+        462.5,
+        330
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/export/config-export.service.ts",
+          "line": 30,
+          "end_line": 34,
+          "label": "deps"
+        },
+        {
+          "path": "apps/server/src/modules/config/export/config-export.service.ts",
+          "line": 42,
+          "end_line": 52,
+          "label": "exportWithOmitted"
+        },
+        {
+          "path": "apps/server/src/modules/config/config.module.ts",
+          "line": 27,
+          "label": "GraphRepo provider"
+        }
+      ]
+    },
+    {
+      "id": "appliers",
+      "type": "backend",
+      "label": "Kind appliers",
+      "sublabel": "REGISTRY, per object kind",
+      "pos": [
+        737.5,
+        330
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/apply/registry.ts",
+          "line": 42,
+          "label": "REGISTRY"
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 506,
+          "end_line": 506,
+          "label": "ApplyEnv svc"
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 635,
+          "end_line": 637,
+          "label": "#services via ModuleRef"
+        }
+      ]
+    },
+    {
+      "id": "jobsb",
+      "type": "external",
+      "label": "LedgeredJobs",
+      "sublabel": "JOBS_PORT: jobs row, enqueue",
+      "pos": [
+        1012.5,
+        330
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/tables.module.ts",
+          "line": 49,
+          "label": "JOBS_PORT useExisting LedgeredJobs"
+        },
+        {
+          "path": "apps/server/src/common/jobs/ledgered-jobs.ts",
+          "line": 38,
+          "label": "jobs row, then JobsService.enqueue"
+        },
+        {
+          "path": "apps/server/src/modules/config/verify/config-verify.service.ts",
+          "line": 105,
+          "end_line": 106,
+          "label": "enqueue"
+        }
+      ]
+    },
+    {
+      "id": "jobsa",
+      "type": "external",
+      "label": "LedgeredJobs",
+      "sublabel": "JOBS_PORT: jobs row, enqueue",
+      "pos": [
+        187.5,
+        465
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/tables.module.ts",
+          "line": 49,
+          "label": "JOBS_PORT useExisting LedgeredJobs"
+        },
+        {
+          "path": "apps/server/src/common/jobs/ledgered-jobs.ts",
+          "line": 38,
+          "label": "jobs row, then JobsService.enqueue"
+        },
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 125,
+          "end_line": 127,
+          "label": "enqueue"
+        }
+      ]
+    },
+    {
+      "id": "plancons",
+      "type": "messagebus",
+      "label": "ConfigPlanConsumer",
+      "sublabel": "config.plan job",
+      "pos": [
+        462.5,
+        465
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/plan/plan.consumer.ts",
+          "line": 26,
+          "end_line": 27,
+          "label": "QueueConsumer"
+        },
+        {
+          "path": "apps/server/src/modules/config/plan/plan.consumer.ts",
+          "line": 38,
+          "end_line": 40,
+          "label": "perform: plans.make"
+        },
+        {
+          "path": "apps/server/src/modules/config/plan/plan.consumer.ts",
+          "line": 50,
+          "end_line": 54,
+          "label": "onDead: failInJob"
+        }
+      ]
+    },
+    {
+      "id": "domain",
+      "type": "external",
+      "label": "Domain modules",
+      "sublabel": "Tables, Access, Forms, Rules...",
+      "pos": [
+        737.5,
+        465
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 635,
+          "end_line": 661,
+          "label": "ModuleRef lookups"
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 353,
+          "end_line": 353,
+          "label": "FunctionsService"
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 386,
+          "end_line": 386,
+          "label": "AccessService"
+        }
+      ]
+    },
+    {
+      "id": "vcons",
+      "type": "messagebus",
+      "label": "ConfigVerifyConsumer",
+      "sublabel": "config.verify job",
+      "pos": [
+        1012.5,
+        465
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/verify/verify.consumer.ts",
+          "line": 8,
+          "end_line": 10,
+          "label": "QueueConsumer"
+        },
+        {
+          "path": "apps/server/src/modules/config/verify/verify.consumer.ts",
+          "line": 14,
+          "label": "runInJob"
+        },
+        {
+          "path": "apps/server/src/modules/config/verify/verify.consumer.ts",
+          "line": 20,
+          "label": "failInJob"
+        }
+      ]
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "config_plans, deployments, applied objects",
+      "pos": [
+        50,
+        600
+      ],
+      "size": [
+        1265,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 142,
+          "end_line": 142,
+          "label": "insert config_plans"
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 526,
+          "end_line": 526,
+          "label": "insert config_deployments"
+        },
+        {
+          "path": "apps/server/src/modules/config/watch/config-watch.service.ts",
+          "line": 56,
+          "label": "update config_deployments"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "ctl-drift",
+      "from": "ctl",
+      "to": "drift",
+      "label": "status"
+    },
+    {
+      "id": "ctl-plan",
+      "from": "ctl",
+      "to": "plan",
+      "label": "plans, diff, push",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ctl-apply",
+      "from": "ctl",
+      "to": "apply",
+      "label": "policy"
+    },
+    {
+      "id": "ctl-verify",
+      "from": "ctl",
+      "to": "verify",
+      "label": "verify"
+    },
+    {
+      "id": "ctl-watch",
+      "from": "ctl",
+      "to": "watch",
+      "label": "watch"
+    },
+    {
+      "id": "plan-checks",
+      "from": "plan",
+      "to": "checks",
+      "label": "run checks"
+    },
+    {
+      "id": "plan-apply",
+      "from": "plan",
+      "to": "apply",
+      "label": "analyse, apply",
+      "variant": "emphasis"
+    },
+    {
+      "id": "plan-jobsa",
+      "from": "plan",
+      "to": "jobsa",
+      "label": "enqueue",
+      "variant": "dashed"
+    },
+    {
+      "id": "drift-plan",
+      "from": "drift",
+      "to": "plan",
+      "label": "getDeployment"
+    },
+    {
+      "id": "jobsa-plancons",
+      "from": "jobsa",
+      "to": "plancons",
+      "label": "JobsService, relay",
+      "variant": "dashed"
+    },
+    {
+      "id": "plancons-plan",
+      "from": "plancons",
+      "to": "plan",
+      "label": "prepare, make, finish"
+    },
+    {
+      "id": "apply-export",
+      "from": "apply",
+      "to": "export",
+      "label": "current state"
+    },
+    {
+      "id": "apply-appliers",
+      "from": "apply",
+      "to": "appliers",
+      "label": "apply changes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "appliers-domain",
+      "from": "appliers",
+      "to": "domain",
+      "label": "write objects"
+    },
+    {
+      "id": "verify-jobsb",
+      "from": "verify",
+      "to": "jobsb",
+      "label": "enqueue",
+      "variant": "dashed"
+    },
+    {
+      "id": "jobsb-vcons",
+      "from": "jobsb",
+      "to": "vcons",
+      "label": "JobsService, relay",
+      "variant": "dashed"
+    },
+    {
+      "id": "vcons-verify",
+      "from": "vcons",
+      "to": "verify",
+      "label": "runInJob"
+    },
+    {
+      "id": "verify-export",
+      "from": "verify",
+      "to": "export",
+      "label": "export model"
+    },
+    {
+      "id": "watch-export",
+      "from": "watch",
+      "to": "export",
+      "label": "export state"
+    },
+    {
+      "id": "drift-export",
+      "from": "drift",
+      "to": "export",
+      "label": "export state"
+    },
+    {
+      "id": "drift-pg",
+      "from": "drift",
+      "to": "pg",
+      "label": "drift rows"
+    },
+    {
+      "id": "plan-pg",
+      "from": "plan",
+      "to": "pg",
+      "label": "plans"
+    },
+    {
+      "id": "apply-pg",
+      "from": "apply",
+      "to": "pg",
+      "label": "deployments"
+    },
+    {
+      "id": "verify-pg",
+      "from": "verify",
+      "to": "pg",
+      "label": "verify result"
+    },
+    {
+      "id": "watch-pg",
+      "from": "watch",
+      "to": "pg",
+      "label": "watch result"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Reading the diagram",
+      "items": [
+        "POST plans enqueues a config.plan job on wb_maintenance; ConfigPlanConsumer runs the plan in the job, which exports the current state, analyses the package against it and runs the built-in and shadow checks",
+        "POST deployments (or push) goes through ConfigPlanService to ConfigApplyService, which prepares and gates the package, then applies it in one DDL transaction through the kind appliers",
+        "The kind appliers call the domain services (tables, rows, access, views, forms, functions, rules, reports, workflows, publish, connectors, inflow, named secrets and others, see ApplyServices) through ModuleRef",
+        "Verify is queued the same way as plans (config.verify). Watch exports the state again and writes config_deployments.watch; drift is registered on SystemSchedulers (wb_config_drift), exports the state, reads the last deployment through ConfigPlanService and records per workspace with private.config_drift_record",
+        "JOBS_PORT is provided by the Tables module as LedgeredJobs: it inserts the public.jobs ledger row (for wb_maintenance kinds) and then calls JobsService.enqueue",
+        "The ShadowRuntime provider hands the existing FunctionPool to the shadow checks as the function sandbox; no Redis use was found in the module files"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "ConfigLockService and ConfigLockInterceptor (APP_INTERCEPTOR): lock, unlock and the check on config-write routes; they read and write workspaces.config_mode; the lock and unlock edges from the controller are not drawn",
+        "NamedSecretsService (secrets list and set, through SecretBox of SecretsModule) and ConfigSamplesService (samples/run through EngineService) are called from the controller; not drawn",
+        "ConfigDriftService runs a sweep from SystemSchedulers (handler wb_config_drift); what fires that schedule was not traced here, (the controller edges to plan, apply, verify, watch and drift are drawn)",
+        "The controller edges to export, lock, secrets and samples are not drawn; the export route calls ConfigExportService directly",
+        "EngineService (EngineModule) is called by ConfigVerifyService (runSamples, config-verify.service.ts 268) and by ConfigSamplesService (config-samples.service.ts 64); no engine box or edges are drawn",
+        "GraphRepo is provided here and read by ConfigExportService; its queries and the export-*.ts readers are not traced table by table",
+        "The kind appliers and the plan checks are drawn as groups; each applier and check is not traced individually",
+        "Verify also calls IntegrationsService, InflowConnectionsService, InflowPreviewService, FormsService and ExplainService through ModuleRef (config-verify.service.ts 296 to 363); the engine call is named above and none of these is drawn as an edge"
+      ]
+    }
+  ]
+}

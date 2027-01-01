@@ -1,0 +1,20 @@
+name: unique-added-with-duplicates
+code: unique_violations
+description: vehicles.service_phone becomes unique while two vehicles share a number
+seed:
+  tables:
+    vehicles:
+      - reg_no: KA01AB1001
+        service_phone: 555-0101
+      - reg_no: KA01AB1002
+        service_phone: 555-0101
+patch:
+  - op: set
+    file: tables/vehicles/table.yaml
+    path: columns[key=service_phone].unique
+    value: true
+expect:
+  verdict: blocks
+  code: unique_violations
+  count: 2
+  unchanged: true

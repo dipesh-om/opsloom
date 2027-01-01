@@ -1,0 +1,8 @@
+grants:
+  - actions:
+      - view
+    role: dispatcher
+  - actions:
+      - view
+    role: supervisor
+columns: []

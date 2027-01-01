@@ -1,0 +1,8 @@
+key: technician_sees_own_region_only
+description: A technician sees the sites of their own region
+role: technician
+table: sites
+actions:
+  edit: false
+  view: true
+columns: {}

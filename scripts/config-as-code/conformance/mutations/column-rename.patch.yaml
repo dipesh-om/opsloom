@@ -1,0 +1,20 @@
+name: column-rename
+kind: column
+change: rename
+description: vehicles.notes becomes vehicles.remarks
+edits:
+  - op: set
+    file: tables/vehicles/table.yaml
+    path: columns[key=notes].key
+    value: remarks
+  - op: journal
+    entry:
+      kind: column
+      from: vehicles.notes
+      to: vehicles.remarks
+expect:
+  - op: rename
+    kind: column
+    key: vehicles.remarks
+    fromKey: vehicles.notes
+    verdict: safe

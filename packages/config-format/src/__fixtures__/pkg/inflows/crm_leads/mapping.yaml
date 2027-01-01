@@ -1,0 +1,10 @@
+mapping:
+  - column: odometer_in
+    source: $.odo
+    transform:
+      expression:
+        +:
+          - var: value
+          - 0
+  - column: reg_no
+    source: $.reg

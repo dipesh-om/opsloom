@@ -1,0 +1,2 @@
+# Places that may still hold an infrastructure name, the old domain or a real-looking phone number (see scripts/no-infra-names.test.mjs).
+# One `<glob>  # <task or part>: <reason>` per line; a line that matches no hit fails the test. Empty once PUB Task 5 is done.

@@ -1,0 +1,5 @@
+build/
+.docusaurus/
+.cache-loader/
+# generated MDX (DOCS-T3 onwards), built in CI
+generated/

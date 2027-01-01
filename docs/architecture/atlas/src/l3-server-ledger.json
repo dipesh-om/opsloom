@@ -1,0 +1,539 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Server: Ledger",
+    "subtitle": "The single ledger writer, its API services and the modules that post through it",
+    "output": "l3-server-ledger.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "ctl",
+      "type": "backend",
+      "label": "LedgerController",
+      "sublabel": "/v1 workspaces ledger API",
+      "pos": [
+        50,
+        284
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger.module.ts",
+          "line": 17,
+          "end_line": 17,
+          "label": "module entry: controllers and providers"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger.controller.ts",
+          "line": 91,
+          "end_line": 100
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "type": "backend",
+      "label": "LedgerReadService",
+      "sublabel": "entries, balances, statements",
+      "pos": [
+        325,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-read.service.ts",
+          "line": 120,
+          "end_line": 124
+        }
+      ]
+    },
+    {
+      "id": "admin",
+      "type": "backend",
+      "label": "LedgerAdminService",
+      "sublabel": "accounts, buckets, settings",
+      "pos": [
+        325,
+        172
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-admin.service.ts",
+          "line": 40,
+          "end_line": 41
+        }
+      ]
+    },
+    {
+      "id": "manual",
+      "type": "backend",
+      "label": "LedgerManualService",
+      "sublabel": "manual requests, approve, reverse",
+      "pos": [
+        325,
+        284
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-manual.service.ts",
+          "line": 43,
+          "end_line": 46
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-manual.service.ts",
+          "line": 114,
+          "end_line": 127,
+          "label": "poster.post and poster.reverse"
+        }
+      ]
+    },
+    {
+      "id": "openadmin",
+      "type": "backend",
+      "label": "LedgerOpeningAdminService",
+      "sublabel": "openings recompute, drift",
+      "pos": [
+        325,
+        396
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-opening-admin.service.ts",
+          "line": 68,
+          "end_line": 77,
+          "label": "openings.recompute"
+        }
+      ]
+    },
+    {
+      "id": "cutover",
+      "type": "backend",
+      "label": "LedgerCutoverService",
+      "sublabel": "cut-over gate",
+      "pos": [
+        325,
+        508
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-cutover.service.ts",
+          "line": 29,
+          "end_line": 33
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-cutover.service.ts",
+          "line": 55,
+          "end_line": 64,
+          "label": "opening dry runs"
+        }
+      ]
+    },
+    {
+      "id": "opening",
+      "type": "backend",
+      "label": "LedgerOpeningService",
+      "sublabel": "derive and post opening generations",
+      "pos": [
+        600,
+        452
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-opening.service.ts",
+          "line": 79,
+          "end_line": 82
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-opening.service.ts",
+          "line": 113,
+          "end_line": 130,
+          "label": "postOpening and reverse"
+        }
+      ]
+    },
+    {
+      "id": "poster",
+      "type": "backend",
+      "label": "LedgerPoster",
+      "sublabel": "the one ledger writer",
+      "pos": [
+        875,
+        284
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-poster.ts",
+          "line": 81,
+          "end_line": 82
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-poster.ts",
+          "line": 274,
+          "end_line": 274,
+          "label": "insert"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-poster.ts",
+          "line": 300,
+          "end_line": 330,
+          "label": "insert entry, lines, audit entry"
+        }
+      ]
+    },
+    {
+      "id": "wfpost",
+      "type": "backend",
+      "label": "LedgerWorkflowPost",
+      "sublabel": "engine ledger_post policy",
+      "pos": [
+        875,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-workflow-post.ts",
+          "line": 50,
+          "end_line": 52
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-workflow-post.ts",
+          "line": 65,
+          "end_line": 83,
+          "label": "namespaced key, poster.post"
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "type": "backend",
+      "label": "LedgerHistoryService",
+      "sublabel": "historical import",
+      "pos": [
+        600,
+        172
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-history.service.ts",
+          "line": 37,
+          "end_line": 37
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-history.service.ts",
+          "line": 62,
+          "end_line": 62,
+          "label": "postHistorical"
+        }
+      ]
+    },
+    {
+      "id": "engine",
+      "type": "external",
+      "label": "Engine pipeline",
+      "sublabel": "ledger_post effect",
+      "pos": [
+        1150,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/effects/ledger-post-effect.ts",
+          "line": 67,
+          "end_line": 67,
+          "label": "check"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/effects/ledger-post-effect.ts",
+          "line": 81,
+          "end_line": 81,
+          "label": "scope.services.ledgerPost"
+        }
+      ]
+    },
+    {
+      "id": "pay",
+      "type": "external",
+      "label": "Payments",
+      "sublabel": "payment-ledger posts and reverses",
+      "pos": [
+        1150,
+        228
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-ledger.ts",
+          "line": 104,
+          "end_line": 191,
+          "label": "post at 104 and 191, reverse at 125"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-ledger.ts",
+          "line": 104,
+          "end_line": 191,
+          "label": "post at 104 and 150, reverse at 125"
+        }
+      ]
+    },
+    {
+      "id": "bday",
+      "type": "external",
+      "label": "Birthday rule",
+      "sublabel": "daily waiver post",
+      "pos": [
+        1150,
+        340
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/birthday/birthday-rule.service.ts",
+          "line": 185,
+          "end_line": 185,
+          "label": "poster.post"
+        }
+      ]
+    },
+    {
+      "id": "mig",
+      "type": "external",
+      "label": "Migration",
+      "sublabel": "imports history entries",
+      "pos": [
+        600,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/migration/migration.service.ts",
+          "line": 503,
+          "end_line": 503,
+          "label": "ledgerHistory.importEntries"
+        }
+      ]
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "entries, lines, accounts",
+      "pos": [
+        875,
+        508
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/ledger/ledger-poster.ts",
+          "line": 300,
+          "end_line": 300,
+          "label": "ledger_entries"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-poster.ts",
+          "line": 320,
+          "end_line": 320,
+          "label": "ledger_lines"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-poster.ts",
+          "line": 216,
+          "end_line": 216,
+          "label": "ledger_accounts"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "ctl-read",
+      "from": "ctl",
+      "to": "read",
+      "label": "reads"
+    },
+    {
+      "id": "ctl-admin",
+      "from": "ctl",
+      "to": "admin",
+      "label": "config"
+    },
+    {
+      "id": "ctl-manual",
+      "from": "ctl",
+      "to": "manual",
+      "label": "manual"
+    },
+    {
+      "id": "ctl-openadmin",
+      "from": "ctl",
+      "to": "openadmin",
+      "label": "openings"
+    },
+    {
+      "id": "manual-poster",
+      "from": "manual",
+      "to": "poster",
+      "label": "post, reverse",
+      "variant": "emphasis"
+    },
+    {
+      "id": "openadmin-opening",
+      "from": "openadmin",
+      "to": "opening",
+      "label": "recompute"
+    },
+    {
+      "id": "opening-poster",
+      "from": "opening",
+      "to": "poster",
+      "label": "opening",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cutover-opening",
+      "from": "cutover",
+      "to": "opening",
+      "label": "dry runs"
+    },
+    {
+      "id": "ctl-cutover",
+      "from": "ctl",
+      "to": "cutover",
+      "label": "cutover"
+    },
+    {
+      "id": "history-poster",
+      "from": "history",
+      "to": "poster",
+      "label": "postHistorical",
+      "variant": "emphasis"
+    },
+    {
+      "id": "wfpost-poster",
+      "from": "wfpost",
+      "to": "poster",
+      "label": "post",
+      "variant": "emphasis"
+    },
+    {
+      "id": "engine-wfpost",
+      "from": "engine",
+      "to": "wfpost",
+      "label": "ledger_post",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pay-poster",
+      "from": "pay",
+      "to": "poster",
+      "label": "post, reverse",
+      "variant": "emphasis"
+    },
+    {
+      "id": "bday-poster",
+      "from": "bday",
+      "to": "poster",
+      "label": "post",
+      "variant": "emphasis"
+    },
+    {
+      "id": "mig-history",
+      "from": "mig",
+      "to": "history",
+      "label": "import"
+    },
+    {
+      "id": "poster-pg",
+      "from": "poster",
+      "to": "pg",
+      "label": "insert",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Reading the diagram",
+      "items": [
+        "LedgerPoster is the one writer the module code uses for ledger_entries and ledger_lines; post, reverse and historical posts look up the idempotency key first; opening posts insert directly and fall back to the key lookup when the unique-key insert races",
+        "Callers outside the module (engine effect, payments, birthday tick, migration) post inside their own transaction, so a refusal rolls their move back",
+        "The workflow policy wrapper namespaces the key as wf:run:move:part and refuses templated system accounts"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "Redis and object storage are not touched by this module",
+        "Admin and read services reach Postgres through DbService and are drawn as one edge each; their exact tables were not traced",
+        "The database triggers that assign seq and enforce balance are referenced in poster comments, their SQL was not read",
+        "Reads need ledger_read (everything) or ledger_read_owned (only accounts whose owner row the reader can read); LedgerReadService.readLevel decides, and an entry touching hidden accounts is shown with those lines collapsed (ledger-read.service.ts)"
+      ]
+    }
+  ]
+}

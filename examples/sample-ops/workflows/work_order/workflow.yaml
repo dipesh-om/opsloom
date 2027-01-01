@@ -1,0 +1,137 @@
+format: wb.workflow
+formatVersion: 2
+workflow:
+  correlationPath: null
+  description: From request to invoice
+  key: work_order
+  name: Work order
+version:
+  inputSchema: {}
+  runVariablesSchema: {}
+  startChecks: []
+  startEffects: []
+  startFormKey: null
+states:
+  - color: "#2563eb"
+    key: assigned
+    kind: normal
+    name: Assigned
+    position:
+      x: 240
+      "y": 0
+    waitsForSignal: false
+  - color: "#16a34a"
+    key: done
+    kind: normal
+    name: Done
+    position:
+      x: 720
+      "y": 0
+    waitsForSignal: false
+  - color: "#2563eb"
+    key: in_progress
+    kind: normal
+    name: In progress
+    position:
+      x: 480
+      "y": 0
+    waitsForSignal: false
+  - color: "#16a34a"
+    key: invoiced
+    kind: final
+    name: Invoiced
+    position:
+      x: 960
+      "y": 0
+    waitsForSignal: false
+  - color: "#64748b"
+    key: open
+    kind: initial
+    name: Open
+    position:
+      x: 0
+      "y": 0
+    waitsForSignal: false
+timers:
+  - action: notify
+    afterMinutes: 480
+    businessHours: true
+    channel: in_app
+    key: sla_chase
+    roles:
+      - supervisor
+    stateKey: assigned
+    transitionKey: null
+emitters:
+  - condition: null
+    config:
+      body: A work order was assigned
+      title: Work order assigned
+      to:
+        kind: role
+        value: technician
+    emitOn: transition
+    enabled: true
+    onFailure: null
+    payloadMapping: null
+    position: 0
+    retry: null
+    stateKey: null
+    target: notify
+    transform: null
+    transitionKey: assign
+    writeBack: null
+bindings:
+  - restartPolicy: never
+    startPolicy: on_create
+    statusColumn: status
+    table: work_orders
+invokers:
+  - config:
+      cron: 0 8 * * 1-5
+    enabled: true
+    key: daily_digest
+    kind: schedule
+    mode: start
+access:
+  grants:
+    - canDesign: false
+      canPublish: false
+      canStart: true
+      canViewRuns: true
+      role: dispatcher
+      startCondition: null
+    - canDesign: false
+      canPublish: false
+      canStart: false
+      canViewRuns: true
+      role: supervisor
+      startCondition: null
+stateLocks:
+  - column: work_orders.priority
+    level: read
+    state: assigned
+  - column: work_orders.labour_hours
+    level: read
+    state: done
+  - column: work_orders.priority
+    level: read
+    state: done
+  - column: work_orders.scheduled_at
+    level: read
+    state: done
+  - column: work_orders.priority
+    level: read
+    state: in_progress
+  - column: work_orders.scheduled_at
+    level: read
+    state: in_progress
+  - column: work_orders.labour_hours
+    level: read
+    state: invoiced
+  - column: work_orders.priority
+    level: read
+    state: invoiced
+  - column: work_orders.scheduled_at
+    level: read
+    state: invoiced

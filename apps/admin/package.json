@@ -1,0 +1,38 @@
+{
+  "name": "@wb/admin",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1 -p ${PORT:-3005}",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1 -p ${PORT:-3005}",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint",
+    "test": "mkdir -p ../../.test-results && node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=../../.test-results/admin.xml 'src/**/*.test.ts'"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.104.1",
+    "@wb/core": "*",
+    "@wb/types": "*",
+    "@wb/ui": "*",
+    "lucide-react": "^1.52.0",
+    "next": "16.3.8",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1",
+    "sonner": "^2.0.8",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@eslint/compat": "^2.1.1",
+    "eslint": "^10",
+    "eslint-config-next": "16.3.8",
+    "tailwindcss": "^4",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,14 @@
+name: report-change
+kind: report
+change: change
+description: fuel_mix refreshes on a schedule
+edits:
+  - op: set
+    file: reports/fuel_mix.yaml
+    path: schedule
+    value: 0 5 * * *
+expect:
+  - op: change
+    kind: report
+    key: fuel_mix
+    verdict: safe

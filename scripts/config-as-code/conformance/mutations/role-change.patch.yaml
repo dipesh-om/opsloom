@@ -1,0 +1,15 @@
+name: role-change
+kind: role
+change: change
+description: The auditor role gains a permission
+edits:
+  - op: set
+    file: workspace/roles/auditor.yaml
+    path: permissions
+    value:
+      - monitor_runs
+expect:
+  - op: change
+    kind: role
+    key: auditor
+    verdict: safe

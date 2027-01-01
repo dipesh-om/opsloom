@@ -1,0 +1,714 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Package config-format",
+    "subtitle": "Entry barrel, parse and render, and the pure checks over the package model",
+    "output": "l3-pkg-config-format.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "server",
+      "type": "backend",
+      "label": "Config module",
+      "sublabel": "apps/server, caller",
+      "pos": [
+        20,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 3,
+          "label": "imports parse, render, lint, hash, scan"
+        },
+        {
+          "path": "apps/server/src/modules/config/config.controller.ts",
+          "line": 3,
+          "label": "imports renderPackage"
+        }
+      ]
+    },
+    {
+      "id": "cli",
+      "type": "external",
+      "label": "CLI",
+      "sublabel": "packages/cli, caller",
+      "pos": [
+        20,
+        230
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/cli/src/fs-package.ts",
+          "line": 4,
+          "label": "imports caseCollisions, locateFile"
+        }
+      ]
+    },
+    {
+      "id": "index",
+      "type": "backend",
+      "label": "Public entry",
+      "sublabel": "src/index.ts barrel",
+      "pos": [
+        250,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/config-format/src/index.ts",
+          "line": 1,
+          "label": "re-exports of every module",
+          "end_line": 31
+        },
+        {
+          "path": "packages/config-format/package.json",
+          "line": 6,
+          "label": "exports map to ./src/index.ts"
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "type": "backend",
+      "label": "Layout",
+      "sublabel": "path to kind and keys",
+      "pos": [
+        250,
+        230
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/config-format/src/layout.ts",
+          "line": 11,
+          "label": "ENTRIES table of path patterns",
+          "end_line": 40
+        },
+        {
+          "path": "packages/config-format/src/layout.ts",
+          "line": 45,
+          "label": "locateFile"
+        },
+        {
+          "path": "packages/config-format/src/layout.ts",
+          "line": 87,
+          "label": "rowsPathFor"
+        }
+      ]
+    },
+    {
+      "id": "canonical",
+      "type": "backend",
+      "label": "Canonical YAML",
+      "sublabel": "YAML parse and render",
+      "pos": [
+        250,
+        400
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/config-format/src/canonical.ts",
+          "line": 126,
+          "label": "renderYaml"
+        },
+        {
+          "path": "packages/config-format/src/canonical.ts",
+          "line": 135,
+          "label": "parseYaml"
+        },
+        {
+          "path": "packages/config-format/src/canonical.ts",
+          "line": 1,
+          "label": "yaml library import"
+        }
+      ]
+    },
+    {
+      "id": "csv",
+      "type": "backend",
+      "label": "Rows CSV",
+      "sublabel": "RFC 4180 rows",
+      "pos": [
+        250,
+        570
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/config-format/src/csv.ts",
+          "line": 35,
+          "label": "renderCsv"
+        },
+        {
+          "path": "packages/config-format/src/csv.ts",
+          "line": 43,
+          "label": "splitCsv"
+        },
+        {
+          "path": "packages/config-format/src/csv.ts",
+          "line": 105,
+          "label": "parseCsv"
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "type": "backend",
+      "label": "Model and schemas",
+      "sublabel": "PackageModel, schemas",
+      "pos": [
+        480,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/config-format/src/model.ts",
+          "line": 65,
+          "label": "PackageModel"
+        },
+        {
+          "path": "packages/config-format/src/model.ts",
+          "line": 100,
+          "label": "FILE_KINDS",
+          "end_line": 104
+        },
+        {
+          "path": "packages/config-format/src/schemas/index.ts",
+          "line": 60,
+          "label": "FILE_SCHEMAS, every nested object strict"
+        }
+      ]
+    },
+    {
+      "id": "parse",
+      "type": "backend",
+      "label": "Parse",
+      "sublabel": "files to model, issues",
+      "pos": [
+        480,
+        230
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/config-format/src/parse.ts",
+          "line": 29,
+          "label": "parsePackage, never throws"
+        },
+        {
+          "path": "packages/config-format/src/parse.ts",
+          "line": 1,
+          "label": "uses parseYaml"
+        },
+        {
+          "path": "packages/config-format/src/parse.ts",
+          "line": 58,
+          "label": "validates with FILE_SCHEMAS"
+        }
+      ]
+    },
+    {
+      "id": "render",
+      "type": "backend",
+      "label": "Render",
+      "sublabel": "model to files",
+      "pos": [
+        480,
+        400
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/config-format/src/render.ts",
+          "line": 49,
+          "label": "renderPackage"
+        },
+        {
+          "path": "packages/config-format/src/render.ts",
+          "line": 19,
+          "label": "functionUsers"
+        }
+      ]
+    },
+    {
+      "id": "refs",
+      "type": "backend",
+      "label": "Reference graph",
+      "sublabel": "edges between objects",
+      "pos": [
+        710,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/config-format/src/refs.ts",
+          "line": 463,
+          "label": "buildRefGraph"
+        },
+        {
+          "path": "packages/config-format/src/refs.ts",
+          "line": 1,
+          "label": "uses system keys from @wb/types"
+        }
+      ]
+    },
+    {
+      "id": "lint",
+      "type": "backend",
+      "label": "Lint",
+      "sublabel": "offline package checks",
+      "pos": [
+        710,
+        230
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/config-format/src/lint.ts",
+          "line": 16,
+          "label": "lintPackage"
+        },
+        {
+          "path": "packages/config-format/src/lint.ts",
+          "line": 9,
+          "label": "CONFIG_MAX_ROWS"
+        },
+        {
+          "path": "packages/config-format/src/lint.ts",
+          "line": 35,
+          "label": "unresolved refs from the graph",
+          "end_line": 38
+        }
+      ]
+    },
+    {
+      "id": "diff",
+      "type": "backend",
+      "label": "Diff and order",
+      "sublabel": "plan changes",
+      "pos": [
+        710,
+        400
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/config-format/src/diff.ts",
+          "line": 356,
+          "label": "diffPackages"
+        },
+        {
+          "path": "packages/config-format/src/diff.ts",
+          "line": 115,
+          "label": "RowKeyError"
+        },
+        {
+          "path": "packages/config-format/src/order.ts",
+          "line": 16,
+          "label": "orderChanges"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "type": "backend",
+      "label": "Access matrix",
+      "sublabel": "role, table, column",
+      "pos": [
+        710,
+        570
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/config-format/src/access-matrix.ts",
+          "line": 42,
+          "label": "accessMatrix"
+        },
+        {
+          "path": "packages/config-format/src/access-matrix.ts",
+          "line": 123,
+          "label": "diffAccess"
+        },
+        {
+          "path": "packages/config-format/src/access-matrix.ts",
+          "line": 156,
+          "label": "diffUnmask"
+        }
+      ]
+    },
+    {
+      "id": "hash",
+      "type": "backend",
+      "label": "Hash",
+      "sublabel": "sha256 of files",
+      "pos": [
+        940,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/config-format/src/hash.ts",
+          "line": 102,
+          "label": "objectHash"
+        },
+        {
+          "path": "packages/config-format/src/hash.ts",
+          "line": 109,
+          "label": "hashModel, environments excluded"
+        }
+      ]
+    },
+    {
+      "id": "draft",
+      "type": "backend",
+      "label": "Draft-only",
+      "sublabel": "unpublished stubs",
+      "pos": [
+        940,
+        230
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/config-format/src/draft-only.ts",
+          "line": 71,
+          "label": "draftOnlyIds"
+        },
+        {
+          "path": "packages/config-format/src/draft-only.ts",
+          "line": 84,
+          "label": "withoutDraftOnly"
+        }
+      ]
+    },
+    {
+      "id": "secrets",
+      "type": "security",
+      "label": "Secrets scan",
+      "sublabel": "scan, placeholders",
+      "pos": [
+        940,
+        400
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/config-format/src/secrets-scan.ts",
+          "line": 443,
+          "label": "scanSecrets"
+        },
+        {
+          "path": "packages/config-format/src/placeholders.ts",
+          "line": 88,
+          "label": "resolvePlaceholders"
+        }
+      ]
+    },
+    {
+      "id": "rename",
+      "type": "backend",
+      "label": "Rename",
+      "sublabel": "rewrite keys, refs",
+      "pos": [
+        940,
+        570
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/config-format/src/rename.ts",
+          "line": 238,
+          "label": "renameInModel"
+        },
+        {
+          "path": "packages/config-format/src/rename.ts",
+          "line": 119,
+          "label": "rewriteRowText"
+        }
+      ]
+    },
+    {
+      "id": "types",
+      "type": "external",
+      "label": "@wb/types",
+      "sublabel": "shared constants",
+      "pos": [
+        1170,
+        230
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/config-format/src/lint.ts",
+          "line": 1,
+          "label": "CONFIG_FILE_COLUMN_TYPES, configColumnProblem"
+        },
+        {
+          "path": "packages/config-format/src/rename.ts",
+          "line": 1,
+          "label": "key patterns and reserved keys"
+        }
+      ]
+    },
+    {
+      "id": "jsonschema",
+      "type": "cloud",
+      "label": "JSON Schema build",
+      "sublabel": "npm run schemas",
+      "pos": [
+        1170,
+        400
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/config-format/scripts/json-schemas.ts",
+          "line": 8,
+          "label": "zod toJSONSchema per kind",
+          "end_line": 13
+        },
+        {
+          "path": "packages/config-format/package.json",
+          "line": 11,
+          "label": "schemas script"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "packages/config-format",
+      "wraps": [
+        "index",
+        "layout",
+        "canonical",
+        "csv",
+        "model",
+        "parse",
+        "render",
+        "refs",
+        "lint",
+        "diff",
+        "access",
+        "hash",
+        "draft",
+        "secrets",
+        "rename",
+        "jsonschema"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "server-index",
+      "from": "server",
+      "to": "index",
+      "label": "imports",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cli-index",
+      "from": "cli",
+      "to": "index",
+      "label": "imports",
+      "variant": "emphasis"
+    },
+    {
+      "id": "index-parse",
+      "from": "index",
+      "to": "parse",
+      "label": "parsePackage"
+    },
+    {
+      "id": "index-render",
+      "from": "index",
+      "to": "render",
+      "label": "renderPackage"
+    },
+    {
+      "id": "parse-canonical",
+      "from": "parse",
+      "to": "canonical",
+      "label": "parseYaml"
+    },
+    {
+      "id": "parse-csv",
+      "from": "parse",
+      "to": "csv",
+      "label": "parseCsv"
+    },
+    {
+      "id": "parse-layout",
+      "from": "parse",
+      "to": "layout",
+      "label": "locateFile"
+    },
+    {
+      "id": "parse-model",
+      "from": "parse",
+      "to": "model",
+      "label": "FILE_SCHEMAS"
+    },
+    {
+      "id": "render-canonical",
+      "from": "render",
+      "to": "canonical",
+      "label": "renderYaml"
+    },
+    {
+      "id": "render-csv",
+      "from": "render",
+      "to": "csv",
+      "label": "renderCsv"
+    },
+    {
+      "id": "render-layout",
+      "from": "render",
+      "to": "layout",
+      "label": "pathFor"
+    },
+    {
+      "id": "render-refs",
+      "from": "render",
+      "to": "refs",
+      "label": "function users",
+      "variant": "dashed"
+    },
+    {
+      "id": "lint-refs",
+      "from": "lint",
+      "to": "refs",
+      "label": "graph edges"
+    },
+    {
+      "id": "lint-types",
+      "from": "lint",
+      "to": "types",
+      "label": "column rules",
+      "variant": "security"
+    },
+    {
+      "id": "rename-refs",
+      "from": "rename",
+      "to": "refs",
+      "label": "edges"
+    },
+    {
+      "id": "rename-types",
+      "from": "rename",
+      "to": "types",
+      "label": "key rules",
+      "variant": "dashed"
+    },
+    {
+      "id": "secrets-csv",
+      "from": "secrets",
+      "to": "csv",
+      "label": "splitCsv",
+      "variant": "dashed"
+    },
+    {
+      "id": "jsonschema-model",
+      "from": "jsonschema",
+      "to": "model",
+      "label": "FILE_SCHEMAS",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Shape",
+      "items": [
+        "Everything is a pure function over a PackageModel or a map of file paths; the package opens no database, network or disk",
+        "parsePackage never throws: each problem becomes an issue and the object is left out of the model",
+        "renderPackage writes canonical files, so a hash over them is stable"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "Test files and the schemas folder of per-kind zod definitions beyond the strict FILE_SCHEMAS registry",
+        "How the server applies planned changes: see the server config module"
+      ]
+    }
+  ]
+}

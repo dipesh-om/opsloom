@@ -1,0 +1,23 @@
+name: column-type-changed-with-data
+code: column_has_data
+description: vehicles.seats changes from number to text while two vehicles hold a value
+seed:
+  tables:
+    vehicles:
+      - reg_no: KA01AB1001
+        seats: 5
+      - reg_no: KA01AB1002
+        seats: 5
+patch:
+  - op: set
+    file: tables/vehicles/table.yaml
+    path: columns[key=seats].type
+    value: text
+  - op: remove
+    file: tables/vehicles/table.yaml
+    path: columns[key=seats].rules
+expect:
+  verdict: blocks
+  code: column_has_data
+  count: 2
+  unchanged: true

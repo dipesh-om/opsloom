@@ -1,0 +1,23 @@
+key: submit
+name: Submit
+fromStateKey: draft
+toStateKey: submitted
+formKey: inspection
+isAutomatic: false
+systemOnly: false
+priority: 0
+condition: null
+allowedRoles:
+  - technician
+checks: []
+preCalls: []
+transforms: []
+mappings: {}
+commitEffects: []
+escalateAfterHours: null
+escalationRoles: []
+fourEyes: null
+inputSchema: null
+onPrecheckFailure: null
+readAs: actor
+requireAssignee: false

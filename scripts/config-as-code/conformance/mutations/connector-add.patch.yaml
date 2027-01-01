@@ -1,0 +1,45 @@
+name: connector-add
+kind: connector
+change: add
+description: A new fuel-price connector with one operation
+edits:
+  - op: create_file
+    file: connectors/fuel/connector.yaml
+    value:
+      key: fuel
+      name: Fuel prices
+      description: A fictional fuel-price service
+      baseUrl: https://fuel.example.test
+      authType: none
+      authConfig: {}
+      defaultHeaders: {}
+      timeoutMs: 5000
+  - op: create_file
+    file: connectors/fuel/operations/price.yaml
+    value:
+      key: price
+      name: Price
+      description: null
+      method: GET
+      path: /reverse
+      query:
+        lat: "{{inputs.lat}}"
+      headers: {}
+      body: null
+      inputs:
+        - key: lat
+          label: Latitude
+          required: true
+          type: number
+      outputMapping:
+        place: $.place
+      outputSchema: null
+      successCondition: null
+      errorMessage: null
+      readOnly: true
+      idempotent: true
+expect:
+  - op: add
+    kind: connector
+    key: fuel
+    verdict: safe

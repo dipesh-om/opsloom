@@ -1,0 +1,25 @@
+key: fee_schemes
+module: operations
+name: Fee schemes
+singularName: Fee scheme
+position: 2
+recordPrefix: FS
+data: config
+rowKey: scheme
+columns:
+  - key: daily_fee
+    label: Daily fee
+    options:
+      currency: INR
+    position: 2
+    type: currency
+  - key: grace_days
+    label: Grace days
+    position: 3
+    type: number
+  - key: scheme
+    label: Scheme
+    position: 1
+    required: true
+    type: text
+    unique: true

@@ -1,0 +1,375 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "L4 Scheduled Inflow Run",
+    "subtitle": "Schedule tick, page fetch and upsert, finish, and dead-letter handling",
+    "output": "l4-seq-inflow-run.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "column_fit": "spread",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "participants": [
+    {
+      "id": "sched",
+      "type": "backend",
+      "label": "Schedule",
+      "sublabel": "cron next run",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/syncs/schedule.ts",
+          "line": 16,
+          "end_line": 31,
+          "label": "validateCron, nextRunAt"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/errors.ts",
+          "line": 85,
+          "end_line": 97,
+          "label": "ensureNextRun calls nextRunAt"
+        }
+      ]
+    },
+    {
+      "id": "queue",
+      "type": "messagebus",
+      "label": "Job queue",
+      "sublabel": "inflow_jobs",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/page.worker.ts",
+          "line": 98,
+          "end_line": 99,
+          "label": "consumer of inflow_jobs"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/dead-letter.ts",
+          "line": 7,
+          "end_line": 13,
+          "label": "DLQ row written by queue"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/finish.worker.ts",
+          "line": 51,
+          "end_line": 52,
+          "label": "inflow.finish consumer"
+        }
+      ]
+    },
+    {
+      "id": "page",
+      "type": "backend",
+      "label": "Page worker",
+      "sublabel": "fetches via connector",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/page.worker.ts",
+          "line": 121,
+          "end_line": 223,
+          "label": "prepare"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/page.worker.ts",
+          "line": 225,
+          "end_line": 281,
+          "label": "perform and fetch"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/page.worker.ts",
+          "line": 287,
+          "end_line": 371,
+          "label": "finish"
+        }
+      ]
+    },
+    {
+      "id": "upsert",
+      "type": "backend",
+      "label": "Upserter",
+      "sublabel": "upsertBatch",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/upserter.ts",
+          "line": 123,
+          "end_line": 131,
+          "label": "upsertBatch"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/upserter.ts",
+          "line": 225,
+          "end_line": 247,
+          "label": "row write under savepoint"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/upserter.ts",
+          "line": 250,
+          "end_line": 258,
+          "label": "claim, markSeen, quota"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Run store",
+      "sublabel": "runs, pages, rows",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/page.worker.ts",
+          "line": 337,
+          "end_line": 346,
+          "label": "counters, page committed"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/finish.worker.ts",
+          "line": 109,
+          "end_line": 112,
+          "label": "run status, next_run"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/system-schedulers.ts",
+          "line": 39,
+          "end_line": 39,
+          "label": "wb_due_syncs tick"
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "type": "backend",
+      "label": "Finish worker",
+      "sublabel": "inflow.finish",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/finish.worker.ts",
+          "line": 63,
+          "end_line": 115,
+          "label": "handle"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/finish.worker.ts",
+          "line": 161,
+          "end_line": 207,
+          "label": "on_delete policy"
+        }
+      ]
+    },
+    {
+      "id": "dead",
+      "type": "backend",
+      "label": "Dead letter",
+      "sublabel": "onDead",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/dead-letter.ts",
+          "line": 14,
+          "end_line": 18,
+          "label": "failRunOfDeadMessage"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/page.worker.ts",
+          "line": 373,
+          "end_line": 376,
+          "label": "page onDead"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/finish.worker.ts",
+          "line": 209,
+          "end_line": 212,
+          "label": "finish onDead"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 166,
+      "to": 336,
+      "label": "Schedule + prepare"
+    },
+    {
+      "from": 340,
+      "to": 584,
+      "label": "Fetch + upsert"
+    },
+    {
+      "from": 588,
+      "to": 730,
+      "label": "Finish"
+    },
+    {
+      "from": 734,
+      "to": 808,
+      "label": "Dead-letter"
+    }
+  ],
+  "messages": [
+    {
+      "from": "db",
+      "to": "queue",
+      "y": 180,
+      "label": "due sync: page 0 (unread SQL)",
+      "variant": "emphasis",
+      "note": "private.enqueue_due_syncs inserts the run and clears next_run_at; its body was not read, so how the page-0 message is enqueued is unknown"
+    },
+    {
+      "from": "queue",
+      "to": "page",
+      "y": 214,
+      "label": "deliver inflow.page",
+      "variant": "emphasis"
+    },
+    {
+      "from": "page",
+      "to": "db",
+      "y": 248,
+      "label": "prepare: lock run, take token",
+      "variant": "default"
+    },
+    {
+      "from": "db",
+      "to": "sched",
+      "y": 282,
+      "label": "ensureNextRun: next_run_at null",
+      "variant": "default"
+    },
+    {
+      "from": "sched",
+      "to": "db",
+      "y": 316,
+      "label": "nextRunAt (five-field cron)",
+      "variant": "return"
+    },
+    {
+      "from": "page",
+      "to": "queue",
+      "y": 360,
+      "label": "fetch 429/5xx: retry later",
+      "variant": "dashed",
+      "note": "the connector's fetchPage (page.worker.ts:243-251) runs with no transaction open; its remote source is not modelled; a retryable failure throws RetryLaterError and the queue re-delivers with Retry-After"
+    },
+    {
+      "from": "page",
+      "to": "upsert",
+      "y": 394,
+      "label": "upsertBatch(mapped, matchBy sealed)",
+      "variant": "emphasis"
+    },
+    {
+      "from": "upsert",
+      "to": "db",
+      "y": 428,
+      "label": "write rows (savepoints)",
+      "variant": "default"
+    },
+    {
+      "from": "upsert",
+      "to": "page",
+      "y": 462,
+      "label": "counts and row ids",
+      "variant": "return"
+    },
+    {
+      "from": "page",
+      "to": "db",
+      "y": 496,
+      "label": "page committed, counters",
+      "variant": "default"
+    },
+    {
+      "from": "page",
+      "to": "queue",
+      "y": 530,
+      "label": "enqueue next page",
+      "variant": "emphasis",
+      "note": "or inflow.finish when there is no next page"
+    },
+    {
+      "from": "page",
+      "to": "queue",
+      "y": 564,
+      "label": "enqueue finish (last page)",
+      "variant": "dashed"
+    },
+    {
+      "from": "queue",
+      "to": "finish",
+      "y": 608,
+      "label": "deliver inflow.finish",
+      "variant": "emphasis"
+    },
+    {
+      "from": "finish",
+      "to": "db",
+      "y": 642,
+      "label": "end run, apply on_delete",
+      "variant": "emphasis",
+      "note": "cursor_value moves only on succeeded"
+    },
+    {
+      "from": "finish",
+      "to": "sched",
+      "y": 676,
+      "label": "ensureNextRun",
+      "variant": "default"
+    },
+    {
+      "from": "sched",
+      "to": "db",
+      "y": 710,
+      "label": "set next_run_at",
+      "variant": "return"
+    },
+    {
+      "from": "queue",
+      "to": "dead",
+      "y": 754,
+      "label": "dead after maxAttempts",
+      "variant": "security",
+      "note": "page or finish message"
+    },
+    {
+      "from": "dead",
+      "to": "db",
+      "y": 788,
+      "label": "failRun, event, next_run_at",
+      "variant": "security",
+      "note": "same transaction as the inflow_dlq row"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "One page per message",
+      "items": [
+        "Each inflow.page message fetches one page by its stored cursor",
+        "The connector fetch runs with no transaction open",
+        "The page commits and the next message is enqueued together"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Finish and schedule",
+      "items": [
+        "inflow.finish ends the run as succeeded or partial",
+        "ensureNextRun sets next_run_at from the five-field cron",
+        "How the due-sync SQL enqueues page 0 is not shown here"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Dead letters",
+      "items": [
+        "A retryable fetch failure is retried by the queue",
+        "After the retry budget the message goes to inflow_dlq",
+        "onDead fails the run in the finishing transaction"
+      ]
+    }
+  ]
+}

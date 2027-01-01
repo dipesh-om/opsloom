@@ -1,0 +1,76 @@
+key: sites
+module: field_service
+name: Sites
+singularName: Site
+description: A customer location with equipment to service
+position: 1
+recordPrefix: ST
+titleColumn: name
+data: operational
+columns:
+  - key: address
+    label: Address
+    position: 3
+    type: long_text
+  - key: contact_licence_no
+    label: Contact licence no
+    position: 8
+    type: text
+  - key: contact_phone
+    label: Contact phone
+    position: 7
+    type: phone
+    unique: true
+  - key: kind
+    label: Kind
+    options:
+      choices:
+        - label: Depot
+          value: depot
+        - label: Partner site
+          value: partner_site
+        - label: Leased
+          value: leased
+    position: 9
+    type: single_select
+  - key: lease_end
+    label: Lease end
+    position: 11
+    type: date
+  - key: location
+    label: Location
+    position: 4
+    type: location
+  - key: name
+    label: Name
+    position: 2
+    required: true
+    type: text
+    unique: true
+  - key: partner
+    label: Partner
+    position: 10
+    type: text
+  - key: region
+    label: Region
+    options:
+      choices:
+        - label: North
+          value: north
+        - label: South
+          value: south
+        - label: East
+          value: east
+        - label: West
+          value: west
+    position: 1
+    required: true
+    type: single_select
+  - key: site_code
+    label: Site code
+    position: 6
+    rules:
+      pattern: ^[A-Z]{3}-[0-9]{4}$
+      patternMessage: Site code like ABC-1234
+    type: text
+    unique: true

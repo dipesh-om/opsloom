@@ -1,0 +1,6 @@
+key: label
+rows:
+  - label: IN-A
+    asset: { $link: assets/AC-0001 }
+  - label: IN-B
+    asset: { $link: assets/AC-0001 }

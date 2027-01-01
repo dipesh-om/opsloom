@@ -1,0 +1,5 @@
+key: region_viewer
+name: Region viewer
+description: Reads the sites of their own region; holds nothing else
+permissions: []
+moduleAccess: []

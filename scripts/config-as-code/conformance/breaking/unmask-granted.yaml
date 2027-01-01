@@ -1,0 +1,13 @@
+name: unmask-granted
+code: unmask_widened
+description: drivers gain read on the masked vehicles.owner_email
+seed: {}
+patch:
+  - op: set
+    file: tables/vehicles/access.yaml
+    path: columns[column=owner_email].level
+    value: read
+expect:
+  verdict: blocks
+  code: unmask_widened
+  unchanged: true

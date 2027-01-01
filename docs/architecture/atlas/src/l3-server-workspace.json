@@ -1,0 +1,903 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Server: workspace",
+    "subtitle": "The workspace NestJS module: routes, services, audit export consumer and its edges",
+    "output": "l3-server-workspace.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "permission",
+      "type": "security",
+      "label": "PermissionService",
+      "sublabel": "effective permissions, require(Any)",
+      "pos": [
+        60,
+        90
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/permission.service.ts",
+          "line": 32,
+          "end_line": 41,
+          "label": "permissionsIn reads workspace_roles"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/workspace.module.ts",
+          "line": 64,
+          "label": "provider and export"
+        }
+      ]
+    },
+    {
+      "id": "interceptors",
+      "type": "security",
+      "label": "Route interceptors",
+      "sublabel": "RequireAnyPermission, AuditDenied",
+      "pos": [
+        60,
+        300
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/require-permission.ts",
+          "line": 52,
+          "end_line": 53,
+          "label": "permissions.require, requireAny"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-denied.interceptor.ts",
+          "line": 56,
+          "end_line": 63,
+          "label": "audit.write denied.<action>"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/workspace.module.ts",
+          "line": 67,
+          "end_line": 70,
+          "label": "global APP_INTERCEPTOR"
+        }
+      ]
+    },
+    {
+      "id": "controllers",
+      "type": "backend",
+      "label": "Controllers (9)",
+      "sublabel": "/v1 routes, Members registered first",
+      "pos": [
+        330,
+        40
+      ],
+      "size": [
+        190,
+        610
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/workspace.module.ts",
+          "line": 37,
+          "end_line": 50,
+          "label": "controller list and ordering"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit.controller.ts",
+          "line": 27,
+          "end_line": 28,
+          "label": "audit routes"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/invitations.controller.ts",
+          "line": 36,
+          "end_line": 37,
+          "label": "invitation routes"
+        }
+      ]
+    },
+    {
+      "id": "workspaces",
+      "type": "backend",
+      "label": "WorkspacesService",
+      "sublabel": "create, update, delete, quotas",
+      "pos": [
+        600,
+        40
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/workspaces.service.ts",
+          "line": 212,
+          "label": "createWorkspaceSchema in tx"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/workspaces.service.ts",
+          "line": 359,
+          "end_line": 360,
+          "label": "startFloorRebuild via JOBS_PORT"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/workspaces.service.ts",
+          "line": 510,
+          "end_line": 515,
+          "label": "realtime.recheck after delete"
+        }
+      ]
+    },
+    {
+      "id": "members",
+      "type": "backend",
+      "label": "MembersService",
+      "sublabel": "members, join, status, reset link",
+      "pos": [
+        600,
+        150
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/members.service.ts",
+          "line": 94,
+          "end_line": 100,
+          "label": "deps incl. optional IdentityService"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/members.service.ts",
+          "line": 352,
+          "end_line": 355,
+          "label": "identity.passwordResetLink"
+        }
+      ]
+    },
+    {
+      "id": "invitations",
+      "type": "backend",
+      "label": "InvitationsService",
+      "sublabel": "create, preview, accept, revoke",
+      "pos": [
+        600,
+        260
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/invitations.service.ts",
+          "line": 112,
+          "end_line": 119,
+          "label": "deps"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/invitations.service.ts",
+          "line": 251,
+          "label": "audit.write"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/invitations.service.ts",
+          "line": 453,
+          "end_line": 455,
+          "label": "mailer.send after commit"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "type": "backend",
+      "label": "Roles, attributes, profile",
+      "sublabel": "three services, one per area",
+      "pos": [
+        600,
+        370
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/roles.service.ts",
+          "line": 60,
+          "end_line": 66,
+          "label": "RolesService deps"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/attributes.service.ts",
+          "line": 49,
+          "end_line": 54,
+          "label": "AttributesService deps"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/profile.service.ts",
+          "line": 15,
+          "end_line": 17,
+          "label": "ProfileService deps"
+        }
+      ]
+    },
+    {
+      "id": "branding",
+      "type": "backend",
+      "label": "BrandingHostService",
+      "sublabel": "custom login host DNS proof",
+      "pos": [
+        600,
+        480
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/branding-host.service.ts",
+          "line": 69,
+          "end_line": 82,
+          "label": "deps and role"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/branding-host.service.ts",
+          "line": 84,
+          "end_line": 86,
+          "label": "registers wb_host_reverify"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/branding-host.service.ts",
+          "line": 125,
+          "end_line": 128,
+          "label": "DNS TXT lookup"
+        }
+      ]
+    },
+    {
+      "id": "exports",
+      "type": "backend",
+      "label": "Audit export services",
+      "sublabel": "sync stream and background jobs",
+      "pos": [
+        600,
+        590
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/audit-export.service.ts",
+          "line": 33,
+          "end_line": 38,
+          "label": "AuditExportService"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-export-jobs.service.ts",
+          "line": 85,
+          "end_line": 92,
+          "label": "AuditExportJobsService deps"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-export-jobs.service.ts",
+          "line": 124,
+          "end_line": 125,
+          "label": "enqueue audit_export"
+        }
+      ]
+    },
+    {
+      "id": "tables",
+      "type": "backend",
+      "label": "Tables module",
+      "sublabel": "createWorkspaceSchema",
+      "pos": [
+        940,
+        40
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/tables.service.ts",
+          "line": 394,
+          "label": "createWorkspaceSchema"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/workspace.module.ts",
+          "line": 36,
+          "label": "forwardRef import"
+        }
+      ]
+    },
+    {
+      "id": "realtime",
+      "type": "messagebus",
+      "label": "RealtimeAccess",
+      "sublabel": "recheck(workspace) after delete",
+      "pos": [
+        940,
+        130
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/realtime/realtime.access.ts",
+          "line": 28,
+          "label": "recheck contract"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/workspaces.service.ts",
+          "line": 510,
+          "end_line": 515,
+          "label": "recheck after delete commit"
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "type": "security",
+      "label": "IdentityService",
+      "sublabel": "magic link, SMS, reset link",
+      "pos": [
+        940,
+        220
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/identity/identity.service.ts",
+          "line": 109,
+          "end_line": 110,
+          "label": "signInMagicLink"
+        },
+        {
+          "path": "apps/server/src/modules/identity/identity.service.ts",
+          "line": 129,
+          "label": "passwordResetLink"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/invite-mailer.ts",
+          "line": 12,
+          "end_line": 38,
+          "label": "InviteMailer wraps it"
+        }
+      ]
+    },
+    {
+      "id": "collab",
+      "type": "backend",
+      "label": "NotificationsService",
+      "sublabel": "createInvitation, flush",
+      "pos": [
+        940,
+        310
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/collab/notifications.service.ts",
+          "line": 137,
+          "label": "createInvitation"
+        },
+        {
+          "path": "apps/server/src/modules/collab/notifications.service.ts",
+          "line": 184,
+          "label": "flush"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/workspace.module.ts",
+          "line": 36,
+          "label": "forwardRef import"
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "type": "backend",
+      "label": "AuditService",
+      "sublabel": "only audit writer, list query",
+      "pos": [
+        940,
+        400
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/audit.service.ts",
+          "line": 54,
+          "end_line": 68,
+          "label": "insert into audit_log in caller tx"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit.service.ts",
+          "line": 83,
+          "end_line": 100,
+          "label": "list via DbService.withTenant"
+        }
+      ]
+    },
+    {
+      "id": "ratelimit",
+      "type": "backend",
+      "label": "RateLimitService",
+      "sublabel": "host-verify token bucket",
+      "pos": [
+        940,
+        490
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/branding-host.service.ts",
+          "line": 118,
+          "end_line": 119,
+          "label": "limits.take host-verify"
+        },
+        {
+          "path": "apps/server/src/modules/ratelimit/ratelimit.service.ts",
+          "line": 76,
+          "label": "rate_buckets insert"
+        }
+      ]
+    },
+    {
+      "id": "jobs",
+      "type": "messagebus",
+      "label": "Jobs module",
+      "sublabel": "JOBS_PORT, SystemSchedulers",
+      "pos": [
+        1280,
+        490
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/system-schedulers.ts",
+          "line": 102,
+          "end_line": 123,
+          "label": "BullMQ Queue/Worker, registerHandler"
+        },
+        {
+          "path": "apps/server/src/common/jobs/jobs.port.ts",
+          "line": 14,
+          "end_line": 22,
+          "label": "JobsPort seam"
+        }
+      ]
+    },
+    {
+      "id": "consumer",
+      "type": "backend",
+      "label": "AuditExportConsumer",
+      "sublabel": "queue wb_maintenance",
+      "pos": [
+        1280,
+        640
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/audit-export.consumer.ts",
+          "line": 55,
+          "end_line": 61,
+          "label": "QueueConsumer wb_maintenance"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-export.consumer.ts",
+          "line": 140,
+          "label": "storage.append"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-export.consumer.ts",
+          "line": 151,
+          "label": "jobs.enqueue next slice"
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "type": "database",
+      "label": "AuditExportStorage port",
+      "sublabel": "bound to DbAuditExportStorage",
+      "pos": [
+        940,
+        590
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/audit-export-storage.ts",
+          "line": 4,
+          "end_line": 20,
+          "label": "port and symbol"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-export-storage.ts",
+          "line": 22,
+          "end_line": 28,
+          "label": "DbAuditExportStorage inserts parts"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/workspace.module.ts",
+          "line": 63,
+          "label": "AUDIT_EXPORT_STORAGE binding"
+        }
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "database",
+      "label": "Redis",
+      "sublabel": "BullMQ via SystemSchedulers",
+      "pos": [
+        1280,
+        380
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/system-schedulers.ts",
+          "line": 3,
+          "label": "bullmq Queue and Worker"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/system-schedulers.ts",
+          "line": 105,
+          "end_line": 106,
+          "label": "queue and worker fields"
+        }
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "audit_log, workspaces, export parts",
+      "pos": [
+        1280,
+        760
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/audit.service.ts",
+          "line": 55,
+          "end_line": 67,
+          "label": "audit_log insert"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/branding-host.service.ts",
+          "line": 136,
+          "label": "workspaces update"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-export-storage.ts",
+          "line": 26,
+          "end_line": 27,
+          "label": "audit_export_files insert"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "backend",
+      "label": "DbService",
+      "sublabel": "withTenant, withWorker, withQueue",
+      "pos": [
+        940,
+        760
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/audit.service.ts",
+          "line": 73,
+          "label": "AuditService injects DbService"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit.service.ts",
+          "line": 91,
+          "label": "withTenant"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/branding-host.service.ts",
+          "line": 154,
+          "end_line": 189,
+          "label": "withQueue and withWorker"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "WorkspaceModule",
+      "wraps": [
+        "interceptors",
+        "permission",
+        "controllers",
+        "workspaces",
+        "members",
+        "invitations",
+        "access",
+        "branding",
+        "exports",
+        "audit",
+        "consumer",
+        "storage"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "ic-ctl",
+      "from": "interceptors",
+      "to": "controllers",
+      "label": "wraps routes",
+      "variant": "security"
+    },
+    {
+      "id": "ic-perm",
+      "from": "interceptors",
+      "to": "permission",
+      "label": "require()",
+      "variant": "security"
+    },
+    {
+      "id": "ic-audit",
+      "from": "interceptors",
+      "to": "audit",
+      "label": "denied.* row",
+      "variant": "security"
+    },
+    {
+      "id": "ctl-workspaces",
+      "from": "controllers",
+      "to": "workspaces",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ctl-members",
+      "from": "controllers",
+      "to": "members",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ctl-invitations",
+      "from": "controllers",
+      "to": "invitations",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ctl-access",
+      "from": "controllers",
+      "to": "access",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ctl-branding",
+      "from": "controllers",
+      "to": "branding",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ctl-exports",
+      "from": "controllers",
+      "to": "exports",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ws-tables",
+      "from": "workspaces",
+      "to": "tables",
+      "label": "schema"
+    },
+    {
+      "id": "ws-rt",
+      "from": "workspaces",
+      "to": "realtime",
+      "label": "recheck",
+      "variant": "dashed"
+    },
+    {
+      "id": "ws-jobs",
+      "from": "workspaces",
+      "to": "jobs",
+      "label": "floor rebuild"
+    },
+    {
+      "id": "mem-id",
+      "from": "members",
+      "to": "identity",
+      "label": "reset link"
+    },
+    {
+      "id": "inv-id",
+      "from": "invitations",
+      "to": "identity",
+      "label": "magic link",
+      "variant": "dashed"
+    },
+    {
+      "id": "inv-collab",
+      "from": "invitations",
+      "to": "collab",
+      "label": "notify"
+    },
+    {
+      "id": "inv-audit",
+      "from": "invitations",
+      "to": "audit",
+      "label": "audit.write"
+    },
+    {
+      "id": "br-audit",
+      "from": "branding",
+      "to": "audit",
+      "label": "audit.write"
+    },
+    {
+      "id": "br-rl",
+      "from": "branding",
+      "to": "ratelimit",
+      "label": "verify limit"
+    },
+    {
+      "id": "br-jobs",
+      "from": "branding",
+      "to": "jobs",
+      "label": "reverify tick",
+      "variant": "dashed"
+    },
+    {
+      "id": "ex-jobs",
+      "from": "exports",
+      "to": "jobs",
+      "label": "enqueue"
+    },
+    {
+      "id": "ex-st",
+      "from": "exports",
+      "to": "storage",
+      "label": "read, remove"
+    },
+    {
+      "id": "jobs-cons",
+      "from": "jobs",
+      "to": "consumer",
+      "label": "wb_maintenance",
+      "variant": "dashed"
+    },
+    {
+      "id": "cons-st",
+      "from": "consumer",
+      "to": "storage",
+      "label": "append parts"
+    },
+    {
+      "id": "cons-jobs",
+      "from": "consumer",
+      "to": "jobs",
+      "label": "next slice",
+      "variant": "dashed"
+    },
+    {
+      "id": "st-pg",
+      "from": "storage",
+      "to": "postgres",
+      "label": "audit_export_files"
+    },
+    {
+      "id": "audit-db",
+      "from": "audit",
+      "to": "db",
+      "label": "withTenant"
+    },
+    {
+      "id": "db-pg",
+      "from": "db",
+      "to": "postgres",
+      "label": "SQL"
+    },
+    {
+      "id": "jobs-redis",
+      "from": "jobs",
+      "to": "redis",
+      "label": "BullMQ"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Scope",
+      "items": [
+        "L3 view of apps/server/src/modules/workspace: module wiring, controllers, services, one queue consumer and the edges to other modules and stores. Not a class diagram: helpers such as rbac, member-scope, slug and invite-token are left out."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Shared dependencies, not drawn per service",
+      "items": [
+        "Every service injects DbService and most inject AuditService and PermissionService (workspaces, members, roles, attributes, audit export). Per-service edges would only repeat the same two arrows, so audit and permission edges are shown for the callers whose evidence is cited."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Storage and Redis: no direct use",
+      "items": [
+        "The module has no object storage client. Finished audit exports are kept as rows in Postgres (audit_export_files) behind the AUDIT_EXPORT_STORAGE port, so an object store could replace it later. The module has no direct Redis code either; Redis appears only through the Jobs module's BullMQ queue and worker. Whether messages sent with JobsPort.enqueue reach Redis through the outbox relay was not traced here (unknown); see the L2 containers view."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Unknowns",
+      "items": [
+        "Not read: the tenant guard and DbService internals, JobsService.enqueue behind the JOBS_PORT binding in the tables module, how the queue runner dispatches to AuditExportConsumer, and whether the rate-limit buckets share the same Postgres as tenant data beyond the rate_buckets insert. Edges to those are drawn from the call sites only."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Cyclic imports",
+      "items": [
+        "WorkspaceModule imports TablesModule and CollabModule through forwardRef; AuditService.writeAuditEntry is a plain function so the tables module can write audit rows without importing this module."
+      ]
+    }
+  ]
+}

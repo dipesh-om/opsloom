@@ -1,0 +1,2 @@
+# FROZEN (Task 7i): files that name a data table without tableRef today. Delete a line when you convert the file; never add one.
+# Empty after Task 8: every file uses tableRef/tableRefSql/guards or the stored-name DDL builders.

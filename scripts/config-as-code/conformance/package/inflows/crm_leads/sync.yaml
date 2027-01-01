@@ -1,0 +1,16 @@
+key: crm_leads
+name: CRM leads
+table: car_handovers
+stream: leads
+params: {}
+filters: null
+trigger: schedule
+scheduleCron: 0 */6 * * *
+upsertKey: reg_no
+mode: incremental
+cursorField: updated_at
+onDelete: keep
+enabled: true
+asOf: null
+requireApproval: false
+webhookSignature: null

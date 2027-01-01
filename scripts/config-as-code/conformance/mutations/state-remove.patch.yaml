@@ -1,0 +1,18 @@
+name: state-remove
+kind: state
+change: remove
+description: The final state and the transition into it are removed
+edits:
+  - op: remove
+    file: workflows/service_flow/workflow.yaml
+    path: states[key=done]
+  - op: delete_file
+    file: workflows/service_flow/transitions/finish.yaml
+expect:
+  - op: change
+    kind: workflow
+    key: service_flow
+    fields:
+      - states[done]
+      - transitions.finish
+    verdict: safe

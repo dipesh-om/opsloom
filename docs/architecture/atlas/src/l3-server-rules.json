@@ -1,0 +1,730 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Server: Rules and Birthday",
+    "subtitle": "Rule drafts, publish checks, evaluation, comparison and recompute jobs, plus the daily birthday tick",
+    "output": "l3-server-rules.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "rulesctl",
+      "type": "backend",
+      "label": "RulesController",
+      "sublabel": "rules, drafts, try, impact, publish",
+      "pos": [
+        50,
+        262.5
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rules.module.ts",
+          "line": 36,
+          "end_line": 36,
+          "label": "module entry: controllers"
+        },
+        {
+          "path": "apps/server/src/modules/rules/rules.controller.ts",
+          "line": 91,
+          "end_line": 98
+        },
+        {
+          "path": "apps/server/src/modules/rules/rules.controller.ts",
+          "line": 208,
+          "end_line": 220,
+          "label": "publish and retire routes"
+        }
+      ]
+    },
+    {
+      "id": "repctl",
+      "type": "backend",
+      "label": "RulesReportsController",
+      "sublabel": "explain, compare, sign-off",
+      "pos": [
+        325,
+        330
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rules-reports.controller.ts",
+          "line": 35,
+          "end_line": 42
+        },
+        {
+          "path": "apps/server/src/modules/rules/rules-reports.controller.ts",
+          "line": 64,
+          "end_line": 74,
+          "label": "POST compare"
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "type": "backend",
+      "label": "RuleExplainService",
+      "sublabel": "explain; uses runner, rows, access",
+      "pos": [
+        50,
+        465
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rules-reports.controller.ts",
+          "line": 38,
+          "end_line": 38,
+          "label": "injected into the reports controller"
+        },
+        {
+          "path": "apps/server/src/modules/rules/rule-explain.service.ts",
+          "line": 34,
+          "end_line": 43
+        }
+      ]
+    },
+    {
+      "id": "svc",
+      "type": "backend",
+      "label": "RulesService",
+      "sublabel": "definitions, versions, publish, retire",
+      "pos": [
+        325,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rules.module.ts",
+          "line": 38,
+          "end_line": 38,
+          "label": "providers"
+        },
+        {
+          "path": "apps/server/src/modules/rules/rules.service.ts",
+          "line": 106,
+          "end_line": 119,
+          "label": "insert rules and rule_versions"
+        },
+        {
+          "path": "apps/server/src/modules/rules/rules.service.ts",
+          "line": 307,
+          "end_line": 307,
+          "label": "publish"
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "type": "backend",
+      "label": "Publish and retire checks",
+      "sublabel": "tests, caller checks, usages, recompute",
+      "pos": [
+        600,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/publish.ts",
+          "line": 80,
+          "end_line": 80,
+          "label": "publishRuleVersion"
+        },
+        {
+          "path": "apps/server/src/modules/rules/publish.ts",
+          "line": 189,
+          "end_line": 190,
+          "label": "rule_callers_break gate"
+        },
+        {
+          "path": "apps/server/src/modules/rules/publish.ts",
+          "line": 217,
+          "end_line": 217,
+          "label": "recompute.afterPublish"
+        }
+      ]
+    },
+    {
+      "id": "usages",
+      "type": "backend",
+      "label": "RuleUsages",
+      "sublabel": "rule_usages rows per consumer",
+      "pos": [
+        875,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/usages.ts",
+          "line": 44,
+          "end_line": 44,
+          "label": "replaceFor"
+        },
+        {
+          "path": "apps/server/src/modules/rules/usages.ts",
+          "line": 68,
+          "end_line": 75,
+          "label": "delete and insert rule_usages"
+        }
+      ]
+    },
+    {
+      "id": "recompute",
+      "type": "backend",
+      "label": "RuleRecomputeService",
+      "sublabel": "enqueue calc_recompute per column",
+      "pos": [
+        600,
+        195
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rule-recompute.service.ts",
+          "line": 60,
+          "end_line": 61
+        },
+        {
+          "path": "apps/server/src/modules/rules/rule-recompute.service.ts",
+          "line": 98,
+          "end_line": 106,
+          "label": "enqueue per following column"
+        }
+      ]
+    },
+    {
+      "id": "cmpsvc",
+      "type": "backend",
+      "label": "RuleCompareService",
+      "sublabel": "report row plus rules_compare job",
+      "pos": [
+        600,
+        330
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rule-compare.service.ts",
+          "line": 64,
+          "end_line": 74
+        },
+        {
+          "path": "apps/server/src/modules/rules/rule-compare.service.ts",
+          "line": 100,
+          "end_line": 113,
+          "label": "insert report, enqueue job"
+        }
+      ]
+    },
+    {
+      "id": "impact",
+      "type": "backend",
+      "label": "RuleImpactService",
+      "sublabel": "draft impact over table rows",
+      "pos": [
+        325,
+        465
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rule-impact.service.ts",
+          "line": 33,
+          "end_line": 44
+        },
+        {
+          "path": "apps/server/src/modules/rules/rule-impact.service.ts",
+          "line": 156,
+          "end_line": 156,
+          "label": "runner.run"
+        }
+      ]
+    },
+    {
+      "id": "resolver",
+      "type": "backend",
+      "label": "RuleResolver",
+      "sublabel": "rule versions as of a date",
+      "pos": [
+        875,
+        465
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rule-resolver.ts",
+          "line": 118,
+          "end_line": 118,
+          "label": "rule_versions read"
+        },
+        {
+          "path": "apps/server/src/modules/rules/rule-resolver.ts",
+          "line": 197,
+          "end_line": 197
+        }
+      ]
+    },
+    {
+      "id": "runner",
+      "type": "backend",
+      "label": "RuleRunner",
+      "sublabel": "preload callees, run rule",
+      "pos": [
+        600,
+        465
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rule-runner.ts",
+          "line": 15,
+          "end_line": 20
+        },
+        {
+          "path": "apps/server/src/modules/rules/rule-runner.ts",
+          "line": 44,
+          "end_line": 59,
+          "label": "runRule with pool runner"
+        }
+      ]
+    },
+    {
+      "id": "cmpcons",
+      "type": "messagebus",
+      "label": "RulesCompareConsumer",
+      "sublabel": "wb_maintenance, rules_compare",
+      "pos": [
+        875,
+        330
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/compare.consumer.ts",
+          "line": 30,
+          "end_line": 31
+        },
+        {
+          "path": "apps/server/src/modules/rules/compare.consumer.ts",
+          "line": 63,
+          "end_line": 66,
+          "label": "report set ready"
+        }
+      ]
+    },
+    {
+      "id": "calccons",
+      "type": "messagebus",
+      "label": "CalcRecomputeConsumer",
+      "sublabel": "wb_maintenance, calc_recompute",
+      "pos": [
+        1150,
+        195
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/calc-recompute.consumer.ts",
+          "line": 88,
+          "end_line": 89
+        },
+        {
+          "path": "apps/server/src/modules/rules/calc-recompute.consumer.ts",
+          "line": 254,
+          "end_line": 254,
+          "label": "RowWriter.write recompute"
+        },
+        {
+          "path": "apps/server/src/modules/rules/calc-recompute.consumer.ts",
+          "line": 267,
+          "end_line": 269,
+          "label": "enqueue next page"
+        }
+      ]
+    },
+    {
+      "id": "birthday",
+      "type": "backend",
+      "label": "BirthdayRuleService",
+      "sublabel": "wb_birthday daily tick (BirthdayModule)",
+      "pos": [
+        50,
+        640.5
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/birthday/birthday.module.ts",
+          "line": 8,
+          "end_line": 8,
+          "label": "module entry"
+        },
+        {
+          "path": "apps/server/src/modules/birthday/birthday-rule.service.ts",
+          "line": 82,
+          "end_line": 84,
+          "label": "registered with SystemSchedulers"
+        },
+        {
+          "path": "apps/server/src/modules/birthday/birthday-rule.service.ts",
+          "line": 185,
+          "end_line": 201,
+          "label": "post waiver, enqueue message"
+        }
+      ]
+    },
+    {
+      "id": "queue",
+      "type": "messagebus",
+      "label": "Job queue",
+      "sublabel": "JobsPort.enqueue into queue_outbox",
+      "pos": [
+        875,
+        195
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rule-recompute.service.ts",
+          "line": 61,
+          "end_line": 61,
+          "label": "JOBS_PORT"
+        },
+        {
+          "path": "apps/server/src/modules/rules/rule-compare.service.ts",
+          "line": 113,
+          "end_line": 113
+        }
+      ]
+    },
+    {
+      "id": "fn",
+      "type": "external",
+      "label": "Functions module",
+      "sublabel": "FunctionPool runs code rules",
+      "pos": [
+        875,
+        600
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rules.module.ts",
+          "line": 2,
+          "end_line": 2,
+          "label": "import"
+        },
+        {
+          "path": "apps/server/src/modules/rules/rule-runner.ts",
+          "line": 51,
+          "end_line": 51,
+          "label": "pool.run"
+        }
+      ]
+    },
+    {
+      "id": "rows",
+      "type": "external",
+      "label": "Rows, Tables, Access",
+      "sublabel": "RowWriter, QueryService, ROW_ACCESS",
+      "pos": [
+        1150,
+        330
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rules.module.ts",
+          "line": 34,
+          "end_line": 34,
+          "label": "imports"
+        },
+        {
+          "path": "apps/server/src/modules/rules/rule-impact.service.ts",
+          "line": 40,
+          "end_line": 41
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "type": "external",
+      "label": "Ledger and Integrations",
+      "sublabel": "LedgerPoster, delivery enqueue",
+      "pos": [
+        325,
+        640.5
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/birthday/birthday.module.ts",
+          "line": 8,
+          "end_line": 8,
+          "label": "imports"
+        },
+        {
+          "path": "apps/server/src/modules/birthday/birthday-rule.service.ts",
+          "line": 185,
+          "end_line": 185,
+          "label": "poster.post"
+        },
+        {
+          "path": "apps/server/src/modules/birthday/birthday-rule.service.ts",
+          "line": 201,
+          "end_line": 201,
+          "label": "deliveries.enqueue"
+        }
+      ]
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "rules, rule_versions, rule_usages, reports",
+      "pos": [
+        1150,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rules/rules.service.ts",
+          "line": 106,
+          "end_line": 119
+        },
+        {
+          "path": "apps/server/src/modules/rules/compare.consumer.ts",
+          "line": 63,
+          "end_line": 66,
+          "label": "rule_compare_reports"
+        },
+        {
+          "path": "apps/server/src/modules/rules/usages.ts",
+          "line": 75,
+          "end_line": 75
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "rulesctl-svc",
+      "from": "rulesctl",
+      "to": "svc",
+      "label": "CRUD, publish"
+    },
+    {
+      "id": "svc-publish",
+      "from": "svc",
+      "to": "publish",
+      "label": "publish, retire",
+      "variant": "emphasis"
+    },
+    {
+      "id": "publish-usages",
+      "from": "publish",
+      "to": "usages",
+      "label": "usages"
+    },
+    {
+      "id": "usages-pg",
+      "from": "usages",
+      "to": "pg",
+      "label": "rule_usages"
+    },
+    {
+      "id": "publish-recompute",
+      "from": "publish",
+      "to": "recompute",
+      "label": "after publish",
+      "variant": "dashed"
+    },
+    {
+      "id": "recompute-queue",
+      "from": "recompute",
+      "to": "queue",
+      "label": "calc_recompute",
+      "variant": "dashed"
+    },
+    {
+      "id": "repctl-cmpsvc",
+      "from": "repctl",
+      "to": "cmpsvc",
+      "label": "compare"
+    },
+    {
+      "id": "repctl-explain",
+      "from": "repctl",
+      "to": "explain",
+      "label": "explain"
+    },
+    {
+      "id": "publish-runner",
+      "from": "publish",
+      "to": "runner",
+      "label": "run tests"
+    },
+    {
+      "id": "cmpcons-pg",
+      "from": "cmpcons",
+      "to": "pg",
+      "label": "status"
+    },
+    {
+      "id": "cmpsvc-queue",
+      "from": "cmpsvc",
+      "to": "queue",
+      "label": "rules_compare",
+      "variant": "dashed"
+    },
+    {
+      "id": "queue-cmpcons",
+      "from": "queue",
+      "to": "cmpcons",
+      "label": "consume",
+      "variant": "dashed"
+    },
+    {
+      "id": "queue-calccons",
+      "from": "queue",
+      "to": "calccons",
+      "label": "consume",
+      "variant": "dashed"
+    },
+    {
+      "id": "rulesctl-impact",
+      "from": "rulesctl",
+      "to": "impact",
+      "label": "impact"
+    },
+    {
+      "id": "impact-runner",
+      "from": "impact",
+      "to": "runner",
+      "label": "run"
+    },
+    {
+      "id": "cmpcons-runner",
+      "from": "cmpcons",
+      "to": "runner",
+      "label": "run"
+    },
+    {
+      "id": "runner-resolver",
+      "from": "runner",
+      "to": "resolver",
+      "label": "callees"
+    },
+    {
+      "id": "runner-fn",
+      "from": "runner",
+      "to": "fn",
+      "label": "code rules",
+      "variant": "dashed"
+    },
+    {
+      "id": "calccons-rows",
+      "from": "calccons",
+      "to": "rows",
+      "label": "write rows"
+    },
+    {
+      "id": "birthday-ledger",
+      "from": "birthday",
+      "to": "ledger",
+      "label": "waiver"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Reading the diagram",
+      "items": [
+        "Publishing a rule version runs the tests and caller checks, replaces the usages, then enqueues one calc_recompute per following calculated column in the same transaction",
+        "RulesCompareConsumer and CalcRecomputeConsumer both run on wb_maintenance; the recompute writes rows through RowWriter and enqueues its own next page",
+        "RuleRunner preloads callees so evaluation is synchronous, and sends code rules to the Functions worker pool",
+        "BirthdayModule is separate: its daily wb_birthday tick posts a ledger waiver and enqueues a message in one transaction per person"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "Which queue the jobs reach in Redis and the outbox relay: see the container diagram",
+        "RulesService draft try and test runs call RuleRunner directly; they are folded into the controller arrow",
+        "The callers that register checks through RuleCallerChecks (other modules) were not traced",
+        "Calc pieces in rules.module.ts providers are not drawn: CalcCallerChecks, CalcStep, LiveCalcSource behind CALC_SOURCE; onModuleInit binds CalcStep into RowWriter (rules.module.ts 58-67)"
+      ]
+    }
+  ]
+}

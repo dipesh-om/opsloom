@@ -1,0 +1,345 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "How a workflow posts to the ledger",
+    "output": "ledger-workflow-post.html",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    },
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "publish",
+      "label": "At publish"
+    },
+    {
+      "id": "run",
+      "label": "At run"
+    },
+    {
+      "id": "other",
+      "label": "Other outcomes"
+    }
+  ],
+  "mainPath": [
+    "cond",
+    "render",
+    "post",
+    "store"
+  ],
+  "nodes": [
+    {
+      "id": "shape",
+      "lane": "publish",
+      "col": 0,
+      "type": "security",
+      "label": "Shape and refs",
+      "sublabel": "accounts, amounts",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/effects/effects-validate.ts",
+          "line": 330,
+          "end_line": 336,
+          "label": "ledger_post branch"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-post-validate.ts",
+          "line": 54,
+          "label": "shape"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-post-validate.ts",
+          "line": 113,
+          "label": "refs"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "order",
+      "lane": "publish",
+      "col": 1,
+      "type": "security",
+      "label": "Order and keys",
+      "sublabel": "ledger_post_order",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/effects/effects-validate.ts",
+          "line": 419,
+          "end_line": 429,
+          "label": "ledger_post_order"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/effects/effects-validate.ts",
+          "line": 431,
+          "end_line": 442,
+          "label": "duplicate keys on a walk"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "perm",
+      "lane": "publish",
+      "col": 2,
+      "type": "security",
+      "label": "ledger_post right",
+      "sublabel": "checked and audited",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/activation-gates.ts",
+          "line": 153,
+          "end_line": 166,
+          "label": "gateLedgerPost"
+        },
+        {
+          "path": "apps/server/src/modules/engine/publish.service.ts",
+          "line": 154,
+          "end_line": 155,
+          "label": "called at publish"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "cond",
+      "lane": "run",
+      "col": 0,
+      "type": "backend",
+      "label": "Condition",
+      "sublabel": "false skips",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/effects/commit-effects.ts",
+          "line": 296,
+          "end_line": 307,
+          "label": "condition"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/effects/commit-effects.ts",
+          "line": 346,
+          "end_line": 348,
+          "label": "skipped step"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "render",
+      "lane": "run",
+      "col": 1,
+      "type": "backend",
+      "label": "Render input",
+      "sublabel": "template to post",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/effects/ledger-post-effect.ts",
+          "line": 41,
+          "end_line": 70,
+          "label": "renderLedgerPost"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "post",
+      "lane": "run",
+      "col": 2,
+      "type": "backend",
+      "label": "Post",
+      "sublabel": "key: run and move",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/effects/ledger-post-effect.ts",
+          "line": 81,
+          "end_line": 101,
+          "label": "runLedgerPost"
+        },
+        {
+          "path": "apps/server/src/modules/ledger/ledger-workflow-post.ts",
+          "line": 70,
+          "end_line": 99,
+          "label": "post, ensures accounts"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "store",
+      "lane": "run",
+      "col": 3,
+      "type": "database",
+      "label": "Entry written",
+      "sublabel": "in the move transaction",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/stages/commit.stage.ts",
+          "line": 70,
+          "end_line": 91,
+          "label": "one transaction"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "skipped",
+      "lane": "other",
+      "col": 0,
+      "type": "external",
+      "label": "Skipped",
+      "sublabel": "a step says so",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/effects/commit-effects.ts",
+          "line": 347,
+          "label": "condition is false"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "dry",
+      "lane": "other",
+      "col": 1,
+      "type": "cloud",
+      "label": "Dry run",
+      "sublabel": "planned step only",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/effects/ledger-post-effect.ts",
+          "line": 108,
+          "end_line": 131,
+          "label": "plannedLedgerPostStep"
+        }
+      ],
+      "width": 124
+    },
+    {
+      "id": "refused",
+      "lane": "other",
+      "col": 3,
+      "type": "security",
+      "label": "Move rolled back",
+      "sublabel": "409 or poster error",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/pipeline/effects/ledger-post-effect.ts",
+          "line": 94,
+          "end_line": 98,
+          "label": "replayed, key duplicate"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/stages/commit.stage.ts",
+          "line": 70,
+          "end_line": 91,
+          "label": "whole move rolls back"
+        }
+      ],
+      "width": 124
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "shape",
+      "to": "order",
+      "label": "valid",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e2",
+      "from": "order",
+      "to": "perm",
+      "label": "ordered",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "perm",
+      "to": "cond",
+      "label": "published, a run later",
+      "role": "main",
+      "variant": "emphasis",
+      "toSide": "top"
+    },
+    {
+      "id": "e4",
+      "from": "cond",
+      "to": "render",
+      "label": "true",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e5",
+      "from": "render",
+      "to": "post",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e6",
+      "from": "post",
+      "to": "store",
+      "label": "posted",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e7",
+      "from": "cond",
+      "to": "skipped",
+      "label": "false",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "id": "e8",
+      "from": "render",
+      "to": "dry",
+      "label": "dry run",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "id": "e9",
+      "from": "post",
+      "to": "refused",
+      "label": "replay or refusal",
+      "role": "branch",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Checked before it runs",
+      "items": [
+        "Shape, references and order are checked at publish, and the ledger_post right is checked and audited."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Same key, same entry",
+      "items": [
+        "The key is the run id and the move id, so a retried move cannot post twice.",
+        "A replay or a duplicate key in one move gives a 409 and the whole move rolls back."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Kind: posting, transfer, down payment",
+      "items": [
+        "The effect's kind defaults to posting. A down payment is keyed dp:wf:... and may touch only the down_payment bucket.",
+        "A refund is not authorable from a workflow."
+      ]
+    }
+  ]
+}

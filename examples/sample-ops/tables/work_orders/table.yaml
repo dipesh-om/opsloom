@@ -1,0 +1,179 @@
+key: work_orders
+module: field_service
+name: Work orders
+singularName: Work order
+description: One job at a site
+position: 4
+recordPrefix: WO
+titleColumn: title
+data: operational
+settings:
+  countPills:
+    column: status
+  recordLayout:
+    sections:
+      - columns: 2
+        fields:
+          - title
+          - status
+          - site
+          - asset
+          - priority
+        id: visit
+        title: Visit
+      - columns: 2
+        fields:
+          - scheduled_at
+          - technician
+          - customer_phone
+        id: schedule
+        title: Schedule and people
+      - collapsed: true
+        columns: 2
+        fields:
+          - labour_hours
+          - labour_cost
+          - sla_band
+        id: costs
+        title: Costs and SLA
+      - collapsed: true
+        columns: 2
+        fields:
+          - row_no
+          - created_at
+          - updated_at
+          - created_by
+          - updated_by
+        id: record-info
+        title: Record info
+columns:
+  - key: asset
+    label: Asset
+    link:
+      onDelete: restrict
+      table: assets
+    position: 3
+    type: link
+  - key: assignee
+    label: Assignee
+    position: 12
+    type: member
+  - key: customer_phone
+    label: Customer phone
+    mask:
+      kind: last
+      "n": 4
+    position: 6
+    type: phone
+  - calc:
+      asOf: null
+      inputs:
+        hours:
+          column: labour_hours
+        rate:
+          const: 1200
+      pin: null
+      rule: labour_cost
+    key: labour_cost
+    label: Labour cost
+    options:
+      currency: INR
+    position: 9
+    type: currency
+  - key: labour_hours
+    label: Labour hours
+    position: 8
+    rules:
+      min: 0
+    type: number
+  - key: priority
+    label: Priority
+    options:
+      choices:
+        - color: "#64748b"
+          label: Low
+          value: low
+        - color: "#64748b"
+          label: Normal
+          value: normal
+        - color: "#dc2626"
+          label: High
+          value: high
+        - archived: true
+          color: "#dc2626"
+          label: Urgent (legacy)
+          value: urgent_legacy
+    position: 5
+    type: single_select
+  - key: scheduled_at
+    label: Scheduled
+    position: 7
+    type: datetime
+  - key: site
+    label: Site
+    link:
+      onDelete: restrict
+      table: sites
+    position: 2
+    required: true
+    type: link
+  - calc:
+      asOf: null
+      inputs:
+        hours:
+          column: labour_hours
+      pin: null
+      rule: sla_band
+    key: sla_band
+    label: SLA band
+    position: 10
+    type: text
+  - key: status
+    label: Status
+    options:
+      choices:
+        - color: "#64748b"
+          label: Open
+          value: open
+        - color: "#2563eb"
+          label: Assigned
+          value: assigned
+        - color: "#16a34a"
+          label: Done
+          value: done
+        - color: "#2563eb"
+          label: In progress
+          value: in_progress
+        - color: "#16a34a"
+          label: Invoiced
+          value: invoiced
+    position: 11
+    statusWorkflow: work_order
+    type: status
+  - key: technician
+    label: Technician
+    link:
+      onDelete: restrict
+      table: technicians
+    position: 4
+    type: link
+  - key: title
+    label: Title
+    position: 1
+    required: true
+    type: text
+checks:
+  - columns:
+      - labour_hours
+    expression:
+      or:
+        - ==:
+            - var: labour_hours
+            - null
+        - ">=":
+            - var: labour_hours
+            - 0
+    key: hours_not_negative
+    label: Hours not negative
+    message: Labour hours must not be negative
+    severity: block

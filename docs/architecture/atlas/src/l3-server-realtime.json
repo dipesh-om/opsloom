@@ -1,0 +1,768 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Server: realtime and collab",
+    "subtitle": "NestJS modules realtime and collab: gateway, access checks, notifications, edges to Postgres, Redis and storage",
+    "output": "l3-server-realtime.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "adapter",
+      "type": "backend",
+      "label": "RealtimeIoAdapter",
+      "sublabel": "CORS, size cap, Redis close",
+      "pos": [
+        20,
+        40
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/realtime/realtime.adapter.ts",
+          "line": 11,
+          "end_line": 38,
+          "label": "CORS origins, 16 KiB cap, closes Redis"
+        },
+        {
+          "path": "apps/server/src/setup.ts",
+          "line": 53,
+          "label": "useWebSocketAdapter"
+        }
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "database",
+      "label": "Redis",
+      "sublabel": "socket.io adapter channels",
+      "pos": [
+        270,
+        40
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/realtime/realtime.redis.ts",
+          "line": 24,
+          "end_line": 30,
+          "label": "ioredis built from redisConnectionOptions"
+        }
+      ]
+    },
+    {
+      "id": "verifier",
+      "type": "security",
+      "label": "AccessTokenVerifier",
+      "sublabel": "auth module",
+      "pos": [
+        20,
+        180
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/realtime/realtime.gateway.ts",
+          "line": 87,
+          "end_line": 96,
+          "label": "handshake calls verifyAccessToken"
+        },
+        {
+          "path": "apps/server/src/modules/realtime/realtime.module.ts",
+          "line": 21,
+          "label": "AuthModule imported"
+        }
+      ]
+    },
+    {
+      "id": "rtredis",
+      "type": "messagebus",
+      "label": "RealtimeRedis",
+      "sublabel": "pub and sub, only if REDIS_URL",
+      "pos": [
+        270,
+        180
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/realtime/realtime.redis.ts",
+          "line": 13,
+          "end_line": 31,
+          "label": "two connections built only when REDIS_URL is set"
+        }
+      ]
+    },
+    {
+      "id": "others",
+      "type": "backend",
+      "label": "Other modules",
+      "sublabel": "rows, inflow, engine, jobs",
+      "pos": [
+        520,
+        180
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/rows.controller.ts",
+          "line": 334,
+          "label": "notifyRowChanged after commit"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 905,
+          "label": "notifyJob after ledger commit"
+        }
+      ]
+    },
+    {
+      "id": "collabact",
+      "type": "backend",
+      "label": "CollabActivity",
+      "sublabel": "per-follower activity",
+      "pos": [
+        770,
+        180
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/collab/collab-activity.ts",
+          "line": 56,
+          "end_line": 61,
+          "label": "provider; calls NotificationsService"
+        },
+        {
+          "path": "apps/server/src/modules/collab/collab.module.ts",
+          "line": 30,
+          "end_line": 31,
+          "label": "provided and exported"
+        }
+      ]
+    },
+    {
+      "id": "rowevents",
+      "type": "backend",
+      "label": "RowEventsConsumer",
+      "sublabel": "row.created: author follows",
+      "pos": [
+        1020,
+        180
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/collab/row-events.consumer.ts",
+          "line": 17,
+          "end_line": 28,
+          "label": "EventBus subscribe, subscriber collab.follows"
+        }
+      ]
+    },
+    {
+      "id": "clients",
+      "type": "frontend",
+      "label": "Builder and Ops clients",
+      "sublabel": "socket.io, /v1/realtime",
+      "pos": [
+        20,
+        320
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/realtime/realtime.adapter.ts",
+          "line": 36,
+          "label": "CORS origins BUILDER_URL, OPS_URL"
+        },
+        {
+          "path": "apps/server/src/modules/realtime/realtime.gateway.ts",
+          "line": 59,
+          "label": "path /v1/realtime, websocket only"
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "type": "messagebus",
+      "label": "RealtimeGateway",
+      "sublabel": "socket.io server and rooms",
+      "pos": [
+        270,
+        320
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/realtime/realtime.gateway.ts",
+          "line": 59,
+          "end_line": 60,
+          "label": "WebSocketGateway"
+        },
+        {
+          "path": "apps/server/src/modules/realtime/realtime.gateway.ts",
+          "line": 75,
+          "end_line": 84,
+          "label": "afterInit: Redis adapter, auth middleware"
+        },
+        {
+          "path": "apps/server/src/modules/realtime/realtime.gateway.ts",
+          "line": 164,
+          "end_line": 196,
+          "label": "subscribe: limits, access check, join"
+        }
+      ]
+    },
+    {
+      "id": "service",
+      "type": "backend",
+      "label": "RealtimeService",
+      "sublabel": "id-only pushes, JOB_NOTIFIER",
+      "pos": [
+        520,
+        320
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/realtime/realtime.module.ts",
+          "line": 19,
+          "end_line": 30,
+          "label": "global module; JOB_NOTIFIER bound to service"
+        },
+        {
+          "path": "apps/server/src/modules/realtime/realtime.service.ts",
+          "line": 64,
+          "end_line": 83,
+          "label": "send: server.to(topic).emit, failures swallowed"
+        }
+      ]
+    },
+    {
+      "id": "notifications",
+      "type": "backend",
+      "label": "NotificationsService",
+      "sublabel": "inbox writer and push",
+      "pos": [
+        770,
+        320
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/collab/notifications.service.ts",
+          "line": 107,
+          "end_line": 130,
+          "label": "create: active members, row readers, insert"
+        },
+        {
+          "path": "apps/server/src/modules/collab/notifications.service.ts",
+          "line": 184,
+          "end_line": 205,
+          "label": "flush calls realtime.notifyUser"
+        }
+      ]
+    },
+    {
+      "id": "eventbus",
+      "type": "messagebus",
+      "label": "EventBus",
+      "sublabel": "jobs module",
+      "pos": [
+        1270,
+        320
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/collab/row-events.consumer.ts",
+          "line": 18,
+          "label": "bus.subscribe row.created"
+        },
+        {
+          "path": "apps/server/src/modules/collab/purge.handler.ts",
+          "line": 65,
+          "label": "bus.subscribe purge_rows"
+        }
+      ]
+    },
+    {
+      "id": "workspace",
+      "type": "backend",
+      "label": "WorkspacesService",
+      "sublabel": "workspace module",
+      "pos": [
+        20,
+        460
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/workspaces.service.ts",
+          "line": 514,
+          "label": "RealtimeAccess.recheck(workspaceId)"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "type": "security",
+      "label": "RealtimeAccess",
+      "sublabel": "checks, recheck, sweep",
+      "pos": [
+        270,
+        460
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/realtime/realtime.access.ts",
+          "line": 83,
+          "end_line": 112,
+          "label": "check and decide per topic kind"
+        },
+        {
+          "path": "apps/server/src/modules/realtime/realtime.access.ts",
+          "line": 130,
+          "end_line": 153,
+          "label": "recheck and 5 min sweep"
+        },
+        {
+          "path": "apps/server/src/modules/realtime/realtime.access.ts",
+          "line": 184,
+          "end_line": 187,
+          "label": "disconnectUser"
+        }
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "members, notifications, collab",
+      "pos": [
+        520,
+        460
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/realtime/realtime.access.ts",
+          "line": 114,
+          "end_line": 124,
+          "label": "withWorker: workspace_members join workspaces"
+        },
+        {
+          "path": "apps/server/src/modules/collab/notifications.service.ts",
+          "line": 110,
+          "end_line": 113,
+          "label": "active member filter"
+        },
+        {
+          "path": "apps/server/src/modules/collab/followers.service.ts",
+          "line": 12,
+          "end_line": 16,
+          "label": "row_followers insert"
+        }
+      ]
+    },
+    {
+      "id": "services",
+      "type": "backend",
+      "label": "Collab services",
+      "sublabel": "comments, files, assignees...",
+      "pos": [
+        770,
+        460
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/collab/collab.module.ts",
+          "line": 27,
+          "end_line": 32,
+          "label": "module providers and exports"
+        },
+        {
+          "path": "apps/server/src/modules/collab/comments.service.ts",
+          "line": 299,
+          "label": "notifyRowChanged"
+        },
+        {
+          "path": "apps/server/src/modules/collab/followers.service.ts",
+          "line": 12,
+          "end_line": 16,
+          "label": "follow insert"
+        }
+      ]
+    },
+    {
+      "id": "controllers",
+      "type": "backend",
+      "label": "Collab controllers",
+      "sublabel": "/v1 REST, six controllers",
+      "pos": [
+        1020,
+        460
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/collab/collab.module.ts",
+          "line": 29,
+          "label": "six controllers"
+        },
+        {
+          "path": "apps/server/src/modules/collab/comments.controller.ts",
+          "line": 22,
+          "end_line": 27,
+          "label": "@Controller v1"
+        }
+      ]
+    },
+    {
+      "id": "accessmod",
+      "type": "security",
+      "label": "AccessService",
+      "sublabel": "access module",
+      "pos": [
+        270,
+        600
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/realtime/realtime.access.ts",
+          "line": 106,
+          "label": "accessFor, needs view action"
+        },
+        {
+          "path": "apps/server/src/modules/realtime/realtime.module.ts",
+          "line": 21,
+          "label": "AccessModule imported"
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "type": "cloud",
+      "label": "Object storage",
+      "sublabel": "StorageService, signed URLs",
+      "pos": [
+        770,
+        600
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/collab/attachments.service.ts",
+          "line": 85,
+          "label": "signedUploadUrl"
+        },
+        {
+          "path": "apps/server/src/modules/collab/attachments.service.ts",
+          "line": 153,
+          "label": "signedDownloadUrl"
+        },
+        {
+          "path": "apps/server/src/modules/collab/collab.module.ts",
+          "line": 5,
+          "label": "StorageModule imported"
+        }
+      ]
+    },
+    {
+      "id": "purge",
+      "type": "backend",
+      "label": "CollabPurge",
+      "sublabel": "purge_rows and purge_table",
+      "pos": [
+        1020,
+        600
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/collab/purge.handler.ts",
+          "line": 57,
+          "end_line": 80,
+          "label": "EventBus subscriber collab.purge"
+        },
+        {
+          "path": "apps/server/src/modules/collab/purge.handler.ts",
+          "line": 164,
+          "label": "storage.removePrefix"
+        }
+      ]
+    }
+  ],
+  "boundaries": [],
+  "connections": [
+    {
+      "id": "clients-gateway",
+      "from": "clients",
+      "to": "gateway",
+      "label": "socket.io",
+      "variant": "dashed"
+    },
+    {
+      "id": "gateway-verifier",
+      "from": "gateway",
+      "to": "verifier",
+      "label": "verify token",
+      "variant": "security"
+    },
+    {
+      "id": "gateway-access",
+      "from": "gateway",
+      "to": "access",
+      "label": "subscribe check",
+      "variant": "security"
+    },
+    {
+      "id": "gateway-rtredis",
+      "from": "gateway",
+      "to": "rtredis",
+      "label": "Redis adapter",
+      "variant": "dashed"
+    },
+    {
+      "id": "rtredis-redis",
+      "from": "rtredis",
+      "to": "redis",
+      "label": "pub/sub"
+    },
+    {
+      "id": "adapter-rtredis",
+      "from": "adapter",
+      "to": "rtredis",
+      "label": "closes conns",
+      "variant": "dashed"
+    },
+    {
+      "id": "service-gateway",
+      "from": "service",
+      "to": "gateway",
+      "label": "emit to room",
+      "variant": "emphasis"
+    },
+    {
+      "id": "others-service",
+      "from": "others",
+      "to": "service",
+      "label": "notify*",
+      "variant": "emphasis"
+    },
+    {
+      "id": "notifications-service",
+      "from": "notifications",
+      "to": "service",
+      "label": "notifyUser",
+      "variant": "emphasis"
+    },
+    {
+      "id": "service-access",
+      "from": "service",
+      "to": "access",
+      "label": "member check",
+      "variant": "security"
+    },
+    {
+      "id": "access-postgres",
+      "from": "access",
+      "to": "postgres",
+      "label": "membership SQL"
+    },
+    {
+      "id": "access-accessmod",
+      "from": "access",
+      "to": "accessmod",
+      "label": "accessFor",
+      "variant": "security"
+    },
+    {
+      "id": "workspace-access",
+      "from": "workspace",
+      "to": "access",
+      "label": "recheck",
+      "variant": "security"
+    },
+    {
+      "id": "controllers-services",
+      "from": "controllers",
+      "to": "services",
+      "label": "calls"
+    },
+    {
+      "id": "controllers-notifications",
+      "from": "controllers",
+      "to": "notifications",
+      "label": "inbox"
+    },
+    {
+      "id": "services-notifications",
+      "from": "services",
+      "to": "notifications",
+      "label": "create"
+    },
+    {
+      "id": "collabact-notifications",
+      "from": "collabact",
+      "to": "notifications",
+      "label": "create"
+    },
+    {
+      "id": "services-service",
+      "from": "services",
+      "to": "service",
+      "label": "notifyRowChanged",
+      "variant": "emphasis"
+    },
+    {
+      "id": "services-postgres",
+      "from": "services",
+      "to": "postgres",
+      "label": "SQL"
+    },
+    {
+      "id": "services-storage",
+      "from": "services",
+      "to": "storage",
+      "label": "signed URLs"
+    },
+    {
+      "id": "eventbus-rowevents",
+      "from": "eventbus",
+      "to": "rowevents",
+      "label": "row.created",
+      "variant": "dashed"
+    },
+    {
+      "id": "rowevents-services",
+      "from": "rowevents",
+      "to": "services",
+      "label": "follow author"
+    },
+    {
+      "id": "eventbus-purge",
+      "from": "eventbus",
+      "to": "purge",
+      "label": "purge_*",
+      "variant": "dashed"
+    },
+    {
+      "id": "purge-storage",
+      "from": "purge",
+      "to": "storage",
+      "label": "removePrefix"
+    },
+    {
+      "id": "purge-postgres",
+      "from": "purge",
+      "to": "postgres",
+      "label": "delete collab rows"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Realtime",
+      "items": [
+        "The gateway is the only send path: RealtimeService emits ids to a room through gateway.server; payloads carry ids and an lsn, clients refetch",
+        "Handshake verifies auth.token; subscribe re-checks membership and table view access (5 s verdict cache), then joins the room",
+        "RealtimeRedis builds the adapter connections only when REDIS_URL is set; otherwise socket.io keeps its in-memory adapter",
+        "RealtimeService is also the jobs runner JOB_NOTIFIER; other modules push row, run and inflow events through it after commit"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Collab",
+      "items": [
+        "Six controllers under /v1 front the comments, attachments, assignees, followers, activity and notification services",
+        "NotificationsService.create is the one notification writer; it registers an afterCommit push that reaches RealtimeService.notifyUser",
+        "Attachment bytes go through StorageService signed URLs; CollabPurge removes row folders after a purge_rows event",
+        "CollabActivity is also called by the services (comments, assignees); not drawn, to keep the diagram readable",
+        "CollabActivity builds each recipient label from the recipient's own view, so a state lock on the row hides its title too (lockedAccessFor in row-lock-hidden)"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Unknowns and not drawn",
+      "items": [
+        "Which processes run the gateway versus workers is not read here; see the deployment diagram",
+        "Controller-to-service routing is summarised: each controller calls its matching service, not traced one by one",
+        "JOBS_PORT enqueue by CollabPurge (storage follow-up job) is not drawn as a separate node; the jobs module internals are out of scope",
+        "Callers of RealtimeAccess.disconnectUser: none found under apps/server/src outside the realtime module (auth hooks not traced)"
+      ]
+    }
+  ]
+}

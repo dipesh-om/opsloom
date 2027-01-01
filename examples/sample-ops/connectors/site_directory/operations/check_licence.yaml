@@ -1,0 +1,25 @@
+key: check_licence
+name: Check licence
+description: Whether a contact's licence number is valid
+method: POST
+path: /directory/licence
+query: {}
+headers: {}
+body:
+  licence_no: "{{inputs.licence_no}}"
+inputs:
+  - key: licence_no
+    label: Licence number
+    required: true
+    type: string
+outputMapping:
+  holder: $.holder
+  valid_until: $.valid_until
+outputSchema: null
+successCondition:
+  ==:
+    - var: body.valid
+    - true
+errorMessage: Licence could not be verified
+readOnly: true
+idempotent: true

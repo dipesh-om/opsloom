@@ -1,0 +1,14 @@
+name: table-change
+kind: table
+change: change
+description: The parkings table gets a new description
+edits:
+  - op: set
+    file: tables/parkings/table.yaml
+    path: description
+    value: Where cars wait overnight
+expect:
+  - op: change
+    kind: table
+    key: parkings
+    verdict: safe

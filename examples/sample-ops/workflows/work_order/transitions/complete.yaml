@@ -1,0 +1,33 @@
+key: complete
+name: Complete
+fromStateKey: in_progress
+toStateKey: done
+formKey: complete_work
+isAutomatic: false
+systemOnly: false
+priority: 0
+condition: null
+allowedRoles:
+  - technician
+checks:
+  - function:
+      bindings:
+        - kind: form
+          name: form
+      functionId: hours_plausible
+      versionId: null
+    key: hours_ok
+    label: Hours plausible
+    message: Labour hours look wrong
+    severity: block
+preCalls: []
+transforms: []
+mappings: {}
+commitEffects: []
+escalateAfterHours: null
+escalationRoles: []
+fourEyes: null
+inputSchema: null
+onPrecheckFailure: null
+readAs: actor
+requireAssignee: false

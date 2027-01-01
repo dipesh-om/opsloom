@@ -1,0 +1,4 @@
+# Places that may still hold the old customer name or its record keys (see scripts/no-customer-names.test.mjs).
+# One `<glob>  # <task or part>: <reason>` per line; each entry names what removes it, and a line that matches no hit fails the test.
+# the internal docs folder is always skipped.
+db/tests/RENAMES.md              # part 4: the old-to-new name table of Task 21

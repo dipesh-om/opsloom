@@ -1,0 +1,16 @@
+name: operation-change
+kind: operation
+change: change
+description: The geocode operation gets a new name
+edits:
+  - op: set
+    file: connectors/maps/operations/geocode.yaml
+    path: name
+    value: Find a place
+expect:
+  - op: change
+    kind: connector
+    key: maps
+    fields:
+      - operations.geocode.name
+    verdict: safe

@@ -1,0 +1,660 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Server: Tables and Rows",
+    "subtitle": "Table definitions and DDL, row writes and reads, and the ports they share with other modules",
+    "output": "l3-server-tables.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "tctl",
+      "type": "backend",
+      "label": "Table controllers",
+      "sublabel": "modules, tables, columns, keys",
+      "pos": [
+        70,
+        90
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/tables.module.ts",
+          "line": 29,
+          "end_line": 29,
+          "label": "ModulesController, TablesController"
+        }
+      ]
+    },
+    {
+      "id": "views",
+      "type": "backend",
+      "label": "Saved views",
+      "sublabel": "ViewsModule: views, user state",
+      "pos": [
+        70,
+        290
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/views/views.module.ts",
+          "line": 13,
+          "end_line": 13,
+          "label": "imports TablesModule, AccessModule; controllers"
+        },
+        {
+          "path": "apps/server/src/modules/tables/views/views.service.ts",
+          "line": 64,
+          "end_line": 64,
+          "label": "DbService"
+        }
+      ]
+    },
+    {
+      "id": "tsvc",
+      "type": "backend",
+      "label": "Tables service and catalog",
+      "sublabel": "TablesService, TableCatalog, renames",
+      "pos": [
+        410,
+        90
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/tables.module.ts",
+          "line": 30,
+          "end_line": 38,
+          "label": "TablesService, TableKeysService"
+        },
+        {
+          "path": "apps/server/src/modules/tables/tables.service.ts",
+          "line": 372,
+          "end_line": 378,
+          "label": "DdlExecutor, DbService, TableCatalog"
+        }
+      ]
+    },
+    {
+      "id": "ddl",
+      "type": "backend",
+      "label": "DDL executor",
+      "sublabel": "wb_ddl role, session pool, swap guard",
+      "pos": [
+        410,
+        290
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/ddl/ddl-executor.ts",
+          "line": 49,
+          "end_line": 57,
+          "label": "autocommit on the session-mode DdlPool"
+        },
+        {
+          "path": "apps/server/src/modules/tables/tables.service.ts",
+          "line": 395,
+          "end_line": 398,
+          "label": "withRole wb_app then wb_ddl"
+        }
+      ]
+    },
+    {
+      "id": "maint",
+      "type": "messagebus",
+      "label": "Maintenance consumers",
+      "sublabel": "purge, index build, backfills",
+      "pos": [
+        750,
+        290
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/purge.consumer.ts",
+          "line": 52,
+          "end_line": 59,
+          "label": "QueueConsumer wb_maintenance; DdlExecutor"
+        },
+        {
+          "path": "apps/server/src/modules/tables/ddl/index-builder.ts",
+          "line": 158,
+          "end_line": 170,
+          "label": "build_index consumer over DdlExecutor"
+        },
+        {
+          "path": "apps/server/src/modules/tables/ddl/type-backfill.consumer.ts",
+          "line": 173,
+          "end_line": 180,
+          "label": "change-type backfill consumer"
+        }
+      ]
+    },
+    {
+      "id": "jobs",
+      "type": "messagebus",
+      "label": "Jobs port and ledger",
+      "sublabel": "LedgeredJobs to JobsService",
+      "pos": [
+        750,
+        90
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/tables.module.ts",
+          "line": 47,
+          "end_line": 49,
+          "label": "LedgeredJobs bound to JOBS_PORT"
+        },
+        {
+          "path": "apps/server/src/modules/tables/tables.service.ts",
+          "line": 959,
+          "end_line": 959,
+          "label": "jobs.enqueue"
+        },
+        {
+          "path": "apps/server/src/modules/rows/row-events.ts",
+          "line": 27,
+          "end_line": 27,
+          "label": "RowEvents injects JOBS_PORT"
+        }
+      ]
+    },
+    {
+      "id": "rctl",
+      "type": "backend",
+      "label": "Row controllers",
+      "sublabel": "rows, query, unmask",
+      "pos": [
+        70,
+        490
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/rows.module.ts",
+          "line": 38,
+          "end_line": 38,
+          "label": "RowsController, QueryController"
+        },
+        {
+          "path": "apps/server/src/modules/rows/query/query.controller.ts",
+          "line": 29,
+          "end_line": 36,
+          "label": "list reads through QueryService with REPLICA_OK"
+        },
+        {
+          "path": "apps/server/src/modules/rows/rows.controller.ts",
+          "line": 96,
+          "end_line": 96,
+          "label": "RealtimeService"
+        }
+      ]
+    },
+    {
+      "id": "writer",
+      "type": "backend",
+      "label": "Row writer and services",
+      "sublabel": "RowWriter, RowsService, files, unmask",
+      "pos": [
+        410,
+        490
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/rows.module.ts",
+          "line": 39,
+          "end_line": 52,
+          "label": "RowWriter, RowsService, FileAttachService"
+        },
+        {
+          "path": "apps/server/src/modules/rows/row-writer.ts",
+          "line": 137,
+          "end_line": 145,
+          "label": "TableCatalog, ROW_ACCESS, ROW_CREATE_HOOK"
+        },
+        {
+          "path": "apps/server/src/modules/rows/file-attach.service.ts",
+          "line": 92,
+          "end_line": 92,
+          "label": "storage.copy table-files"
+        }
+      ]
+    },
+    {
+      "id": "query",
+      "type": "backend",
+      "label": "Row query service",
+      "sublabel": "list, facets, search, export",
+      "pos": [
+        750,
+        490
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/query/query.service.ts",
+          "line": 75,
+          "end_line": 81,
+          "label": "DbService, ROW_ACCESS, AccessService"
+        },
+        {
+          "path": "apps/server/src/modules/rows/query/read-route.ts",
+          "line": 9,
+          "end_line": 17,
+          "label": "replica-ok reads use withTenantRead"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "type": "security",
+      "label": "Access module",
+      "sublabel": "ROW_ACCESS port",
+      "pos": [
+        1090,
+        90
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/tables.module.ts",
+          "line": 28,
+          "end_line": 28,
+          "label": "imports AccessModule"
+        },
+        {
+          "path": "apps/server/src/modules/rows/rows.module.ts",
+          "line": 37,
+          "end_line": 37,
+          "label": "imports AccessModule"
+        },
+        {
+          "path": "apps/server/src/modules/rows/row-writer.ts",
+          "line": 139,
+          "end_line": 139,
+          "label": "ROW_ACCESS"
+        }
+      ]
+    },
+    {
+      "id": "engine",
+      "type": "backend",
+      "label": "Engine ports",
+      "sublabel": "row-create hook, run summary",
+      "pos": [
+        1090,
+        490
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/rows.module.ts",
+          "line": 53,
+          "end_line": 61,
+          "label": "RUN_SUMMARY, ROW_CREATE_HOOK"
+        },
+        {
+          "path": "apps/server/src/modules/rows/row-writer.ts",
+          "line": 140,
+          "end_line": 141,
+          "label": "ROW_CREATE_HOOK and RUN_SUMMARY injected"
+        }
+      ]
+    },
+    {
+      "id": "enginef",
+      "type": "backend",
+      "label": "Engine and forms",
+      "sublabel": "republish on column rename",
+      "pos": [
+        1090,
+        690
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/rename-column.ts",
+          "line": 116,
+          "end_line": 119,
+          "label": "EngineService and FormsService via ModuleRef"
+        },
+        {
+          "path": "apps/server/src/modules/tables/rename-column.ts",
+          "line": 553,
+          "end_line": 553,
+          "label": "publishReplacementInTx"
+        },
+        {
+          "path": "apps/server/src/modules/tables/rename-column.ts",
+          "line": 657,
+          "end_line": 657,
+          "label": "publishVersionInTx"
+        }
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "catalog, tenant tables, jobs",
+      "pos": [
+        1090,
+        290
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/query/query.service.ts",
+          "line": 76,
+          "end_line": 76,
+          "label": "DbService"
+        },
+        {
+          "path": "apps/server/src/modules/tables/ddl/ddl-executor.ts",
+          "line": 49,
+          "end_line": 49,
+          "label": "DdlPool"
+        },
+        {
+          "path": "apps/server/src/modules/tables/views/views.service.ts",
+          "line": 64,
+          "end_line": 64,
+          "label": "DbService"
+        }
+      ]
+    },
+    {
+      "id": "realtime",
+      "type": "messagebus",
+      "label": "Realtime",
+      "sublabel": "row-changed ids after commit",
+      "pos": [
+        70,
+        690
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/rows.controller.ts",
+          "line": 59,
+          "end_line": 59,
+          "label": "RealtimeService import"
+        },
+        {
+          "path": "apps/server/src/modules/rows/rows.controller.ts",
+          "line": 325,
+          "end_line": 325,
+          "label": "notifyRowChanged"
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "type": "cloud",
+      "label": "Object storage",
+      "sublabel": "table-files bucket",
+      "pos": [
+        750,
+        690
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/file-attach.service.ts",
+          "line": 77,
+          "end_line": 92,
+          "label": "objectInfo and copy in table-files"
+        },
+        {
+          "path": "apps/server/src/modules/tables/purge.consumer.ts",
+          "line": 169,
+          "end_line": 170,
+          "label": "removePrefix table-files"
+        },
+        {
+          "path": "apps/server/src/modules/tables/tables.module.ts",
+          "line": 28,
+          "end_line": 28,
+          "label": "imports StorageModule"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "tables",
+      "wraps": [
+        "tctl",
+        "views",
+        "tsvc",
+        "ddl",
+        "jobs",
+        "maint"
+      ],
+      "pad": 26
+    },
+    {
+      "kind": "region",
+      "label": "rows",
+      "wraps": [
+        "rctl",
+        "writer",
+        "query"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "tctl-tsvc",
+      "from": "tctl",
+      "to": "tsvc",
+      "label": "tables, columns, keys",
+      "variant": "emphasis"
+    },
+    {
+      "id": "views-tsvc",
+      "from": "views",
+      "to": "tsvc",
+      "label": "catalog lookups"
+    },
+    {
+      "id": "tsvc-ddl",
+      "from": "tsvc",
+      "to": "ddl",
+      "label": "DDL statements"
+    },
+    {
+      "id": "tsvc-enginef",
+      "from": "tsvc",
+      "to": "enginef",
+      "label": "rename republishes",
+      "variant": "dashed"
+    },
+    {
+      "id": "tsvc-access",
+      "from": "tsvc",
+      "to": "access",
+      "label": "ROW_ACCESS"
+    },
+    {
+      "id": "tsvc-jobs",
+      "from": "tsvc",
+      "to": "jobs",
+      "label": "enqueue maintenance",
+      "variant": "dashed"
+    },
+    {
+      "id": "tsvc-postgres",
+      "from": "tsvc",
+      "to": "postgres",
+      "label": "catalog rows"
+    },
+    {
+      "id": "ddl-postgres",
+      "from": "ddl",
+      "to": "postgres",
+      "label": "wb_ddl session",
+      "variant": "security"
+    },
+    {
+      "id": "jobs-maint",
+      "from": "jobs",
+      "to": "maint",
+      "label": "wb_maintenance",
+      "variant": "dashed"
+    },
+    {
+      "id": "maint-ddl",
+      "from": "maint",
+      "to": "ddl",
+      "label": "DDL"
+    },
+    {
+      "id": "maint-storage",
+      "from": "maint",
+      "to": "storage",
+      "label": "purge files",
+      "variant": "dashed"
+    },
+    {
+      "id": "rctl-writer",
+      "from": "rctl",
+      "to": "writer",
+      "label": "writes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rctl-query",
+      "from": "rctl",
+      "to": "query",
+      "label": "reads",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rctl-realtime",
+      "from": "rctl",
+      "to": "realtime",
+      "label": "ids after commit",
+      "variant": "dashed"
+    },
+    {
+      "id": "writer-tsvc",
+      "from": "writer",
+      "to": "tsvc",
+      "label": "TableCatalog"
+    },
+    {
+      "id": "writer-access",
+      "from": "writer",
+      "to": "access",
+      "label": "ROW_ACCESS"
+    },
+    {
+      "id": "writer-jobs",
+      "from": "writer",
+      "to": "jobs",
+      "label": "row events",
+      "variant": "dashed"
+    },
+    {
+      "id": "writer-engine",
+      "from": "writer",
+      "to": "engine",
+      "label": "hook and summary ports",
+      "variant": "dashed"
+    },
+    {
+      "id": "writer-storage",
+      "from": "writer",
+      "to": "storage",
+      "label": "file cells"
+    },
+    {
+      "id": "query-postgres",
+      "from": "query",
+      "to": "postgres",
+      "label": "primary or replica"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Tables and rows",
+      "items": [
+        "Table, column and key changes run DDL through DdlExecutor under the wb_ddl role; long work (index builds, type and calc backfills, purges) is queued on wb_maintenance and finished by consumers in the tables module",
+        "RowWriter is the only write path; it checks ROW_ACCESS, calls the engine through ROW_CREATE_HOOK and RUN_SUMMARY, and RowEvents queues row events through JOBS_PORT",
+        "Heavy reads go through QueryService and may use a read replica; the controller notifies realtime with ids only, after commit"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "Neither module holds a Redis client: queues and realtime are reached through the jobs and realtime modules",
+        "The calc step is bound into RowWriter by the rules module (CalcStepBinding); see the rules diagram",
+        "The query controller also serves the list, facets, group-counts and export reads as POST with the parameters in the body (query.controller.ts), calling the same QueryService methods",
+        "RowsModule also holds SensitiveBackfillService and SensitiveBackfillConsumer (sensitive.backfill job on wb_maintenance) and UnmaskService; no separate box"
+      ]
+    }
+  ]
+}

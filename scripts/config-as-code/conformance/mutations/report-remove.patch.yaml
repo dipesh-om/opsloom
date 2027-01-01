@@ -1,0 +1,12 @@
+name: report-remove
+kind: report
+change: remove
+description: fuel_mix is removed
+edits:
+  - op: delete_file
+    file: reports/fuel_mix.yaml
+expect:
+  - op: remove
+    kind: report
+    key: fuel_mix
+    verdict: safe

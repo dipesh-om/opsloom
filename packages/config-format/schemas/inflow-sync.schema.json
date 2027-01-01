@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,199}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "table": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stream": {
+      "type": "string"
+    },
+    "params": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {}
+    },
+    "filters": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "trigger": {
+      "type": "string",
+      "enum": [
+        "schedule",
+        "webhook",
+        "manual"
+      ]
+    },
+    "scheduleCron": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "upsertKey": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "full",
+        "incremental"
+      ]
+    },
+    "cursorField": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "onDelete": {
+      "type": "string",
+      "enum": [
+        "keep",
+        "mark",
+        "delete"
+      ]
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "asOf": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "requireApproval": {
+      "type": "boolean"
+    },
+    "webhookSignature": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "scheme": {
+              "type": "string",
+              "const": "hmac"
+            },
+            "header": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "algorithm": {
+              "default": "sha256",
+              "type": "string",
+              "enum": [
+                "sha256",
+                "sha512"
+              ]
+            },
+            "encoding": {
+              "default": "hex",
+              "type": "string",
+              "enum": [
+                "hex",
+                "base64"
+              ]
+            },
+            "prefix": {
+              "type": "string",
+              "maxLength": 32,
+              "pattern": "^[\\x21-\\x7e]*$"
+            },
+            "timestampHeader": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "toleranceSeconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400
+            }
+          },
+          "required": [
+            "scheme",
+            "header"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "key",
+    "name",
+    "table",
+    "stream",
+    "params",
+    "filters",
+    "trigger",
+    "scheduleCron",
+    "upsertKey",
+    "mode",
+    "cursorField",
+    "onDelete",
+    "enabled"
+  ],
+  "additionalProperties": false
+}

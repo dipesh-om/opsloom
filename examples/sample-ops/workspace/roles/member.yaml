@@ -1,0 +1,5 @@
+key: member
+name: Member
+description: Holds the permissions the workspace gives it
+permissions: []
+moduleAccess: []

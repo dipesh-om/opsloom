@@ -1,0 +1,16 @@
+key: site_import
+name: Site import
+table: sites
+stream: file
+params: {}
+filters: null
+trigger: manual
+scheduleCron: null
+upsertKey: name
+mode: full
+cursorField: null
+onDelete: keep
+enabled: true
+asOf: null
+requireApproval: false
+webhookSignature: null

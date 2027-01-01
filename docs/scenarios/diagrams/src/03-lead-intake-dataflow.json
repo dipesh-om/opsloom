@@ -1,0 +1,376 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Scenario 3 data flow: a lead arrives",
+    "subtitle": "From a signed POST to a deduplicated leads row; the CSV site import maps the same way",
+    "output": "03-lead-intake-dataflow.html",
+    "locale": "en",
+    "viewBox": [
+      1080,
+      520
+    ],
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    },
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Send"
+    },
+    {
+      "label": "Receive"
+    },
+    {
+      "label": "Check, map"
+    },
+    {
+      "label": "Write"
+    },
+    {
+      "label": "Store"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "form",
+      "type": "frontend",
+      "label": "Web form",
+      "sublabel": "POST JSON, signed",
+      "stage": 0,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.controller.ts",
+          "line": 31,
+          "end_line": 42,
+          "label": "POST route and headers"
+        }
+      ]
+    },
+    {
+      "id": "csv",
+      "type": "frontend",
+      "label": "CSV import",
+      "sublabel": "stream: file",
+      "stage": 2,
+      "row": 0,
+      "sources": [
+        {
+          "path": "examples/sample-ops/inflows/site_import/connection.yaml",
+          "line": 1,
+          "end_line": 3,
+          "label": "csv connector"
+        },
+        {
+          "path": "examples/sample-ops/inflows/site_import/sync.yaml",
+          "line": 4,
+          "end_line": 11,
+          "label": "file stream, key name"
+        },
+        {
+          "path": "examples/sample-ops/inflows/site_import/mapping.yaml",
+          "line": 1,
+          "end_line": 7,
+          "label": "site mapping"
+        }
+      ]
+    },
+    {
+      "id": "ctrl",
+      "type": "backend",
+      "label": "Receiver",
+      "sublabel": "id check, IP limit",
+      "stage": 1,
+      "row": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.controller.ts",
+          "line": 43,
+          "end_line": 62,
+          "label": "receive"
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "label": "Signature",
+      "sublabel": "HMAC, or secret",
+      "stage": 1,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.service.ts",
+          "line": 190,
+          "end_line": 205,
+          "label": "authenticate"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook-auth.ts",
+          "line": 27,
+          "end_line": 42,
+          "label": "verifySignature, verifySecretHeader"
+        }
+      ]
+    },
+    {
+      "id": "receipt",
+      "type": "database",
+      "label": "Receipts",
+      "sublabel": "body hash dedupe",
+      "stage": 1,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.service.ts",
+          "line": 159,
+          "end_line": 160,
+          "label": "receipt key"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.service.ts",
+          "line": 238,
+          "end_line": 243,
+          "label": "insert on conflict"
+        }
+      ]
+    },
+    {
+      "id": "map",
+      "type": "backend",
+      "label": "Mapper",
+      "sublabel": "JSON to columns",
+      "stage": 2,
+      "row": 1,
+      "sources": [
+        {
+          "path": "examples/sample-ops/inflows/site_import/mapping.yaml",
+          "line": 1,
+          "end_line": 7,
+          "label": "a mapping file"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/mapping/mapping.ts",
+          "line": 183,
+          "end_line": 231,
+          "label": "mapRecord"
+        }
+      ]
+    },
+    {
+      "id": "ukey",
+      "type": "security",
+      "label": "Upsert key",
+      "sublabel": "lead_ref must be unique",
+      "stage": 2,
+      "row": 2,
+      "sources": [
+        {
+          "path": "examples/sample-ops/inflows/site_import/sync.yaml",
+          "line": 9,
+          "end_line": 9,
+          "label": "upsertKey: name"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/syncs/upsert-key.ts",
+          "line": 13,
+          "end_line": 22,
+          "label": "checkUpsertKeyState"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/syncs/upsert-key.ts",
+          "line": 29,
+          "end_line": 38,
+          "label": "assertUpsertKeyReady"
+        }
+      ]
+    },
+    {
+      "id": "upsert",
+      "type": "backend",
+      "label": "Upserter",
+      "sublabel": "insert, update, skip",
+      "stage": 3,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/upserter.ts",
+          "line": 114,
+          "end_line": 122,
+          "label": "contract"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/upserter.ts",
+          "line": 177,
+          "end_line": 221,
+          "label": "unchanged or update"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/upserter.ts",
+          "line": 225,
+          "end_line": 247,
+          "label": "write per row"
+        }
+      ]
+    },
+    {
+      "id": "hook",
+      "type": "backend",
+      "label": "Create hook",
+      "sublabel": "run only if bound; none",
+      "stage": 4,
+      "row": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/rows/row-writer.ts",
+          "line": 530,
+          "end_line": 537,
+          "label": "hook call"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/row-create.hook.ts",
+          "line": 55,
+          "end_line": 76,
+          "label": "hook"
+        }
+      ]
+    },
+    {
+      "id": "leads",
+      "type": "database",
+      "label": "leads table",
+      "sublabel": "one row per lead_ref",
+      "stage": 4,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/webhook/webhook.service.ts",
+          "line": 245,
+          "end_line": 250,
+          "label": "load table, check key"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "f1",
+      "from": "form",
+      "to": "ctrl",
+      "label": "raw bytes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f2",
+      "from": "ctrl",
+      "to": "auth",
+      "label": "headers",
+      "variant": "security",
+      "labelAt": [
+        315,
+        201
+      ]
+    },
+    {
+      "id": "f3",
+      "from": "auth",
+      "to": "receipt",
+      "label": "verified",
+      "variant": "security",
+      "labelAt": [
+        315,
+        315
+      ]
+    },
+    {
+      "id": "f4",
+      "from": "receipt",
+      "to": "ukey",
+      "label": "new body",
+      "variant": "emphasis",
+      "route": "straight",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "f5",
+      "from": "ukey",
+      "to": "map",
+      "label": "key ready",
+      "variant": "emphasis",
+      "labelAt": [
+        530,
+        315
+      ],
+      "route": "straight",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "f6",
+      "from": "map",
+      "to": "upsert",
+      "label": "records",
+      "variant": "emphasis",
+      "route": "straight",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "f7",
+      "from": "upsert",
+      "to": "leads",
+      "label": "RowWriter",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f8",
+      "from": "leads",
+      "to": "hook",
+      "label": "on insert",
+      "variant": "dashed",
+      "route": "straight",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "f10",
+      "from": "csv",
+      "to": "map",
+      "label": "same mapper",
+      "variant": "dashed",
+      "labelAt": [
+        530,
+        201
+      ],
+      "route": "straight",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Two layers of dedupe",
+      "items": [
+        "The receipt drops a byte-identical body before any work",
+        "lead_ref then decides insert or update for a changed body"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Not drawn",
+      "items": [
+        "Failed rows: each is counted and the rest commit",
+        "Rate limits, quotas and the 250-record cap",
+        "A record with a matchBy reference: a webhook has no lookup step, so it fails",
+        "The CSV chunk worker: only its mapping is shared"
+      ]
+    }
+  ]
+}

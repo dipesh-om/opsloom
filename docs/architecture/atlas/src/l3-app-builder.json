@@ -1,0 +1,612 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Builder app",
+    "subtitle": "Route groups, data access, auth and the /v1 areas the builder calls",
+    "output": "l3-app-builder.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "proxy",
+      "type": "security",
+      "label": "proxy.ts",
+      "sublabel": "session cookie gate, no network call",
+      "pos": [
+        60,
+        40
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/builder/src/proxy.ts",
+          "line": 6,
+          "end_line": 8,
+          "label": "authProxy, public: /login /auth /api"
+        },
+        {
+          "path": "packages/core/src/auth/proxy.ts",
+          "line": 16,
+          "label": "authProxy redirects by cookie presence"
+        }
+      ]
+    },
+    {
+      "id": "auth-routes",
+      "type": "frontend",
+      "label": "Auth pages and routes",
+      "sublabel": "login, auth/*, update-password, account/security",
+      "pos": [
+        60,
+        170
+      ],
+      "size": [
+        300,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/builder/src/app/login/page.tsx",
+          "line": 7,
+          "label": "LoginPage"
+        },
+        {
+          "path": "apps/builder/src/app/auth/callback/route.ts",
+          "line": 4,
+          "label": "GET handleAuthCallback"
+        },
+        {
+          "path": "apps/builder/src/app/auth/break-glass-ended/route.ts",
+          "line": 3,
+          "label": "GET handleBreakGlassEnded"
+        }
+      ]
+    },
+    {
+      "id": "picker",
+      "type": "frontend",
+      "label": "Workspace picker",
+      "sublabel": "app/page.tsx, lists workspaces",
+      "pos": [
+        60,
+        300
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/builder/src/app/page.tsx",
+          "line": 13,
+          "end_line": 14,
+          "label": "listMyWorkspaces('builder')"
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "type": "backend",
+      "label": "Workspace layout",
+      "sublabel": "w/[ws]/layout.tsx, server gate",
+      "pos": [
+        380,
+        170
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/builder/src/app/w/[ws]/layout.tsx",
+          "line": 24,
+          "end_line": 30,
+          "label": "loadWorkspaceContext, busy page"
+        },
+        {
+          "path": "apps/builder/src/app/w/[ws]/layout.tsx",
+          "line": 52,
+          "end_line": 74,
+          "label": "AppShell and SuspendedGate"
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "type": "frontend",
+      "label": "Build screens",
+      "sublabel": "tables, forms, workflows, rules, functions, reports",
+      "pos": [
+        380,
+        300
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/builder/src/app/w/[ws]/tables/[table]/page.tsx"
+        },
+        {
+          "path": "apps/builder/src/app/w/[ws]/workflows/page.tsx"
+        },
+        {
+          "path": "apps/builder/src/app/w/[ws]/rules/page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "monitor",
+      "type": "frontend",
+      "label": "Monitor and connect",
+      "sublabel": "runs, events, connections, modules, integrations, [...path]",
+      "pos": [
+        380,
+        430
+      ],
+      "size": [
+        300,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/builder/src/app/w/[ws]/runs/page.tsx"
+        },
+        {
+          "path": "apps/builder/src/app/w/[ws]/integrations/page.tsx"
+        },
+        {
+          "path": "apps/builder/src/app/w/[ws]/[...path]/page.tsx",
+          "line": 8,
+          "label": "unmatched path: notFound",
+          "end_line": 10
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "type": "frontend",
+      "label": "Settings: people",
+      "sublabel": "access, invitations, members, platform-access, roles, workspace",
+      "pos": [
+        60,
+        430
+      ],
+      "size": [
+        300,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/builder/src/app/w/[ws]/settings/members/page.tsx"
+        },
+        {
+          "path": "apps/builder/src/app/w/[ws]/settings/roles/page.tsx"
+        },
+        {
+          "path": "apps/builder/src/app/w/[ws]/settings/platform-access/page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "hooks",
+      "type": "backend",
+      "label": "Client data hooks",
+      "sublabel": "lib/: rules-api, reports-api, query-keys, workspace",
+      "pos": [
+        700,
+        300
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/builder/src/lib/platform.ts",
+          "line": 8,
+          "end_line": 13,
+          "label": "usePlatform and useMe"
+        },
+        {
+          "path": "apps/builder/src/lib/rules-api.ts",
+          "line": 53,
+          "label": "useRules, react-query over usePlatform"
+        },
+        {
+          "path": "apps/builder/src/lib/reports-api.ts",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "id": "rtlib",
+      "type": "messagebus",
+      "label": "Realtime channels",
+      "sublabel": "lib/: runs and inflow topics",
+      "pos": [
+        750,
+        430
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/builder/src/lib/runs-channel.ts",
+          "line": 123,
+          "label": "createChannels"
+        },
+        {
+          "path": "apps/builder/src/lib/runs-channel.ts",
+          "line": 206,
+          "label": "createRunsChannels"
+        },
+        {
+          "path": "apps/builder/src/lib/inflow-channel.ts",
+          "line": 14
+        }
+      ]
+    },
+    {
+      "id": "provider",
+      "type": "frontend",
+      "label": "Platform provider",
+      "sublabel": "root layout, client 'builder'",
+      "pos": [
+        700,
+        170
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/builder/src/components/platform-provider.tsx",
+          "line": 20,
+          "end_line": 27,
+          "label": "createPlatformClient and configureRealtime"
+        },
+        {
+          "path": "apps/builder/src/app/layout.tsx",
+          "line": 28
+        }
+      ]
+    },
+    {
+      "id": "corelib",
+      "type": "backend",
+      "label": "@wb/core",
+      "sublabel": "platformServer, platform client, socket client, shell",
+      "pos": [
+        700,
+        40
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/core/src/index.ts",
+          "line": 1,
+          "end_line": 12,
+          "label": "entry points and server-only paths"
+        },
+        {
+          "path": "packages/core/src/platform/server.ts",
+          "line": 22
+        },
+        {
+          "path": "packages/core/src/platform/client.ts",
+          "line": 208
+        }
+      ]
+    },
+    {
+      "id": "rewrite",
+      "type": "security",
+      "label": "/api/auth rewrite",
+      "sublabel": "next.config.ts, first-party cookie",
+      "pos": [
+        1030,
+        40
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/builder/next.config.ts",
+          "line": 44,
+          "end_line": 46,
+          "label": "/api/auth/:path* to /v1/auth/:path*"
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "type": "security",
+      "label": "Identity",
+      "sublabel": "/v1/auth",
+      "pos": [
+        1380,
+        40
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/app.module.ts",
+          "line": 81,
+          "label": "IdentityModule"
+        }
+      ]
+    },
+    {
+      "id": "v1",
+      "type": "backend",
+      "label": "/v1 workspace areas",
+      "sublabel": "modules, workflows, forms, rules, reports, runs",
+      "pos": [
+        1030,
+        300
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/builder/src/lib/rules-api.ts",
+          "line": 53
+        },
+        {
+          "path": "apps/builder/src/lib/reports-api.ts",
+          "line": 15
+        },
+        {
+          "path": "apps/builder/src/components/runs/run-view.tsx"
+        }
+      ]
+    },
+    {
+      "id": "rtgw",
+      "type": "messagebus",
+      "label": "Realtime gateway",
+      "sublabel": "socket.io, /v1/realtime",
+      "pos": [
+        1100,
+        430
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/realtime/realtime.gateway.ts",
+          "line": 59
+        }
+      ]
+    },
+    {
+      "id": "settings2",
+      "type": "frontend",
+      "label": "Settings: config",
+      "sublabel": "api-keys, attributes, audit, branding, email, notifications",
+      "pos": [
+        60,
+        560
+      ],
+      "size": [
+        300,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/builder/src/app/w/[ws]/settings/api-keys/page.tsx"
+        },
+        {
+          "path": "apps/builder/src/app/w/[ws]/settings/audit/page.tsx"
+        },
+        {
+          "path": "apps/builder/src/app/w/[ws]/settings/branding/page.tsx"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "apps/builder (Next.js, src/app)",
+      "wraps": [
+        "picker",
+        "layout",
+        "build",
+        "monitor",
+        "settings",
+        "auth-routes",
+        "settings2"
+      ],
+      "pad": 26
+    },
+    {
+      "kind": "region",
+      "label": "apps/server (NestJS)",
+      "wraps": [
+        "identity",
+        "v1",
+        "rtgw"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "proxy-auth-routes",
+      "from": "proxy",
+      "to": "auth-routes",
+      "label": "public paths pass",
+      "variant": "dashed"
+    },
+    {
+      "id": "proxy-layout",
+      "from": "proxy",
+      "to": "layout",
+      "label": "cookie present"
+    },
+    {
+      "id": "auth-routes-corelib",
+      "from": "auth-routes",
+      "to": "corelib",
+      "label": "handleAuthCallback, signOut",
+      "variant": "security"
+    },
+    {
+      "id": "picker-corelib",
+      "from": "picker",
+      "to": "corelib",
+      "label": "listMyWorkspaces"
+    },
+    {
+      "id": "layout-corelib",
+      "from": "layout",
+      "to": "corelib",
+      "label": "loadWorkspaceContext"
+    },
+    {
+      "id": "layout-build",
+      "from": "layout",
+      "to": "build",
+      "label": "children"
+    },
+    {
+      "id": "layout-settings",
+      "from": "layout",
+      "to": "settings"
+    },
+    {
+      "id": "layout-monitor",
+      "from": "layout",
+      "to": "monitor"
+    },
+    {
+      "id": "build-hooks",
+      "from": "build",
+      "to": "hooks"
+    },
+    {
+      "id": "settings-hooks",
+      "from": "settings",
+      "to": "hooks"
+    },
+    {
+      "id": "monitor-rtlib",
+      "from": "monitor",
+      "to": "rtlib",
+      "label": "live status",
+      "variant": "dashed"
+    },
+    {
+      "id": "monitor-hooks",
+      "from": "monitor",
+      "to": "hooks"
+    },
+    {
+      "id": "hooks-provider",
+      "from": "hooks",
+      "to": "provider",
+      "label": "usePlatform"
+    },
+    {
+      "id": "provider-v1",
+      "from": "provider",
+      "to": "v1",
+      "label": "bearer token, /v1",
+      "variant": "emphasis"
+    },
+    {
+      "id": "provider-rtgw",
+      "from": "provider",
+      "to": "rtgw",
+      "label": "configureRealtime",
+      "variant": "dashed"
+    },
+    {
+      "id": "rtlib-rtgw",
+      "from": "rtlib",
+      "to": "rtgw",
+      "label": "ws:id:runs, ws:id:inflow",
+      "variant": "dashed"
+    },
+    {
+      "id": "corelib-v1",
+      "from": "corelib",
+      "to": "v1",
+      "label": "platformServer, SSR reads",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rewrite-identity",
+      "from": "rewrite",
+      "to": "identity",
+      "label": "/v1/auth",
+      "variant": "security"
+    },
+    {
+      "id": "auth-routes-rewrite",
+      "from": "auth-routes",
+      "to": "rewrite",
+      "label": "sign in from the browser",
+      "variant": "security"
+    },
+    {
+      "id": "layout-settings2",
+      "from": "layout",
+      "to": "settings2"
+    },
+    {
+      "id": "settings2-hooks",
+      "from": "settings2",
+      "to": "hooks"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Builder app",
+      "items": [
+        "proxy.ts gates private pages on the session cookie only; it makes no network call, and /login, /auth and /api pass",
+        "The w/[ws] layout loads the workspace and the caller's permissions on the server; without a builder permission it shows a picker with a link to the ops panel",
+        "Screens read and write the platform through one client with x-wb-client builder, mounted once in the root layout; there are no app route handlers beyond the auth hops"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "Server-side module internals: see the L3 diagrams per server module",
+        "Reusable UI and form blocks from packages/ui and packages/forms"
+      ]
+    }
+  ]
+}

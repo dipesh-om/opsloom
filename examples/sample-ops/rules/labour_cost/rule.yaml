@@ -1,0 +1,19 @@
+key: labour_cost
+name: Labour cost
+description: Hours times the hourly rate
+kind: expression
+effectiveFrom: "2026-01-01"
+inputs:
+  hours:
+    required: true
+    type: number
+  rate:
+    required: true
+    type: currency
+params: {}
+output:
+  type: currency
+body:
+  "*":
+    - var: hours
+    - var: rate

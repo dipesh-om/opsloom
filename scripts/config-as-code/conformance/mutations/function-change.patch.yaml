@@ -1,0 +1,14 @@
+name: function-change
+kind: function
+change: change
+description: plate_format now allows a lower-case plate
+edits:
+  - op: write_file
+    file: functions/plate_format/index.js
+    value: |
+      (input) => ({ ok: /^[A-Za-z]{2}[0-9]{2}[A-Za-z]{1,2}[0-9]{4}$/.test(input.reg_no) })
+expect:
+  - op: change
+    kind: function
+    key: plate_format
+    verdict: safe

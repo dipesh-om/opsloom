@@ -1,0 +1,839 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Server: auth, identity, api-keys",
+    "subtitle": "Modules auth, identity and api-keys in apps/server: guards, Better Auth, key checks and their stores",
+    "output": "l3-server-auth-identity.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "realtime",
+      "type": "backend",
+      "label": "Realtime gateway",
+      "sublabel": "socket handshake",
+      "pos": [
+        20,
+        40
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/realtime/realtime.gateway.ts",
+          "line": 48,
+          "end_line": 50,
+          "label": "handshake uses AccessTokenVerifier"
+        },
+        {
+          "path": "apps/server/src/modules/realtime/realtime.gateway.ts",
+          "line": 70,
+          "label": "verifier injected"
+        }
+      ]
+    },
+    {
+      "id": "app",
+      "type": "backend",
+      "label": "AppModule guards",
+      "sublabel": "APP_GUARD, runs first",
+      "pos": [
+        20,
+        159
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/app.module.ts",
+          "line": 80,
+          "end_line": 81,
+          "label": "AuthModule, IdentityModule imported"
+        },
+        {
+          "path": "apps/server/src/app.module.ts",
+          "line": 114,
+          "end_line": 118,
+          "label": "the four global guards in order"
+        }
+      ]
+    },
+    {
+      "id": "jwt",
+      "type": "security",
+      "label": "JwtGuard",
+      "sublabel": "global, http only",
+      "pos": [
+        195,
+        159
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/auth/jwt.guard.ts",
+          "line": 88,
+          "end_line": 116,
+          "label": "canActivate: internal, public, key, bearer"
+        },
+        {
+          "path": "apps/server/src/modules/auth/auth.module.ts",
+          "line": 10,
+          "end_line": 14,
+          "label": "AuthModule providers and exports"
+        },
+        {
+          "path": "apps/server/src/modules/auth/jwt.guard.ts",
+          "line": 136,
+          "end_line": 145,
+          "label": "x-wb-internal verify"
+        }
+      ]
+    },
+    {
+      "id": "verifier",
+      "type": "security",
+      "label": "AccessTokenVerifier",
+      "sublabel": "Bearer JWT, ES256",
+      "pos": [
+        371,
+        40
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/auth/access-token.verifier.ts",
+          "line": 80,
+          "end_line": 91,
+          "label": "verify with local JWKS, one re-read per minute"
+        },
+        {
+          "path": "apps/server/src/modules/auth/access-token.verifier.ts",
+          "line": 94,
+          "end_line": 104,
+          "label": "sub, aal, sid and sessionAlive check"
+        },
+        {
+          "path": "apps/server/src/modules/auth/access-token.verifier.ts",
+          "line": 60,
+          "end_line": 60,
+          "label": "getVerificationJwks"
+        }
+      ]
+    },
+    {
+      "id": "internal",
+      "type": "security",
+      "label": "InternalToken",
+      "sublabel": "@Internal, x-wb-internal",
+      "pos": [
+        371,
+        159
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/auth/internal-token.service.ts",
+          "line": 23,
+          "end_line": 26,
+          "label": "service-to-service token"
+        },
+        {
+          "path": "apps/server/src/modules/auth/internal-token.service.ts",
+          "line": 61,
+          "end_line": 81,
+          "label": "verify"
+        }
+      ]
+    },
+    {
+      "id": "keyauth",
+      "type": "security",
+      "label": "ApiKeyAuthService",
+      "sublabel": "wb_ key, @ApiKeyScope",
+      "pos": [
+        371,
+        278
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/api-keys/api-key-auth.service.ts",
+          "line": 134,
+          "end_line": 158,
+          "label": "caches and limiters held in process"
+        },
+        {
+          "path": "apps/server/src/modules/auth/auth.module.ts",
+          "line": 12,
+          "label": "provided by AuthModule"
+        },
+        {
+          "path": "apps/server/src/modules/api-keys/api-key-auth.service.ts",
+          "line": 277,
+          "end_line": 277,
+          "label": "store.lookup"
+        }
+      ]
+    },
+    {
+      "id": "keystore",
+      "type": "backend",
+      "label": "DbApiKeyStore",
+      "sublabel": "prefix lookup, replay",
+      "pos": [
+        371,
+        397
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/api-keys/api-key.store.ts",
+          "line": 22,
+          "end_line": 54,
+          "label": "lookup via private.api_key_lookup"
+        },
+        {
+          "path": "apps/server/src/modules/api-keys/api-key.store.ts",
+          "line": 62,
+          "end_line": 83,
+          "label": "verifyAndRecord and replay refusal"
+        },
+        {
+          "path": "apps/server/src/modules/auth/auth.module.ts",
+          "line": 12,
+          "label": "API_KEY_STORE bound to it"
+        }
+      ]
+    },
+    {
+      "id": "identityctrl",
+      "type": "backend",
+      "label": "IdentityController",
+      "sublabel": "/v1/auth/*, public",
+      "pos": [
+        575,
+        159
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/identity/identity.controller.ts",
+          "line": 26,
+          "end_line": 32,
+          "label": "mount of /v1/auth"
+        },
+        {
+          "path": "apps/server/src/modules/identity/identity.controller.ts",
+          "line": 83,
+          "end_line": 110,
+          "label": "invite checks then Better Auth handler"
+        }
+      ]
+    },
+    {
+      "id": "branding",
+      "type": "backend",
+      "label": "LoginBranding",
+      "sublabel": "/v1/branding/login",
+      "pos": [
+        575,
+        278
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/identity/login-branding.controller.ts",
+          "line": 25,
+          "end_line": 50,
+          "label": "public lookup via definer function"
+        },
+        {
+          "path": "apps/server/src/modules/identity/login-branding.limiter.ts",
+          "line": 15,
+          "end_line": 34,
+          "label": "in-process token buckets"
+        }
+      ]
+    },
+    {
+      "id": "identitysvc",
+      "type": "backend",
+      "label": "IdentityService",
+      "sublabel": "owns Better Auth",
+      "pos": [
+        765,
+        40
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/identity/identity.service.ts",
+          "line": 24,
+          "end_line": 37,
+          "label": "lazy runtime owner"
+        },
+        {
+          "path": "apps/server/src/modules/identity/identity.service.ts",
+          "line": 70,
+          "end_line": 86,
+          "label": "sessionAlive, 5 s cache"
+        },
+        {
+          "path": "apps/server/src/modules/identity/identity.service.ts",
+          "line": 103,
+          "end_line": 106,
+          "label": "getVerificationJwks"
+        }
+      ]
+    },
+    {
+      "id": "betterauth",
+      "type": "security",
+      "label": "Better Auth",
+      "sublabel": "jwt, 2FA, link, OTP",
+      "pos": [
+        765,
+        159
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/identity/auth.ts",
+          "line": 88,
+          "end_line": 103,
+          "label": "pools, JwksStore, PhoneOtpStore"
+        },
+        {
+          "path": "apps/server/src/modules/identity/auth.ts",
+          "line": 209,
+          "end_line": 216,
+          "label": "rate limit stored in database"
+        },
+        {
+          "path": "apps/server/src/modules/identity/auth.ts",
+          "line": 398,
+          "end_line": 401,
+          "label": "jwt plugin ES256"
+        }
+      ]
+    },
+    {
+      "id": "mfa",
+      "type": "security",
+      "label": "mfa-policy",
+      "sublabel": "mfaRequiredByPolicy",
+      "pos": [
+        765,
+        278
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/identity/mfa-policy.ts",
+          "line": 9,
+          "end_line": 15,
+          "label": "calls identity.mfa_policy_covers"
+        },
+        {
+          "path": "apps/server/src/modules/identity/auth.ts",
+          "line": 315,
+          "end_line": 317,
+          "label": "blocks two-factor disable"
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "type": "backend",
+      "label": "Security surface",
+      "sublabel": "/v1/me sessions, events",
+      "pos": [
+        765,
+        397
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/identity/security.controller.ts",
+          "line": 19,
+          "end_line": 22,
+          "label": "SecurityController"
+        },
+        {
+          "path": "apps/server/src/modules/identity/security.service.ts",
+          "line": 49,
+          "end_line": 55,
+          "label": "status uses pool and policy"
+        },
+        {
+          "path": "apps/server/src/modules/identity/security.service.ts",
+          "line": 83,
+          "end_line": 90,
+          "label": "revoke deletes session rows"
+        }
+      ]
+    },
+    {
+      "id": "sender",
+      "type": "external",
+      "label": "Channel sender port",
+      "sublabel": "SMS one-time codes",
+      "pos": [
+        955,
+        40
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/identity/identity.module.ts",
+          "line": 15,
+          "label": "CHANNEL_SENDER_PROVIDER"
+        },
+        {
+          "path": "apps/server/src/modules/identity/auth.ts",
+          "line": 249,
+          "end_line": 262,
+          "label": "OTP texted through sender"
+        }
+      ]
+    },
+    {
+      "id": "mailer",
+      "type": "external",
+      "label": "SMTP mail",
+      "sublabel": "magic link, mail",
+      "pos": [
+        955,
+        159
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/identity/identity.mailer.ts",
+          "line": 7,
+          "end_line": 20,
+          "label": "nodemailer on SMTP_URL"
+        },
+        {
+          "path": "apps/server/src/modules/identity/identity.service.ts",
+          "line": 50,
+          "label": "mailer built only when configured"
+        }
+      ]
+    },
+    {
+      "id": "authdb",
+      "type": "database",
+      "label": "Identity schema",
+      "sublabel": "AUTH_DB_URL, identity",
+      "pos": [
+        955,
+        278
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/identity/identity.config.ts",
+          "line": 31,
+          "end_line": 36,
+          "label": "dbUrl from AUTH_DB_URL"
+        },
+        {
+          "path": "apps/server/src/modules/identity/identity.service.ts",
+          "line": 75,
+          "label": "identity.sessions read"
+        },
+        {
+          "path": "apps/server/src/modules/identity/security.service.ts",
+          "line": 38,
+          "end_line": 41,
+          "label": "identity.security_events insert"
+        }
+      ]
+    },
+    {
+      "id": "appdb",
+      "type": "database",
+      "label": "Postgres app data",
+      "sublabel": "api_keys, tenant data",
+      "pos": [
+        575,
+        516
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/api-keys/api-key.store.ts",
+          "line": 41,
+          "label": "private.api_key_lookup"
+        },
+        {
+          "path": "apps/server/src/modules/identity/login-branding.controller.ts",
+          "line": 44,
+          "end_line": 49,
+          "label": "private.workspace_login_branding"
+        }
+      ]
+    },
+    {
+      "id": "keysctrl",
+      "type": "backend",
+      "label": "ApiKeysController",
+      "sublabel": "/v1/workspaces/:ws",
+      "pos": [
+        195,
+        516
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/api-keys/api-keys.controller.ts",
+          "line": 21,
+          "end_line": 33,
+          "label": "owner or admin, user sessions only"
+        }
+      ]
+    },
+    {
+      "id": "keyssvc",
+      "type": "backend",
+      "label": "ApiKeysService",
+      "sublabel": "create, list, revoke",
+      "pos": [
+        371,
+        516
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/api-keys/api-keys.service.ts",
+          "line": 66,
+          "end_line": 91,
+          "label": "owner or admin, max active keys"
+        },
+        {
+          "path": "apps/server/src/modules/api-keys/api-keys.service.ts",
+          "line": 105,
+          "end_line": 116,
+          "label": "insert api_keys, seal signing secret"
+        },
+        {
+          "path": "apps/server/src/modules/api-keys/api-keys.service.ts",
+          "line": 117,
+          "end_line": 117,
+          "label": "insert api_keys"
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "type": "backend",
+      "label": "AuditService",
+      "sublabel": "workspace module",
+      "pos": [
+        371,
+        652
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/api-keys/api-keys.service.ts",
+          "line": 134,
+          "label": "audit.write on create"
+        },
+        {
+          "path": "apps/server/src/modules/api-keys/api-keys.service.ts",
+          "line": 211,
+          "label": "audit.write on revoke"
+        }
+      ]
+    },
+    {
+      "id": "secretbox",
+      "type": "security",
+      "label": "SecretBox",
+      "sublabel": "sealed signing secrets",
+      "pos": [
+        575,
+        652
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/api-keys/api-keys.service.ts",
+          "line": 116,
+          "label": "box.seal"
+        },
+        {
+          "path": "apps/server/src/modules/api-keys/api-key.store.ts",
+          "line": 66,
+          "label": "box.openBytes"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "AuthModule",
+      "wraps": [
+        "jwt",
+        "verifier",
+        "internal",
+        "keyauth",
+        "keystore"
+      ],
+      "pad": 26
+    },
+    {
+      "kind": "region",
+      "label": "IdentityModule (global)",
+      "wraps": [
+        "identityctrl",
+        "branding",
+        "identitysvc",
+        "betterauth",
+        "mfa",
+        "security"
+      ],
+      "pad": 26
+    },
+    {
+      "kind": "region",
+      "label": "ApiKeysModule",
+      "wraps": [
+        "keysctrl",
+        "keyssvc"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "app-jwt",
+      "from": "app",
+      "to": "jwt",
+      "variant": "emphasis"
+    },
+    {
+      "id": "jwt-verifier",
+      "from": "jwt",
+      "to": "verifier"
+    },
+    {
+      "id": "jwt-internal",
+      "from": "jwt",
+      "to": "internal"
+    },
+    {
+      "id": "jwt-keyauth",
+      "from": "jwt",
+      "to": "keyauth"
+    },
+    {
+      "id": "realtime-verifier",
+      "from": "realtime",
+      "to": "verifier",
+      "label": "handshake"
+    },
+    {
+      "id": "verifier-identitysvc",
+      "from": "verifier",
+      "to": "identitysvc",
+      "label": "JWKS, session"
+    },
+    {
+      "id": "keyauth-keystore",
+      "from": "keyauth",
+      "to": "keystore",
+      "label": "lookup, touch"
+    },
+    {
+      "id": "keystore-appdb",
+      "from": "keystore",
+      "to": "appdb",
+      "label": "SQL"
+    },
+    {
+      "id": "identityctrl-identitysvc",
+      "from": "identityctrl",
+      "to": "identitysvc",
+      "label": "handler()"
+    },
+    {
+      "id": "identitysvc-betterauth",
+      "from": "identitysvc",
+      "to": "betterauth",
+      "label": "builds lazily"
+    },
+    {
+      "id": "betterauth-authdb",
+      "from": "betterauth",
+      "to": "authdb",
+      "label": "pg pool"
+    },
+    {
+      "id": "betterauth-mfa",
+      "from": "betterauth",
+      "to": "mfa",
+      "label": "2FA disable"
+    },
+    {
+      "id": "mfa-authdb",
+      "from": "mfa",
+      "to": "authdb",
+      "label": "SQL fn"
+    },
+    {
+      "id": "betterauth-sender",
+      "from": "betterauth",
+      "to": "sender"
+    },
+    {
+      "id": "betterauth-mailer",
+      "from": "betterauth",
+      "to": "mailer"
+    },
+    {
+      "id": "security-mfa",
+      "from": "security",
+      "to": "mfa",
+      "label": "policy"
+    },
+    {
+      "id": "security-authdb",
+      "from": "security",
+      "to": "authdb",
+      "label": "identity.pool()"
+    },
+    {
+      "id": "branding-appdb",
+      "from": "branding",
+      "to": "appdb",
+      "label": "definer fn"
+    },
+    {
+      "id": "keysctrl-keyssvc",
+      "from": "keysctrl",
+      "to": "keyssvc"
+    },
+    {
+      "id": "keyssvc-appdb",
+      "from": "keyssvc",
+      "to": "appdb",
+      "label": "withTenant"
+    },
+    {
+      "id": "keyssvc-audit",
+      "from": "keyssvc",
+      "to": "audit",
+      "label": "audit"
+    },
+    {
+      "id": "keyssvc-secretbox",
+      "from": "keyssvc",
+      "to": "secretbox",
+      "label": "seal secret"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Request authentication",
+      "items": [
+        "JwtGuard is a global APP_GUARD that runs before the tenant guard; it routes a request to the internal token, an API key or a Better Auth access token",
+        "A wb_ key needs an @ApiKeyScope on the route and every scope held, else 403; an @Internal route never accepts a key; a key that sends an on-behalf-of header must also hold an explicit scope, else 403",
+        "AccessTokenVerifier is shared with the realtime gateway and checks the session (sid) against identity.sessions with a 5 s cache"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Identity and keys",
+      "items": [
+        "IdentityController hands every /v1/auth/* call to Better Auth; sign-up needs a pending invitation token",
+        "Key admin routes (ApiKeysModule) are for workspace owners and admins on user sessions only; the key check itself lives in AuthModule",
+        "Secrets of API keys: only a hash is stored; a signing secret is stored sealed through SecretBox"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Unknowns and not drawn",
+      "items": [
+        "Redis and object storage: none of these three modules reference them; rate limits here are in process or in the identity database",
+        "Whether the identity schema (AUTH_DB_URL) is a separate database or the same server as app data is not decided by this code; the two stores are drawn apart because they use different connections",
+        "Callers that sign an internal token were not found outside the auth module in a non-test search; who issues x-wb-internal is unknown",
+        "The channel sender implementation behind CHANNEL_SENDER is outside these modules",
+        "TenantGuard, PlatformGuard and RateLimitGuard follow JwtGuard but belong to other modules"
+      ]
+    }
+  ]
+}

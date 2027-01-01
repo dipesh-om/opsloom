@@ -1,0 +1,33 @@
+{
+  "name": "@wb/docs",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "predev": "node ../../scripts/test-catalog.mjs --no-results && node ../../scripts/coverage-map.mjs && node scripts/render-tables.mjs && node scripts/render-traces.mjs && node scripts/render-api.mjs && node ../../scripts/docs/demo-workspace.mjs",
+    "dev": "docusaurus start --host 127.0.0.1 --port ${PORT:-3010}",
+    "prebuild": "node ../../scripts/test-catalog.mjs --no-results && node ../../scripts/coverage-map.mjs && node scripts/render-tables.mjs && node scripts/render-traces.mjs && node scripts/render-api.mjs && node ../../scripts/docs/demo-workspace.mjs",
+    "build": "node --max-old-space-size=6144 ../../node_modules/@docusaurus/core/bin/docusaurus.mjs build",
+    "serve": "docusaurus serve --host 127.0.0.1 --port ${PORT:-3010}",
+    "clear": "docusaurus clear",
+    "analyse": "node scripts/analyse/cli.ts --root ../server/src --out data/traces.json",
+    "analyse:check": "node scripts/analyse/cli.ts --root ../server/src --out data/traces.json --check",
+    "test:analyse": "node --test scripts/analyse/analyse.test.ts",
+    "check:terms": "node ../../scripts/test-catalog.mjs --no-results && node ../../scripts/coverage-map.mjs && node ../../scripts/docs/check.mjs --skip layout,code-refs,images,snippets,diagram-pairs,diagram-render,diagram-sources,diagram-stale,atlas-coverage",
+    "render:api": "node scripts/render-api.mjs"
+  },
+  "dependencies": {
+    "@docusaurus/core": "3.10.2",
+    "@docusaurus/preset-classic": "3.10.2",
+    "@docusaurus/theme-mermaid": "3.10.2",
+    "@easyops-cn/docusaurus-search-local": "0.55.3",
+    "@mermaid-js/layout-elk": "0.1.9",
+    "@wb/docs-review": "*",
+    "mermaid": "11.17.2",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

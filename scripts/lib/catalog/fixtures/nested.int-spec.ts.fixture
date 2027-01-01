@@ -1,0 +1,15 @@
+import { createTestApp } from '../support/app';
+
+describe('[rows] RowWriter', () => {
+  beforeAll(async () => {
+    await createTestApp();
+  });
+
+  it('insert assigns ids', async () => {
+    expect(1).toBe(1);
+  });
+
+  describe('[security] isolation', () => {
+    test('zed gets 404', async () => {});
+  });
+});

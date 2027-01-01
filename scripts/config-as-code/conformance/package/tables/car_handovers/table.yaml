@@ -1,0 +1,117 @@
+key: car_handovers
+module: operations
+name: Car handovers
+singularName: Car handover
+description: One row per car returned to a hub
+position: 1
+recordPrefix: CH
+titleColumn: reg_no
+data: operational
+settings:
+  countPills:
+    column: status
+  createForm: receive_form
+  recordLayout:
+    sections:
+      - columns: 2
+        fields:
+          - reg_no
+          - status
+        id: main
+        title: Main
+  relatedViews:
+    - columns:
+        - reg_no
+        - status
+      key: same_scheme
+      label: Same scheme
+      placements:
+        - card
+      source:
+        kind: link
+        linkColumn: car_handovers.scheme
+columns:
+  - key: days_late
+    label: Days late
+    position: 6
+    type: number
+  - key: driver_phone
+    label: Driver phone
+    mask:
+      kind: last
+      "n": 4
+    position: 8
+    type: phone
+  - key: hub
+    label: Hub
+    options:
+      choices:
+        - label: North
+          value: north
+        - archived: true
+          label: South
+          value: south
+    position: 9
+    type: single_select
+  - calc:
+      asOf: null
+      inputs:
+        daily_fee:
+          const: 500
+        days_late:
+          column: days_late
+      pin: null
+      rule: late_fee
+    key: late_fee
+    label: Late fee
+    options:
+      currency: INR
+    position: 7
+    type: currency
+  - key: notes
+    label: Notes
+    position: 10
+    type: long_text
+  - key: odometer_in
+    label: Odometer in
+    position: 3
+    rules:
+      integer: true
+      min: 0
+    type: number
+  - key: odometer_out
+    label: Odometer out
+    position: 4
+    rules:
+      integer: true
+      min: 0
+    type: number
+  - key: reg_no
+    label: Registration
+    position: 1
+    required: true
+    type: text
+    unique: true
+  - key: scheme
+    label: Scheme
+    link:
+      onDelete: restrict
+      table: fee_schemes
+    position: 5
+    type: link
+  - key: status
+    label: Status
+    position: 2
+    statusWorkflow: car_handover
+    type: status
+checks:
+  - columns:
+      - odometer_out
+    expression:
+      ">=":
+        - var: odometer_out
+        - var: odometer_in
+    key: odo_monotonic
+    label: Odometer not lower
+    message: Odometer out must be at least odometer in
+    severity: block

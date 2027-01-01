@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Scenario 7 sequence: the daily digest schedule",
+    "subtitle": "From cron to next run, through the job runner, to the dead-letter queue and its alert",
+    "output": "07-scheduled-jobs-sequence.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    },
+    "viewBox": [
+      1080,
+      660
+    ],
+    "column_fit": "spread"
+  },
+  "participants": [
+    {
+      "id": "invokers",
+      "type": "backend",
+      "label": "Invokers",
+      "sublabel": "InvokersService",
+      "sources": [
+        {
+          "path": "examples/sample-ops/workflows/work_order/workflow.yaml",
+          "line": 89,
+          "end_line": 95,
+          "label": "daily_digest invoker"
+        },
+        {
+          "path": "apps/server/src/modules/engine/automation/invokers.service.ts",
+          "line": 338,
+          "end_line": 354,
+          "label": "#syncSchedule"
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "type": "backend",
+      "label": "Schedule",
+      "sublabel": "nextInvokerRun",
+      "sources": [
+        {
+          "path": "apps/server/src/common/schedule/schedule-next.ts",
+          "line": 12,
+          "end_line": 20,
+          "label": "nextInvokerRun"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "invokers.next_run_at",
+      "sources": [
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 8015,
+          "end_line": 8040,
+          "label": "enqueue_due_invokers"
+        },
+        {
+          "path": "apps/server/src/modules/engine/automation/handlers/invoker-reschedule.handler.ts",
+          "line": 28,
+          "end_line": 46,
+          "label": "reschedule update"
+        }
+      ]
+    },
+    {
+      "id": "runner",
+      "type": "backend",
+      "label": "Job runner",
+      "sublabel": "JobsRunner",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/automation/handlers/invoke.handler.ts",
+          "line": 191,
+          "end_line": 201,
+          "label": "fan-out branch"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 758,
+          "end_line": 779,
+          "label": "dead decision and ledger write"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 804,
+          "end_line": 810,
+          "label": "failed with run_after"
+        }
+      ]
+    },
+    {
+      "id": "fan",
+      "type": "backend",
+      "label": "Fan-out",
+      "sublabel": "FanOutRunner",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/automation/fan-out.runner.ts",
+          "line": 52,
+          "end_line": 55,
+          "label": "config parse"
+        },
+        {
+          "path": "apps/server/src/modules/engine/automation/fan-out.runner.ts",
+          "line": 110,
+          "end_line": 127,
+          "label": "queueMany and next chunk"
+        }
+      ]
+    },
+    {
+      "id": "dlq",
+      "type": "database",
+      "label": "Dead letters",
+      "sublabel": "PlatformDlqService",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 886,
+          "end_line": 888,
+          "label": "#moveToDlq"
+        },
+        {
+          "path": "apps/server/src/modules/platform/dlq.service.ts",
+          "line": 51,
+          "end_line": 101,
+          "label": "replay"
+        },
+        {
+          "path": "apps/server/src/modules/engine/ledger.service.ts",
+          "line": 100,
+          "end_line": 123,
+          "label": "retryInTx"
+        }
+      ]
+    },
+    {
+      "id": "alerts",
+      "type": "external",
+      "label": "Prometheus",
+      "sublabel": "WbDeadJobs",
+      "sources": [
+        {
+          "path": "ops/prometheus/alerts.yml",
+          "line": 19,
+          "end_line": 30,
+          "label": "WbDeadJobs"
+        },
+        {
+          "path": "apps/server/src/modules/jobs/jobs.runner.ts",
+          "line": 718,
+          "end_line": 718,
+          "label": "wb_jobs_total outcome"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "from": "invokers",
+      "to": "next",
+      "y": 166,
+      "label": "cron 0 8 * * 1-5",
+      "variant": "default"
+    },
+    {
+      "from": "next",
+      "to": "invokers",
+      "y": 194,
+      "label": "next 08:00 IST weekday, or null",
+      "variant": "return"
+    },
+    {
+      "from": "invokers",
+      "to": "db",
+      "y": 222,
+      "label": "schedule_invoker(id, cron, next)",
+      "variant": "default"
+    },
+    {
+      "from": "db",
+      "to": "runner",
+      "y": 250,
+      "label": "due scan: invoke job, next_run_at cleared",
+      "variant": "emphasis"
+    },
+    {
+      "from": "db",
+      "to": "runner",
+      "y": 278,
+      "label": "invoker.reschedule job",
+      "variant": "default"
+    },
+    {
+      "from": "runner",
+      "to": "next",
+      "y": 306,
+      "label": "reschedule: next after max(now, after)",
+      "variant": "default"
+    },
+    {
+      "from": "next",
+      "to": "runner",
+      "y": 334,
+      "label": "next occurrence",
+      "variant": "return"
+    },
+    {
+      "from": "runner",
+      "to": "db",
+      "y": 362,
+      "label": "set next_run_at where null",
+      "variant": "default"
+    },
+    {
+      "from": "runner",
+      "to": "fan",
+      "y": 390,
+      "label": "only if config.fanOut: run one chunk",
+      "variant": "dashed"
+    },
+    {
+      "from": "fan",
+      "to": "runner",
+      "y": 418,
+      "label": "one invoke job per row, then next chunk",
+      "variant": "return"
+    },
+    {
+      "from": "runner",
+      "to": "dlq",
+      "y": 446,
+      "label": "retries spent: dead letter, jobs.status dead",
+      "variant": "security"
+    },
+    {
+      "from": "runner",
+      "to": "alerts",
+      "y": 474,
+      "label": "wb_jobs_total outcome dead",
+      "variant": "default"
+    },
+    {
+      "from": "alerts",
+      "to": "dlq",
+      "y": 502,
+      "label": "alert: operator inspects the queue",
+      "variant": "dashed"
+    },
+    {
+      "from": "dlq",
+      "to": "runner",
+      "y": 530,
+      "label": "replay: job back to pending, re-sent",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What Sample Ops exercises",
+      "items": [
+        "daily_digest is kind schedule, mode start, cron 0 8 * * 1-5, with no fanOut block, so the dashed fan-out step is not taken for it.",
+        "Cron is evaluated in USER_SCHEDULE_TZ (IST) by cron-parser; six-field or alias crons return null and the save is refused."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Not drawn or not traced",
+      "items": [
+        "What calls private.enqueue_due_invokers each minute: alerts.yml mentions pg_cron jobs, but the schedule was not read.",
+        "The run start itself (mode start) after the invoke job: invoke.handler past the fan-out branch.",
+        "The retry loop between attempts is on the lifecycle diagram."
+      ]
+    }
+  ]
+}

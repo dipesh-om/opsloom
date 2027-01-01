@@ -1,0 +1,11 @@
+tests:
+  - expect:
+      ok: true
+    input:
+      reg_no: KA01AB1234
+    name: accepts a plate
+  - expect:
+      ok: false
+    input:
+      reg_no: KA1
+    name: rejects a short plate

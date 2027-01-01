@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@import "@wb/ui/styles/globals.css";
+
+/* Tailwind only scans this app by default; the shared packages ship classes too. */
+@source "../../../../packages/ui/src";
+@source "../../../../packages/core/src";
+@source "../../../../packages/forms/src";
+
+/* An edge is a Tab stop: show where focus is (the primary colour, as a selected edge, on the edge's own line: the ring token is the same grey as an edge in the default themes). The edge's stroke is an inline style, hence !important. :focus-visible, so a mouse click shows no ring. */
+.wb-edge:focus-visible { outline: none; }
+.wb-edge:focus-visible .react-flow__edge-path { stroke: var(--primary) !important; stroke-width: 3.5px !important; }
+/* A state grabbed from the keyboard (Enter or Space) wears a primary ring until it is dropped. */
+.react-flow__node[data-grabbed="true"] { outline: 3px solid var(--primary) !important; outline-offset: 3px; border-radius: 0.75rem; }
+/* a moved label's leader follows its edge: primary while the edge is hovered or focused (a selected edge draws it primary itself) */
+.wb-edge:hover .wb-leader, .wb-edge:focus-visible .wb-leader { stroke: var(--primary) !important; }

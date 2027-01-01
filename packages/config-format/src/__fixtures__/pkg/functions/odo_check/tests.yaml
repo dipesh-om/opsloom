@@ -1,0 +1,13 @@
+tests:
+  - expect:
+      ok: true
+    input:
+      odometer_in: 100
+      odometer_out: 140
+    name: accepts a higher reading
+  - expect:
+      ok: false
+    input:
+      odometer_in: 100
+      odometer_out: 90
+    name: rejects a lower reading

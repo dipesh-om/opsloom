@@ -1,0 +1,338 @@
+{
+  "schema_version": 2,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "L4 Lifecycle: Deployment",
+    "subtitle": "A config plan (config_plans.status) and the apply that records a deployment (config_deployments.result)",
+    "output": "l4-lc-deployment.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "lanes": [
+    {
+      "id": "main",
+      "label": "Plan, apply, watch"
+    },
+    {
+      "id": "terminal",
+      "label": "Ended"
+    }
+  ],
+  "states": [
+    {
+      "id": "plan_running",
+      "type": "start",
+      "label": "Plan running",
+      "sublabel": "plan job computing",
+      "tag": "running",
+      "lane": "main",
+      "col": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 132,
+          "end_line": 143,
+          "label": "plan row inserted running"
+        },
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 146,
+          "end_line": 162,
+          "label": "begin, make, finish (the plan job phases)"
+        },
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 584,
+          "end_line": 595,
+          "label": "config_plans, status check"
+        }
+      ]
+    },
+    {
+      "id": "plan_ready",
+      "type": "waiting",
+      "label": "Plan ready",
+      "sublabel": "good for 24 hours",
+      "tag": "ready",
+      "lane": "main",
+      "col": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 179,
+          "end_line": 181,
+          "label": "#finish sets ready"
+        },
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 32,
+          "end_line": 33,
+          "label": "PLAN_TTL_MS"
+        },
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 327,
+          "end_line": 331,
+          "label": "assertUsable refusals"
+        }
+      ]
+    },
+    {
+      "id": "applying",
+      "type": "active",
+      "label": "Applying",
+      "sublabel": "one tx, one lock per workspace",
+      "tag": "apply",
+      "lane": "main",
+      "col": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 187,
+          "end_line": 228,
+          "label": "applyModel"
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 464,
+          "end_line": 495,
+          "label": "#applyInTx guards"
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 478,
+          "end_line": 482,
+          "label": "plan row set applied under the lock"
+        }
+      ]
+    },
+    {
+      "id": "applied",
+      "type": "success",
+      "label": "Deployed",
+      "sublabel": "deployment row: applied",
+      "tag": "applied",
+      "lane": "main",
+      "col": 3,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 524,
+          "end_line": 546,
+          "label": "deployment row and audit"
+        },
+        {
+          "path": "packages/cli/src/commands/rollback.ts",
+          "line": 18,
+          "end_line": 52,
+          "label": "rollback deploys a commit"
+        },
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 563,
+          "end_line": 578,
+          "label": "config_deployments"
+        }
+      ]
+    },
+    {
+      "id": "watched",
+      "type": "active",
+      "label": "Watched",
+      "sublabel": "failures before vs after",
+      "tag": "watch",
+      "lane": "main",
+      "col": 4,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/watch/config-watch.service.ts",
+          "line": 31,
+          "end_line": 58,
+          "label": "window stores watch"
+        },
+        {
+          "path": "apps/server/src/modules/config/watch/config-watch.service.ts",
+          "line": 52,
+          "end_line": 52,
+          "label": "tieWindow, before vs after"
+        }
+      ]
+    },
+    {
+      "id": "plan_failed",
+      "type": "failure",
+      "label": "Plan failed",
+      "sublabel": "compute error or dead job",
+      "tag": "terminal",
+      "lane": "terminal",
+      "col": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 164,
+          "end_line": 167,
+          "label": "failInJob"
+        },
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 187,
+          "end_line": 202,
+          "label": "#make returns failed"
+        }
+      ]
+    },
+    {
+      "id": "plan_expired",
+      "type": "failure",
+      "label": "Plan expired",
+      "sublabel": "decided on read",
+      "tag": "terminal",
+      "lane": "terminal",
+      "col": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 274,
+          "end_line": 275,
+          "label": "expired when read, any status but applied"
+        },
+        {
+          "path": "apps/server/src/modules/config/plan/config-plan.service.ts",
+          "line": 329,
+          "end_line": 329,
+          "label": "plan_expired refusal"
+        }
+      ]
+    },
+    {
+      "id": "apply_failed",
+      "type": "failure",
+      "label": "Deploy failed",
+      "sublabel": "rolled back, code only",
+      "tag": "terminal",
+      "lane": "terminal",
+      "col": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 620,
+          "end_line": 634,
+          "label": "#recordFailure"
+        },
+        {
+          "path": "apps/server/src/modules/config/apply/config-apply.service.ts",
+          "line": 223,
+          "end_line": 223,
+          "label": "recordFailure when not committed"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "plan_running-plan_ready",
+      "from": "plan_running",
+      "to": "plan_ready",
+      "label": "plan computed",
+      "variant": "emphasis",
+      "labelDy": -31
+    },
+    {
+      "id": "plan_running-plan_failed",
+      "from": "plan_running",
+      "to": "plan_failed",
+      "label": "compute error or job dead",
+      "variant": "security"
+    },
+    {
+      "id": "plan_ready-applying",
+      "from": "plan_ready",
+      "to": "applying",
+      "label": "apply: ready, unexpired, same hash",
+      "variant": "emphasis",
+      "labelDy": -31
+    },
+    {
+      "id": "plan_ready-plan_expired",
+      "from": "plan_ready",
+      "to": "plan_expired",
+      "label": "24 hours pass",
+      "variant": "security"
+    },
+    {
+      "id": "applying-applied",
+      "from": "applying",
+      "to": "applied",
+      "label": "commit; plan row set applied",
+      "variant": "emphasis",
+      "labelDy": -31
+    },
+    {
+      "id": "applying-apply_failed",
+      "from": "applying",
+      "to": "apply_failed",
+      "label": "error in the apply",
+      "variant": "security"
+    },
+    {
+      "id": "applied-watched",
+      "from": "applied",
+      "to": "watched",
+      "label": "watch window opened",
+      "variant": "dashed",
+      "labelDy": -31
+    },
+    {
+      "id": "apply_failed-watched",
+      "from": "apply_failed",
+      "to": "watched",
+      "label": "watch also allowed",
+      "variant": "dashed"
+    },
+    {
+      "id": "applied-plan_running",
+      "from": "applied",
+      "to": "plan_running",
+      "label": "wb rollback --to commit: new plan",
+      "variant": "default",
+      "route": "top-channel",
+      "fromSide": "top",
+      "toSide": "top"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Plan rows",
+      "items": [
+        "config_plans.status: running, ready, failed, expired, applied (check constraint).",
+        "expired is decided when a plan is read; the stored status is not rewritten.",
+        "The row moves to applied inside the apply transaction, guarded on ready and expires_at, so a rolled back apply leaves the plan usable."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Apply guards",
+      "items": [
+        "Break-glass sessions are refused; one apply per workspace at a time (apply_in_progress).",
+        "The plan hash must match the live state (plan_stale) and the changes must match the plan (plan_changed).",
+        "A direct apply with no plan id skips the plan states. A refusal at the gates before the transaction writes no deployment row; only a failure inside or after them does.",
+        "A running or failed plan also reads expired after 24 hours, since expiry is decided on read."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Rollback and watch",
+      "items": [
+        "A deployment is never edited: rollback deploys an older commit as a new plan and apply, and refuses a dirty working tree.",
+        "The plan end states have no outgoing transition. A deployment row is final once written (result applied or failed, no check constraint); watch only stores counts in its watch column."
+      ]
+    }
+  ]
+}

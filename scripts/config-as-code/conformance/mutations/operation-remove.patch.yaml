@@ -1,0 +1,14 @@
+name: operation-remove
+kind: operation
+change: remove
+description: maps.geocode is removed
+edits:
+  - op: delete_file
+    file: connectors/maps/operations/geocode.yaml
+expect:
+  - op: change
+    kind: connector
+    key: maps
+    fields:
+      - operations.geocode
+    verdict: safe

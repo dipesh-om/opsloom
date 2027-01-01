@@ -1,0 +1,12 @@
+key: region_editor_changes_no_site_column
+description: A region editor holds edit on sites but every column is read-only
+role: region_editor
+table: sites
+actions:
+  edit: true
+  view: true
+columns:
+  address: read
+  location: read
+  name: read
+  region: read

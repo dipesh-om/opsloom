@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagrams</title>
+<style>
+:root { --bg: #ffffff; --fg: #1a1d21; --muted: #5b6470; --accent: #2a5bd7; --line: #d9dde3; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14171a; --fg: #e6e8eb; --muted: #9aa3ad; --accent: #7aa2ff; --line: #2c3239; } }
+body { margin: 0 auto; max-width: 52rem; padding: 2rem 1rem; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
+h1 { margin-top: 0; }
+h2 { border-bottom: 1px solid var(--line); padding-bottom: .25rem; }
+ul { list-style: none; padding: 0; }
+li { margin: .75rem 0; }
+a { color: var(--accent); }
+p { margin: .1rem 0 0; color: var(--muted); }
+.type { color: var(--muted); font-size: .85em; border: 1px solid var(--line); border-radius: 4px; padding: 0 .35em; margin-left: .35em; }
+</style>
+</head>
+<body>
+<h1>Diagrams</h1>
+<ul>
+<li><a href="01-work-order-architecture.html"><strong>Scenario 1 architecture: field-service work order</strong></a> <span class="type">architecture</span><p>What the Sample Ops package declares and which engine parts run it</p></li>
+<li><a href="01-work-order-fire-transition.html"><strong>Scenario 1 sequence: firing assign</strong></a> <span class="type">sequence</span><p>The user path of POST /runs/:runId/transitions/assign for the Sample Ops work order</p></li>
+<li><a href="01-work-order-lifecycle.html"><strong>Scenario 1 lifecycle: work order status</strong></a> <span class="type">lifecycle</span><p>work_orders.status follows the work_order workflow; a run completes at Invoiced</p></li>
+<li><a href="02-four-eyes-sequence.html"><strong>Scenario 2 sequence: four-eyes refusal</strong></a> <span class="type">sequence</span><p>The same decideTransition rule hides invoice from My tasks and refuses it on fire</p></li>
+<li><a href="02-four-eyes-workflow.html"><strong>Scenario 2 workflow: four-eyes invoice</strong></a> <span class="type">workflow</span><p>invoice is refused to whoever performed complete; the check reads run_history</p></li>
+<li><a href="03-lead-intake-dataflow.html"><strong>Scenario 3 data flow: a lead arrives</strong></a> <span class="type">dataflow</span><p>From a signed POST to a deduplicated leads row; the CSV site import maps the same way</p></li>
+<li><a href="03-lead-intake-sequence.html"><strong>Scenario 3 sequence: one lead POST</strong></a> <span class="type">sequence</span><p>A repeat of the same body is a replay; a changed body with the same lead_ref updates the row</p></li>
+<li><a href="04-payments-dataflow.html"><strong>Scenario 4 data flow: money to ledger to reads</strong></a> <span class="type">dataflow</span><p>A captured payment becomes a ledger entry; reports read tables, the ledger is read through its own API</p></li>
+<li><a href="04-payments-sequence.html"><strong>Scenario 4 sequence: a payment link is paid</strong></a> <span class="type">sequence</span><p>Dashed steps are not wired in Sample Ops: no link is created, and with no ledger config there is no provider lookup and no post</p></li>
+<li><a href="05-who-sees-what-architecture.html"><strong>Scenario 5 architecture: who sees what</strong></a> <span class="type">architecture</span><p>Row scope, masked columns, unmask and explain in Sample Ops</p></li>
+<li><a href="05-who-sees-what-sequence.html"><strong>Scenario 5 sequence: unmask and explain</strong></a> <span class="type">sequence</span><p>A supervisor reveals a customer phone with an audit entry, then an owner asks why a role sees what it sees</p></li>
+<li><a href="06-shipping-a-change-lifecycle.html"><strong>Scenario 6 lifecycle: one apply, plan to watch</strong></a> <span class="type">lifecycle</span><p>config_plans.status and the deployment result; the in-flight apply is a transaction, not a stored status</p></li>
+<li><a href="06-shipping-a-change-workflow.html"><strong>Scenario 6 workflow: shipping a config change</strong></a> <span class="type">workflow</span><p>pull, edit, plan, a second person approves, apply, then watch; rollback and CI reuse the same path</p></li>
+<li><a href="07-scheduled-jobs-lifecycle.html"><strong>Scenario 7 lifecycle: a job in the ledger</strong></a> <span class="type">lifecycle</span><p>jobs.status pending, failed, done or dead, with the in-flight phase between attempts</p></li>
+<li><a href="07-scheduled-jobs-sequence.html"><strong>Scenario 7 sequence: the daily digest schedule</strong></a> <span class="type">sequence</span><p>From cron to next run, through the job runner, to the dead-letter queue and its alert</p></li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,13 @@
+tests:
+  - expect: at_risk
+    input:
+      hours: 6
+    name: at risk
+  - expect: breach
+    input:
+      hours: 9
+    name: breach
+  - expect: within
+    input:
+      hours: 2
+    name: within

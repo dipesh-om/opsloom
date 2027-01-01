@@ -1,0 +1,26 @@
+key: handovers_by_hub
+name: Handovers by hub
+definition:
+  dimensions:
+    - key: hub
+      label: Hub
+      ref: hub
+  filters: []
+  joins: []
+  measures:
+    - fn: count
+      key: cars
+      label: Cars
+  source:
+    kind: table
+    table: car_handovers
+  version: 1
+schedule: 0 6 * * *
+refreshOnChange: false
+debounceSeconds: 300
+access:
+  grants:
+    - actions:
+        - view
+      role: hub_manager
+  overrides: []

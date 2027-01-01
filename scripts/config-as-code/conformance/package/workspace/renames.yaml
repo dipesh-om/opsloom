@@ -1,0 +1,4 @@
+renames:
+  - from: car_handovers.reg
+    kind: column
+    to: car_handovers.reg_no

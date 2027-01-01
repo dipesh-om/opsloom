@@ -1,0 +1,14 @@
+name: access-test-change
+kind: accessTest
+change: change
+description: The auditor expectation now allows viewing
+edits:
+  - op: set
+    file: tests/access/auditor_cannot_edit_vehicles.yaml
+    path: actions.view
+    value: true
+expect:
+  - op: change
+    kind: accessTest
+    key: auditor_cannot_edit_vehicles
+    verdict: safe

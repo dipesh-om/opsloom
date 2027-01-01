@@ -1,0 +1,3 @@
+// A test outside any tagged describe: the scanner reports it as `untagged` with its file and line.
+
+test('does something', () => {});

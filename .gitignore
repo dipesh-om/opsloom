@@ -1,0 +1,61 @@
+node_modules/
+.DS_Store
+
+# Personal editor / agent settings
+.vscode/
+.claude/
+
+# Monorepo apps
+apps/*/.next/
+apps/*/.env*.local
+apps/*/next-env.d.ts
+apps/*/*.tsbuildinfo
+.turbo/
+**/.turbo/
+*.tsbuildinfo
+.e2e-shots/
+dist/
+
+# Env files (each app commits only its .env.example)
+.env
+.env.*
+!.env.example
+
+# Local-disk storage backend, dev default (apps/server/.data/storage)
+.data/
+
+# Test result files (02-interfaces §9) and Playwright output
+.test-results/
+playwright-report/
+
+# Stress run output (track S)
+.stress/
+.window1-timings.tsv
+*.w1bak
+
+# Local file storage of the plain dev stack (scripts/stack.mjs)
+.stack-storage/
+*.w1user
+*.w1envbak
+
+# Playwright default output (a run from the repo root)
+test-results/
+storybook-static/
+packages/ui/visual/test-results/
+packages/ui/visual/report/
+
+# Page audit output (scripts/ui-audit)
+scripts/ui-audit/out/
+
+# archify tool output (scripts/docs/diagram.mjs)
+docs/**/*.delivery.json
+docs/**/*.delivery-pending.json
+docs/**/*.finalize*.json
+docs/**/*.browser-check.json
+
+# agent screenshots are never committed
+.claude/shots/
+
+# Generated from the tests (npm run catalog:build); built by the docs job and the apps/docs prebuild, never committed
+/docs/testing/catalog/
+/docs/testing/coverage.md

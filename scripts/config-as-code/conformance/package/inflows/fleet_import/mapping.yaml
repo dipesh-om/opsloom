@@ -1,0 +1,5 @@
+mapping:
+  - column: reg_no
+    source: $.reg
+  - column: seats
+    source: $.seats

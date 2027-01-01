@@ -1,0 +1,2 @@
+# The CSV fixtures test BOM and CRLF handling: git must never normalise their bytes.
+*.csv -text

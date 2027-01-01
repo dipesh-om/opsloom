@@ -1,0 +1,8 @@
+key: viewer_cannot_edit_work_orders
+description: A viewer reads work orders and cannot edit them
+role: viewer
+table: work_orders
+actions:
+  edit: false
+  view: true
+columns: {}

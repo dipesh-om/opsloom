@@ -1,0 +1,231 @@
+// Pure helpers for scripts/db-baseline.mjs: turn a schema-only pg_dump of a fully migrated database into
+// db/migrations/0001_init.sql for plain Postgres 17 (roles and schemas come from db/bootstrap.sql).
+
+// Roles bootstrap.sql creates (plus PUBLIC). Grants to any other role (supabase_*, dashboard_user, ...) are dropped.
+export const KNOWN_ROLES = new Set(['wb_owner', 'wb_app', 'wb_ddl', 'wb_service', 'wb_auth', 'anon', 'authenticated', 'public']);
+// The schemas the baseline carries. Everything else (storage, realtime, auth, vault, extensions, data_<ws>) is not.
+export const SCHEMAS = ['public', 'private', 'identity'];
+// Tables whose rows the migrations themselves insert (catalogs). Rows of every other table are runtime data.
+export const SEED_TABLES = ['public.permission_catalog'];
+// Supabase-only references that must be gone from the baseline once the lanes have removed them (--strict).
+export const LEGACY_PATTERNS = [
+  ['vault', /\bvault\.|supabase_vault/],
+  ['pgmq', /\bpgmq\./],
+  ['pg_cron', /\bcron\.(schedule|unschedule|job)/],
+  ['storage', /\bstorage\.(objects|buckets|foldername|filename)/],
+  ['realtime', /\brealtime\./],
+  ['auth.users', /\bauth\.(users|identities)\b/],
+];
+
+const roleOf = (r) => r.trim().replace(/^"(.*)"$/, '$1');
+const quoteRole = (r) => (r.toLowerCase() === 'public' ? 'PUBLIC' : r);
+
+// `postgres` (the Supabase owner) becomes wb_owner; unknown roles are removed; a grant left with no role is dropped.
+export function rewriteAclLine(line) {
+  const m = /^((?:ALTER DEFAULT PRIVILEGES .*?)?(?:GRANT .+? TO |REVOKE .+? FROM ))(.+?)(;| GRANTED BY .+;| WITH .+;)$/.exec(line);
+  if (!m) return line;
+  const roles = m[2].split(',').map(roleOf).map((r) => (r === 'postgres' ? 'wb_owner' : r));
+  // the owner holds its own privileges implicitly, so a grant to wb_owner only adds noise to the comparison
+  const isGrant = /GRANT .+? TO $/.test(m[1]);
+  const kept = [...new Set(roles.filter((r) => KNOWN_ROLES.has(r.toLowerCase()) && !(isGrant && r === 'wb_owner')))];
+  if (!kept.length) return null;
+  return m[1] + kept.map(quoteRole).join(', ') + m[3];
+}
+
+export function transformDump(raw) {
+  // grants to the owner are dropped as noise, which would lose a partial privilege after `REVOKE ... FROM owner`
+  if (/^REVOKE (?!.*\bFROM PUBLIC\b).* FROM postgres;$/m.test(raw.replace(/^ALTER DEFAULT.*$/gm, ''))) {
+    throw new Error("the source revokes privileges from the owner (REVOKE ... FROM postgres); the baseline cannot carry that");
+  }
+  const out = [];
+  for (let line of raw.split('\n')) {
+    if (/^\\(un)?restrict /.test(line)) continue;
+    if (/^-- (Dumped (from|by)|PostgreSQL database dump)/.test(line)) continue; // versions differ between servers
+    if (/^SET (statement_timeout|lock_timeout|idle_in_transaction_session_timeout|transaction_timeout|client_encoding|standard_conforming_strings|check_function_bodies|xmloption|client_min_messages|row_security|default_tablespace|default_table_access_method)\b/.test(line)) continue;
+    if (/^SELECT pg_catalog\.set_config\('search_path'/.test(line)) { out.push(line); continue; }
+    if (/^CREATE SCHEMA (public|private);$/.test(line)) continue;
+    if (/^COMMENT ON (SCHEMA|EXTENSION) /.test(line)) continue;
+    if (/^CREATE EXTENSION /.test(line)) continue;
+    if (/^ALTER DEFAULT PRIVILEGES /.test(line)) {
+      const m = /^ALTER DEFAULT PRIVILEGES FOR ROLE (\S+) /.exec(line);
+      if (m && !['postgres', 'wb_owner'].includes(roleOf(m[1]))) continue; // supabase_admin's defaults are not ours
+      line = rewriteAclLine(line.replace('FOR ROLE postgres ', 'FOR ROLE wb_owner '));
+      if (line === null) continue;
+    } else if (/^(GRANT|REVOKE) /.test(line)) {
+      line = rewriteAclLine(line);
+      if (line === null) continue;
+    }
+    // role order in a policy follows role OIDs, which differ per cluster: sort so dumps compare equal
+    if (/^CREATE POLICY /.test(line)) {
+      line = line.replace(/ TO ([\w"]+(?:, [\w"]+)*)(?= USING| WITH CHECK|;|$)/, (_, r) => ` TO ${r.split(', ').sort().join(', ')}`);
+    }
+    out.push(line);
+  }
+  // grant order within a run follows role OIDs, which differ per cluster: sort each run of consecutive GRANT lines
+  const sorted = [];
+  for (let i = 0; i < out.length; ) {
+    if (!/^GRANT /.test(out[i])) { sorted.push(out[i++]); continue; }
+    let j = i;
+    while (j < out.length && /^GRANT /.test(out[j])) j++;
+    sorted.push(...out.slice(i, j).sort());
+    i = j;
+  }
+  // collapse runs of blank lines left by removed statements
+  // a header comment whose statements were all removed would only leave noise
+  return sorted.join('\n').replace(/\n{3,}/g, '\n\n').replace(/--\n-- Name: [^\n]*\n--\n\n(?=--\n|$)/g, '').trim() + '\n';
+}
+
+export function buildBaseline({ schemaDump, dataDump, owners = [], name = '0001_init' }) {
+  const header = [
+    '-- =============================================================================',
+    `-- ${name}: generated by scripts/db-baseline.mjs from the migration files. Editable until db/migrations/FROZEN exists:`,
+    '-- change it, then regenerate with `node scripts/db-baseline.mjs` and commit the result (`node scripts/db-baseline.mjs --check` must pass).',
+    '-- Runs on an empty database after db/bootstrap.sql (roles, schemas private/auth/extensions, auth.uid()),',
+    '-- as wb_owner. Spec: docs/superpowers/specs/2026-10-21-cleanup-1-migrations-design.md.',
+    '-- =============================================================================',
+    '',
+    '-- SQL-language functions may name tables created further down',
+    'SET check_function_bodies = false;',
+    '',
+  ].join('\n');
+  const data = dataDump ? `\n-- Catalog rows the migrations insert\n${transformDump(dataDump).replace(/^SELECT pg_catalog\.set_config\('search_path'.*\n/m, '')}` : '';
+  const body = layoutDump(transformDump(schemaDump), { owners: ownersSection(owners) });
+  return `${header}${body}${data}\nRESET search_path;\nRESET check_function_bodies;\n`;
+}
+
+export function scanLegacy(sql) {
+  const hits = {};
+  for (const [name, re] of LEGACY_PATTERNS) {
+    const n = sql.split('\n').filter((l) => !l.trimStart().startsWith('--') && re.test(l)).length;
+    if (n) hits[name] = n;
+  }
+  return hits;
+}
+
+// null when equal, else a one-line description of the first differing line.
+export function firstDifference(expected, got) {
+  if (expected === got) return null;
+  const a = expected.split('\n');
+  const b = got.split('\n');
+  let i = a.findIndex((l, n) => l !== b[n]);
+  if (i < 0) i = a.length;
+  return `first difference at line ${i + 1}:\n  expected: ${a[i]}\n  got:      ${b[i]}`;
+}
+
+// ---- Stable layout of the generated init file (CLEAN1-T1) -------------------------------------------------------
+export const SECTIONS = ['extensions', 'schemas', 'types', 'tables', 'functions', 'policies', 'grants', 'owners', 'triggers'];
+// Owners the generated file may hand objects to. pg_dump --no-owner drops them, so ownersSection writes them back.
+export const ALLOWED_OWNERS = ['wb_role_admin'];
+
+// pg_dump entry type -> [section, sub-rank within the section]
+const SECTION_OF = {
+  SCHEMA: ['schemas', 0],
+  TYPE: ['types', 0],
+  DOMAIN: ['types', 0],
+  TABLE: ['tables', 0],
+  SEQUENCE: ['tables', 0],
+  VIEW: ['tables', 0],
+  'MATERIALIZED VIEW': ['tables', 0],
+  'SEQUENCE OWNED BY': ['tables', 1],
+  DEFAULT: ['tables', 1],
+  CONSTRAINT: ['tables', 2],
+  'CHECK CONSTRAINT': ['tables', 2],
+  INDEX: ['tables', 3],
+  'FK CONSTRAINT': ['tables', 4],
+  FUNCTION: ['functions', 0],
+  PROCEDURE: ['functions', 0],
+  AGGREGATE: ['functions', 0],
+  'ROW SECURITY': ['policies', 0],
+  POLICY: ['policies', 0],
+  ACL: ['grants', 0],
+  'DEFAULT ACL': ['grants', 0],
+  TRIGGER: ['triggers', 0],
+};
+// entry types that define a name other entries can refer to
+const PROVIDERS = new Set(['TYPE', 'DOMAIN', 'TABLE', 'SEQUENCE', 'VIEW', 'MATERIALIZED VIEW', 'FUNCTION', 'PROCEDURE', 'AGGREGATE']);
+
+const HEADER = /^--\n-- Name: (.*?); Type: (.*?); Schema: (.*?); Owner: .*\n--\n\n?/gm;
+
+export function splitEntries(dump) {
+  const marks = [...dump.matchAll(HEADER)];
+  const preamble = marks.length ? dump.slice(0, marks[0].index) : dump;
+  const entries = marks.map((m, index) => {
+    const end = index + 1 < marks.length ? marks[index + 1].index : dump.length;
+    return { name: m[1], type: m[2], schema: m[3], sql: dump.slice(m.index + m[0].length, end).trim(), index };
+  });
+  return { preamble, entries };
+}
+
+// `schema.name` references outside function bodies. A body is not a dependency (check_function_bodies is off),
+// but a BEGIN ATOMIC body is parsed at creation, so it is kept.
+export function entryRefs(entry) {
+  const text = entry.sql.replace(/\$(\w*)\$[\s\S]*?\$\1\$/g, ' ');
+  return [...new Set([...text.matchAll(/\b(public|private|identity)\.(?:"(\w+)"|(\w+))/g)].map((m) => `${m[1]}.${m[2] ?? m[3]}`))];
+}
+
+const byCode = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const providedName = (e) => `${e.schema}.${e.name.replace(/\(.*$/s, '')}`;
+
+export function layoutDump(dump, { owners = '' } = {}) {
+  const { preamble, entries } = splitEntries(dump);
+  for (const e of entries) {
+    const hit = SECTION_OF[e.type];
+    if (!hit) throw new Error(`unknown pg_dump entry type ${e.type} (${e.name})`);
+    [e.section, e.rank] = hit;
+  }
+  const providers = new Map();
+  for (const e of entries) {
+    if (!PROVIDERS.has(e.type)) continue;
+    const k = providedName(e);
+    providers.set(k, [...(providers.get(k) ?? []), e]);
+  }
+  const done = new Set();
+  const stack = [];
+  const out = [];
+  const label = (e) => `${e.type} ${e.schema}.${e.name}`;
+  const emit = (e) => {
+    if (done.has(e)) return;
+    if (stack.includes(e)) throw new Error(`dependency cycle: ${[...stack.slice(stack.indexOf(e)), e].map(label).join(' -> ')}`);
+    stack.push(e);
+    const deps = entryRefs(e).flatMap((r) => providers.get(r) ?? []).filter((d) => d !== e);
+    deps.sort((a, b) => a.index - b.index);
+    for (const d of deps) emit(d);
+    stack.pop();
+    done.add(e);
+    out.push(`--\n-- Name: ${e.name}; Type: ${e.type}; Schema: ${e.schema}; Owner: -\n--\n\n${e.sql}\n`);
+  };
+  const sorted = [...entries].sort((a, b) =>
+    SECTIONS.indexOf(a.section) - SECTIONS.indexOf(b.section) || a.rank - b.rank || byCode(a.schema, b.schema) || byCode(a.name, b.name) || a.index - b.index);
+  const parts = [preamble.trim() ? `${preamble.trim()}\n` : ''];
+  for (const section of SECTIONS) {
+    out.length = 0;
+    if (section === 'extensions') out.push('-- created by db/bootstrap.sql\n');
+    else if (section === 'owners') { if (owners.trim()) out.push(`${owners.trim()}\n`); }
+    else for (const e of sorted) if (e.section === section) emit(e);
+    // a dependency pulled forward from a later section stays under the section being walked
+    if (out.length) parts.push(`-- ==== ${section} ====\n\n${out.join('\n')}`);
+  }
+  return parts.filter(Boolean).join('\n');
+}
+
+// Hands objects back to their owner after pg_dump --no-owner dropped it. The owner needs CREATE on the schema for
+// the ALTER ... OWNER TO, so the statements sit between a GRANT and a REVOKE of it.
+export function ownersSection(owners) {
+  for (const o of owners) {
+    if (!ALLOWED_OWNERS.includes(o.owner)) throw new Error(`owner ${o.owner} is not one of ${ALLOWED_OWNERS.join(', ')}`);
+  }
+  const groups = new Map();
+  for (const o of owners) {
+    const k = `${o.schema}\0${o.owner}`;
+    groups.set(k, [...(groups.get(k) ?? []), o]);
+  }
+  const lines = [];
+  for (const k of [...groups.keys()].sort(byCode)) {
+    const list = groups.get(k).sort((a, b) => byCode(`${a.kind} ${a.identity}`, `${b.kind} ${b.identity}`));
+    const { schema, owner } = list[0];
+    lines.push(`GRANT CREATE ON SCHEMA ${schema} TO ${owner};`);
+    for (const o of list) lines.push(`ALTER ${o.kind} ${o.identity} OWNER TO ${o.owner};`);
+    lines.push(`REVOKE CREATE ON SCHEMA ${schema} FROM ${owner};`, '');
+  }
+  return lines.length ? `${lines.join('\n')}` : '';
+}

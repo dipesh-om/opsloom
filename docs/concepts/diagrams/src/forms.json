@@ -1,0 +1,477 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Forms: from definition to checked row",
+    "output": "forms.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    },
+    "viewBox": [
+      1070,
+      520
+    ]
+  },
+  "stages": [
+    {
+      "label": "Input"
+    },
+    {
+      "label": "Gate"
+    },
+    {
+      "label": "Resolve"
+    },
+    {
+      "label": "Validate"
+    },
+    {
+      "label": "Write"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "draft",
+      "type": "database",
+      "label": "Draft version",
+      "sublabel": "one per form",
+      "tag": "author",
+      "stage": 0,
+      "row": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 124,
+          "end_line": 143,
+          "label": "draft clones the latest version"
+        },
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 176,
+          "end_line": 206,
+          "label": "save replaces the draft"
+        }
+      ],
+      "height": 58,
+      "width": 112
+    },
+    {
+      "id": "submit",
+      "type": "frontend",
+      "label": "Submitted values",
+      "sublabel": "browser or API",
+      "tag": "input",
+      "stage": 0,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 457,
+          "end_line": 466,
+          "label": "submitRowForm inputs"
+        },
+        {
+          "path": "packages/forms/src/logic/validate.ts",
+          "line": 539,
+          "end_line": 546,
+          "label": "validateForm: server checks optional"
+        }
+      ],
+      "height": 58,
+      "width": 112
+    },
+    {
+      "id": "pubcheck",
+      "type": "security",
+      "label": "Publish checks",
+      "sublabel": "definition, rule calls",
+      "tag": "gate",
+      "stage": 1,
+      "row": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 623,
+          "end_line": 641,
+          "label": "problemsOf"
+        },
+        {
+          "path": "packages/forms/src/logic/check.ts",
+          "line": 435,
+          "end_line": 435,
+          "label": "checkDefinition"
+        },
+        {
+          "path": "apps/server/src/modules/forms/form-rules.ts",
+          "line": 140,
+          "end_line": 165,
+          "label": "formCalledRuleProblems"
+        }
+      ],
+      "height": 58,
+      "width": 112
+    },
+    {
+      "id": "gate",
+      "type": "security",
+      "label": "Submit gate",
+      "sublabel": "current version only",
+      "tag": "gate",
+      "stage": 1,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 470,
+          "end_line": 472,
+          "label": "usable: published, current, same table"
+        },
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 473,
+          "end_line": 490,
+          "label": "create or edit access, row scope"
+        }
+      ],
+      "height": 58,
+      "width": 112
+    },
+    {
+      "id": "published",
+      "type": "database",
+      "label": "Published version",
+      "sublabel": "frozen, pinned",
+      "tag": "stored",
+      "stage": 2,
+      "row": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 256,
+          "end_line": 263,
+          "label": "archive old, publish, move pointer"
+        },
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 245,
+          "end_line": 255,
+          "label": "publishInTx locks form then version"
+        }
+      ],
+      "height": 58,
+      "width": 112
+    },
+    {
+      "id": "checks",
+      "type": "backend",
+      "label": "Server checks",
+      "sublabel": "member, link, file",
+      "tag": "hooks",
+      "stage": 2,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/form-server-checks.ts",
+          "line": 211,
+          "end_line": 222,
+          "label": "buildServerChecks"
+        },
+        {
+          "path": "apps/server/src/modules/forms/form-server-checks.ts",
+          "line": 654,
+          "end_line": 654,
+          "label": "prefetch batches lookups"
+        },
+        {
+          "path": "apps/server/src/modules/forms/form-server-checks.ts",
+          "line": 722,
+          "end_line": 722,
+          "label": "hooks returned"
+        }
+      ],
+      "height": 58,
+      "width": 112
+    },
+    {
+      "id": "resolve",
+      "type": "backend",
+      "label": "Resolve definition",
+      "sublabel": "columns and access",
+      "tag": "trust",
+      "stage": 2,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 379,
+          "end_line": 379,
+          "label": "resolveDefinition with column levels"
+        },
+        {
+          "path": "packages/forms/src/logic/columns.ts",
+          "line": 112,
+          "end_line": 118,
+          "label": "bind fields to columns"
+        },
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 382,
+          "end_line": 396,
+          "label": "safeRoot rebuilt from caller and stored row"
+        }
+      ],
+      "height": 58,
+      "width": 112
+    },
+    {
+      "id": "rules",
+      "type": "backend",
+      "label": "Rule versions",
+      "sublabel": "read as of a date",
+      "tag": "as-of",
+      "stage": 3,
+      "row": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 410,
+          "end_line": 426,
+          "label": "roots and as-of date"
+        },
+        {
+          "path": "apps/server/src/modules/forms/form-rules.ts",
+          "line": 79,
+          "end_line": 94,
+          "label": "formAsOf"
+        },
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 414,
+          "end_line": 420,
+          "label": "resolver.sourceFor"
+        }
+      ],
+      "height": 58,
+      "width": 112
+    },
+    {
+      "id": "validate",
+      "type": "backend",
+      "label": "validateForm",
+      "sublabel": "same as browser",
+      "tag": "re-check",
+      "stage": 3,
+      "row": 1,
+      "sources": [
+        {
+          "path": "packages/forms/src/logic/validate.ts",
+          "line": 539,
+          "end_line": 585,
+          "label": "overlay, visible fields, errors"
+        },
+        {
+          "path": "packages/forms/src/logic/validate.ts",
+          "line": 405,
+          "end_line": 405,
+          "label": "serverChecked hooks per field"
+        },
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 427,
+          "end_line": 441,
+          "label": "re-run if the as-of date moves"
+        }
+      ],
+      "height": 58,
+      "width": 112,
+      "yOffset": 7
+    },
+    {
+      "id": "plan",
+      "type": "backend",
+      "label": "Plan writes",
+      "sublabel": "row and run values",
+      "tag": "split",
+      "stage": 4,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 493,
+          "end_line": 495,
+          "label": "planFormWrites"
+        },
+        {
+          "path": "packages/forms/src/logic/columns.ts",
+          "line": 296,
+          "end_line": 298,
+          "label": "planFormWrites drops read-only values"
+        }
+      ],
+      "height": 58,
+      "width": 112
+    },
+    {
+      "id": "row",
+      "type": "database",
+      "label": "Table row",
+      "sublabel": "RowWriter, one tx",
+      "tag": "write",
+      "stage": 4,
+      "row": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 502,
+          "end_line": 516,
+          "label": "form share lock, re-check, write"
+        },
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 514,
+          "end_line": 514,
+          "label": "writer.write"
+        }
+      ],
+      "height": 58,
+      "width": 112
+    },
+    {
+      "id": "errors",
+      "type": "security",
+      "label": "invalid_form",
+      "sublabel": "422 field errors",
+      "tag": "refuse",
+      "stage": 4,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 492,
+          "end_line": 492,
+          "label": "throw invalid_form"
+        },
+        {
+          "path": "apps/server/src/modules/forms/forms.service.ts",
+          "line": 524,
+          "end_line": 534,
+          "label": "writer errors mapped to field keys"
+        }
+      ],
+      "height": 58,
+      "width": 112
+    }
+  ],
+  "flows": [
+    {
+      "id": "save-publish",
+      "from": "draft",
+      "to": "pubcheck",
+      "label": "publish",
+      "variant": "emphasis",
+      "classification": "manage_forms"
+    },
+    {
+      "id": "freeze",
+      "from": "pubcheck",
+      "to": "published",
+      "label": "no problems",
+      "variant": "emphasis",
+      "classification": "archives previous"
+    },
+    {
+      "id": "submit-gate",
+      "from": "submit",
+      "to": "gate",
+      "label": "values",
+      "variant": "emphasis"
+    },
+    {
+      "id": "gate-resolve",
+      "from": "gate",
+      "to": "resolve",
+      "label": "allowed",
+      "variant": "emphasis"
+    },
+    {
+      "id": "build-checks",
+      "from": "resolve",
+      "to": "checks",
+      "label": "resolved definition",
+      "variant": "default",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "route": "straight"
+    },
+    {
+      "id": "rules-read",
+      "from": "rules",
+      "to": "validate",
+      "label": "rules",
+      "variant": "dashed",
+      "labelAt": [
+        745,
+        212
+      ]
+    },
+    {
+      "id": "hooks",
+      "from": "checks",
+      "to": "validate",
+      "label": "lookups",
+      "variant": "default"
+    },
+    {
+      "id": "resolved",
+      "from": "resolve",
+      "to": "validate",
+      "label": "definition",
+      "variant": "emphasis"
+    },
+    {
+      "id": "clean",
+      "from": "validate",
+      "to": "plan",
+      "label": "clean values",
+      "variant": "emphasis"
+    },
+    {
+      "id": "refuse",
+      "from": "validate",
+      "to": "errors",
+      "label": "any error",
+      "variant": "security"
+    },
+    {
+      "id": "write",
+      "from": "plan",
+      "to": "row",
+      "label": "row values",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Frozen versions",
+      "items": [
+        "Publish runs the checks, then archives the old version and freezes the new one",
+        "A submit is only accepted for the current published version of that table's form"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Server never trusts the client",
+      "items": [
+        "The actor and the stored row are rebuilt on the server",
+        "The same validateForm runs again with server checks on top",
+        "Any error refuses the whole submit with invalid_form"
+      ]
+    }
+  ]
+}

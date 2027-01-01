@@ -1,0 +1,18 @@
+name: role-add
+kind: role
+change: add
+description: A new inspector role
+edits:
+  - op: create_file
+    file: workspace/roles/inspector.yaml
+    value:
+      key: inspector
+      name: Inspector
+      description: null
+      permissions: []
+      moduleAccess: []
+expect:
+  - op: add
+    kind: role
+    key: inspector
+    verdict: safe

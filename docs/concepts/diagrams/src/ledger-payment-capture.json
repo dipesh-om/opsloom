@@ -1,0 +1,251 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "How a captured payment reaches the ledger",
+    "output": "ledger-payment-capture.html",
+    "column_fit": "spread",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    },
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "provider",
+      "type": "external",
+      "label": "Provider",
+      "sublabel": "Razorpay, Cashfree",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/webhook.controller.ts",
+          "line": 29,
+          "end_line": 44,
+          "label": "the webhook route"
+        }
+      ]
+    },
+    {
+      "id": "webhook",
+      "type": "security",
+      "label": "Webhook",
+      "sublabel": "verify first",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/webhook.service.ts",
+          "line": 74,
+          "end_line": 124,
+          "label": "receive"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/webhook.service.ts",
+          "line": 131,
+          "end_line": 156,
+          "label": "read-only provider check"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/webhook.limiter.ts",
+          "line": 20,
+          "label": "flood limit"
+        }
+      ]
+    },
+    {
+      "id": "applier",
+      "type": "backend",
+      "label": "Applier",
+      "sublabel": "status, then ledger",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-apply.ts",
+          "line": 77,
+          "end_line": 116,
+          "label": "apply"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-apply.ts",
+          "line": 118,
+          "end_line": 166,
+          "label": "decide"
+        }
+      ]
+    },
+    {
+      "id": "wb",
+      "type": "backend",
+      "label": "Write-back",
+      "sublabel": "bound row",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/writeback.ts",
+          "line": 103,
+          "end_line": 119,
+          "label": "apply"
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "type": "backend",
+      "label": "PaymentLedger",
+      "sublabel": "postCaptures",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-ledger.ts",
+          "line": 173,
+          "end_line": 203,
+          "label": "postCaptures"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "requests, events, entries",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/webhook.service.ts",
+          "line": 272,
+          "end_line": 341,
+          "label": "process in one transaction"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "from": "provider",
+      "to": "webhook",
+      "y": 160,
+      "label": "signed event",
+      "variant": "emphasis"
+    },
+    {
+      "from": "webhook",
+      "to": "provider",
+      "y": 202,
+      "label": "fetch_payment_link or fetch_order, read only",
+      "variant": "security"
+    },
+    {
+      "from": "provider",
+      "to": "webhook",
+      "y": 244,
+      "label": "status and payments",
+      "variant": "return"
+    },
+    {
+      "from": "webhook",
+      "to": "db",
+      "y": 286,
+      "label": "lock the request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "webhook",
+      "to": "applier",
+      "y": 328,
+      "label": "apply(eventKey)",
+      "variant": "emphasis"
+    },
+    {
+      "from": "applier",
+      "to": "db",
+      "y": 370,
+      "label": "savepoint, record event once",
+      "variant": "default"
+    },
+    {
+      "from": "applier",
+      "to": "db",
+      "y": 412,
+      "label": "guarded status update",
+      "variant": "default"
+    },
+    {
+      "from": "applier",
+      "to": "wb",
+      "y": 454,
+      "label": "write back to the row",
+      "variant": "default"
+    },
+    {
+      "from": "applier",
+      "to": "ledger",
+      "y": 496,
+      "label": "postCaptures",
+      "variant": "emphasis"
+    },
+    {
+      "from": "ledger",
+      "to": "db",
+      "y": 538,
+      "label": "pay:{connector}:{id}",
+      "variant": "emphasis"
+    },
+    {
+      "from": "applier",
+      "to": "db",
+      "y": 580,
+      "label": "release savepoint",
+      "variant": "default"
+    },
+    {
+      "from": "applier",
+      "to": "db",
+      "y": 622,
+      "label": "refused: roll back, ledger_failed",
+      "variant": "dashed"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "webhook",
+      "from": 154,
+      "to": 340,
+      "type": "security"
+    },
+    {
+      "participant": "applier",
+      "from": 322,
+      "to": 632,
+      "type": "backend"
+    },
+    {
+      "participant": "db",
+      "from": 280,
+      "to": 632,
+      "type": "database"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Verified twice",
+      "items": [
+        "The signature is checked. For a Razorpay or Cashfree connector with ledger accounts the provider is then asked read-only before anything is written.",
+        "Any other connector applies the status and amount in the body."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Once per event",
+      "items": [
+        "The event key is recorded once, so a repeat does nothing.",
+        "A payment id already posted is skipped if the amount matches and refused if not."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "A refused post undoes the event",
+      "items": [
+        "Status, write-back and event roll back to the savepoint.",
+        "The refusal is stored as ledger_failed, and the request stays open for reconcile to retry."
+      ]
+    }
+  ]
+}

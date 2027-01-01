@@ -1,0 +1,12 @@
+key: all
+name: All handovers
+isDefault: false
+filters: []
+sorts:
+  - column: reg_no
+    dir: asc
+search: null
+groupBy: null
+columns:
+  - key: reg_no
+    position: 1

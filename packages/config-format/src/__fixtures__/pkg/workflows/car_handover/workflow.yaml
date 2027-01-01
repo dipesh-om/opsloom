@@ -1,0 +1,97 @@
+format: wb.workflow
+formatVersion: 2
+workflow:
+  correlationPath: null
+  description: Receive a returned car at a hub
+  key: car_handover
+  name: Car handover
+version:
+  inputSchema: {}
+  runVariablesSchema: {}
+  startChecks: []
+  startEffects: []
+  startFormKey: null
+states:
+  - color: null
+    key: closed
+    kind: final
+    name: Closed
+    position:
+      x: 480
+      "y": 0
+    waitsForSignal: false
+  - color: null
+    key: pending_receive
+    kind: initial
+    name: Pending receive
+    position:
+      x: 0
+      "y": 0
+    waitsForSignal: false
+  - color: null
+    key: received
+    kind: normal
+    name: Received
+    position:
+      x: 240
+      "y": 0
+    waitsForSignal: false
+timers:
+  - action: notify
+    afterMinutes: 1440
+    businessHours: true
+    channel: in_app
+    key: chase
+    roles:
+      - hub_manager
+    stateKey: pending_receive
+    transitionKey: null
+emitters:
+  - condition: null
+    config:
+      title: Car received
+      to:
+        kind: role
+        value: hub_manager
+    emitOn: transition
+    enabled: true
+    onFailure: null
+    payloadMapping: null
+    position: 0
+    retry: null
+    stateKey: null
+    target: notify
+    transform: null
+    transitionKey: receive
+    writeBack: null
+bindings:
+  - restartPolicy: never
+    startPolicy: on_create
+    statusColumn: status
+    table: car_handovers
+invokers:
+  - config:
+      correlationPath: payload.vehicle
+    enabled: true
+    key: crm_webhook
+    kind: webhook
+    mode: signal
+    signalTransition: receive
+  - config:
+      cron: 0 9 * * *
+    enabled: true
+    key: daily_chase
+    kind: schedule
+    mode: start
+access:
+  grants:
+    - canDesign: false
+      canPublish: false
+      canStart: true
+      canViewRuns: true
+      role: hub_manager
+      startCondition: null
+stateLocks:
+  - column: car_handovers.reg_no
+    level: read
+    state: received

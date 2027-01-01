@@ -1,0 +1,6 @@
+tests:
+  - expect: 1000
+    input:
+      daily_fee: 500
+      days_late: 2
+    name: two days late

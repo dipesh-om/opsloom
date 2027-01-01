@@ -1,0 +1,45 @@
+grants:
+  - actions:
+      - assign
+      - create
+      - edit
+      - view
+    role: dispatcher
+  - actions:
+      - edit
+      - view
+    role: finance
+  - actions:
+      - assign
+      - create
+      - edit
+      - view
+    role: supervisor
+  - actions:
+      - edit
+      - view
+    role: technician
+    scopes:
+      view:
+        ==:
+          - var: row.technician.member
+          - var: actor.id
+  - actions:
+      - view
+    role: viewer
+columns:
+  - column: customer_phone
+    level: masked
+    role: dispatcher
+  - column: customer_phone
+    level: hidden
+    role: finance
+  - column: customer_phone
+    level: masked
+    role: supervisor
+  - column: customer_phone
+    level: masked
+    role: technician
+  - column: customer_phone
+    level: hidden
+    role: viewer

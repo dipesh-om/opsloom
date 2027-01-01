@@ -1,0 +1,532 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "L4 Dataflow: Audit export",
+    "subtitle": "Audit rows leave as a streamed file (small ranges) or as stored parts built by queue slices (workspace) or an in-process runner (platform)",
+    "output": "l4-df-audit-export.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "bdc7f4e37c08e9a804d5a0341dba9ebe61d5584f"
+    },
+    "viewBox": [
+      1080,
+      690
+    ]
+  },
+  "stages": [
+    {
+      "label": "Audit rows"
+    },
+    {
+      "label": "Requests"
+    },
+    {
+      "label": "Queue + job rows"
+    },
+    {
+      "label": "Workers + state"
+    },
+    {
+      "label": "Output"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "alog",
+      "type": "database",
+      "label": "audit_log",
+      "sublabel": "workspace entries",
+      "stage": 0,
+      "row": 0,
+      "tag": "newest first",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/audit-export.service.ts",
+          "line": 72,
+          "end_line": 81,
+          "label": "page query, order by created_at desc"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-export.consumer.ts",
+          "line": 121,
+          "end_line": 129,
+          "label": "slice page query"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-export-jobs.service.ts",
+          "line": 102,
+          "end_line": 105,
+          "label": "count up to the ceiling"
+        }
+      ]
+    },
+    {
+      "id": "sync",
+      "type": "backend",
+      "label": "Sync export",
+      "sublabel": "GET, CSV or JSONL",
+      "stage": 1,
+      "row": 1,
+      "tag": "max 50,000 rows",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/audit-export.service.ts",
+          "line": 44,
+          "end_line": 64,
+          "label": "permissions, count, refusal"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-export.service.ts",
+          "line": 66,
+          "end_line": 85,
+          "label": "pages of 500, one transaction each"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-export.service.ts",
+          "line": 86,
+          "end_line": 104,
+          "label": "audit.exported, then streamCsv"
+        }
+      ]
+    },
+    {
+      "id": "jobreq",
+      "type": "backend",
+      "label": "Job request",
+      "sublabel": "POST, 202",
+      "stage": 1,
+      "row": 2,
+      "tag": "max 1,000,000",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/audit-export-jobs.service.ts",
+          "line": 99,
+          "end_line": 107,
+          "label": "permissions, count, ceiling"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-export-jobs.service.ts",
+          "line": 108,
+          "end_line": 132,
+          "label": "lock, quota, insert job, enqueue"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-export-jobs.service.ts",
+          "line": 142,
+          "end_line": 148,
+          "label": "one unfinished export per person"
+        }
+      ]
+    },
+    {
+      "id": "jobs",
+      "type": "database",
+      "label": "audit_export_jobs",
+      "sublabel": "workspace export jobs",
+      "stage": 2,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/audit-export-jobs.service.ts",
+          "line": 121,
+          "end_line": 123,
+          "label": "insert queued job"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-export.consumer.ts",
+          "line": 74,
+          "end_line": 79,
+          "label": "slice locks the job FOR UPDATE"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-export.consumer.ts",
+          "line": 149,
+          "end_line": 150,
+          "label": "cursor, seq, rows, bytes updated"
+        }
+      ],
+      "tag": "status, cursor"
+    },
+    {
+      "id": "queue",
+      "type": "messagebus",
+      "label": "audit_export message",
+      "sublabel": "enqueued in the tx",
+      "stage": 2,
+      "row": 1,
+      "tag": "wb_maintenance",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/audit-export-jobs.service.ts",
+          "line": 124,
+          "end_line": 132,
+          "label": "first message, key :0, same tx"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-export.consumer.ts",
+          "line": 55,
+          "end_line": 56,
+          "label": "QueueConsumer kind audit_export"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-export.consumer.ts",
+          "line": 151,
+          "end_line": 160,
+          "label": "next slice message, key :seq"
+        }
+      ],
+      "width": 140
+    },
+    {
+      "id": "cons",
+      "type": "backend",
+      "label": "Export consumer",
+      "sublabel": "20 pages a slice",
+      "stage": 3,
+      "row": 0,
+      "tag": "single-phase",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/audit-export.consumer.ts",
+          "line": 63,
+          "end_line": 89,
+          "label": "handle: lock, purge, job, slice"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-export.consumer.ts",
+          "line": 105,
+          "end_line": 147,
+          "label": "re-check, read, limits, append"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-export.consumer.ts",
+          "line": 178,
+          "end_line": 183,
+          "label": "fail: delete parts, status failed"
+        }
+      ]
+    },
+    {
+      "id": "runner",
+      "type": "backend",
+      "label": "Platform runner",
+      "sublabel": "steps as requester",
+      "stage": 3,
+      "row": 3,
+      "tag": "max 2 drivers",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/platform/audit-export-runner.ts",
+          "line": 28,
+          "end_line": 38,
+          "label": "runner settings"
+        },
+        {
+          "path": "apps/server/src/modules/platform/audit-export-runner.ts",
+          "line": 124,
+          "end_line": 146,
+          "label": "step: rank check, lock, job"
+        },
+        {
+          "path": "apps/server/src/modules/platform/audit-export-runner.ts",
+          "line": 152,
+          "end_line": 169,
+          "label": "sweep resumes stuck jobs"
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "type": "database",
+      "label": "audit_export_files",
+      "sublabel": "parts up to 4 MiB",
+      "stage": 4,
+      "row": 0,
+      "tag": "kept 7 days",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/workspace/audit-export-storage.ts",
+          "line": 22,
+          "end_line": 40,
+          "label": "DbAuditExportStorage"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-export.consumer.ts",
+          "line": 134,
+          "end_line": 143,
+          "label": "parts cut, size limits, append"
+        },
+        {
+          "path": "apps/server/src/modules/workspace/audit-export-jobs.service.ts",
+          "line": 186,
+          "end_line": 209,
+          "label": "download reads 8 parts a time"
+        }
+      ]
+    },
+    {
+      "id": "dl",
+      "type": "external",
+      "label": "Requester download",
+      "sublabel": "own file only",
+      "stage": 4,
+      "row": 1
+    },
+    {
+      "id": "pfiles",
+      "type": "database",
+      "label": "Platform files",
+      "sublabel": "parts up to 4 MiB",
+      "stage": 4,
+      "row": 3,
+      "tag": "kept 7 days",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/platform/audit-export-storage.ts",
+          "line": 5,
+          "end_line": 27,
+          "label": "PlatformAuditExportStorage"
+        },
+        {
+          "path": "apps/server/src/modules/platform/audit-export-runner.ts",
+          "line": 193,
+          "end_line": 202,
+          "label": "parts cut, size limits, append"
+        },
+        {
+          "path": "apps/server/src/modules/platform/audit-export-runner.ts",
+          "line": 211,
+          "end_line": 214,
+          "label": "done, expires_at"
+        }
+      ]
+    },
+    {
+      "id": "plog",
+      "type": "database",
+      "label": "Platform audit",
+      "sublabel": "platform_audit_list",
+      "stage": 0,
+      "row": 3,
+      "tag": "200 rows a page",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/platform/audit-export-runner.ts",
+          "line": 15,
+          "end_line": 16,
+          "label": "page size 200"
+        },
+        {
+          "path": "apps/server/src/modules/platform/audit-export-runner.ts",
+          "line": 183,
+          "end_line": 190,
+          "label": "read a page as the requester"
+        }
+      ]
+    },
+    {
+      "id": "pjobs",
+      "type": "database",
+      "label": "Platform jobs",
+      "sublabel": "export jobs table",
+      "stage": 3,
+      "row": 2,
+      "tag": "job row is the state",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/platform/audit-export-runner.ts",
+          "line": 132,
+          "end_line": 137,
+          "label": "lock and load the job row"
+        },
+        {
+          "path": "apps/server/src/modules/platform/audit-export-runner.ts",
+          "line": 207,
+          "end_line": 214,
+          "label": "cursor, counts, done, expires_at"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "from": "alog",
+      "to": "sync",
+      "label": "pages",
+      "classification": "500 each",
+      "variant": "emphasis",
+      "labelAt": [
+        120,
+        235
+      ]
+    },
+    {
+      "from": "alog",
+      "to": "jobreq",
+      "label": "row count",
+      "classification": "ceiling + 1",
+      "variant": "default",
+      "labelAt": [
+        120,
+        330
+      ]
+    },
+    {
+      "from": "jobreq",
+      "to": "jobs",
+      "label": "insert",
+      "classification": "queued job",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelDy": 30
+    },
+    {
+      "from": "jobreq",
+      "to": "queue",
+      "label": "enqueue",
+      "classification": "same tx, key id:0",
+      "variant": "emphasis"
+    },
+    {
+      "from": "queue",
+      "to": "cons",
+      "label": "message",
+      "classification": "one slice",
+      "variant": "emphasis",
+      "labelAt": [
+        745,
+        215
+      ]
+    },
+    {
+      "from": "jobs",
+      "to": "cons",
+      "label": "job row",
+      "classification": "FOR UPDATE",
+      "variant": "default",
+      "labelAt": [
+        745,
+        285
+      ]
+    },
+    {
+      "from": "alog",
+      "to": "cons",
+      "label": "next pages",
+      "classification": "500 after cursor",
+      "variant": "default"
+    },
+    {
+      "from": "cons",
+      "to": "files",
+      "label": "parts",
+      "classification": "100 rows each",
+      "variant": "emphasis"
+    },
+    {
+      "from": "files",
+      "to": "dl",
+      "label": "8 parts",
+      "classification": "audit logged",
+      "variant": "emphasis",
+      "labelAt": [
+        1012,
+        215
+      ]
+    },
+    {
+      "from": "runner",
+      "to": "pfiles",
+      "label": "parts",
+      "classification": "100 rows each",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "cons",
+      "to": "jobs",
+      "label": "cursor, counts",
+      "classification": "done sets expiry",
+      "variant": "default",
+      "labelAt": [
+        745,
+        320
+      ]
+    },
+    {
+      "from": "cons",
+      "to": "queue",
+      "label": "next slice",
+      "classification": "key id:seq",
+      "variant": "default",
+      "labelAt": [
+        745,
+        250
+      ]
+    },
+    {
+      "from": "plog",
+      "to": "runner",
+      "label": "pages",
+      "classification": "200 a call",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "pjobs",
+      "to": "runner",
+      "label": "job row",
+      "classification": "FOR UPDATE",
+      "variant": "default",
+      "route": "straight",
+      "labelAt": [
+        650,
+        442
+      ]
+    },
+    {
+      "from": "runner",
+      "to": "pjobs",
+      "label": "cursor, counts",
+      "classification": "each step",
+      "variant": "default",
+      "route": "straight",
+      "labelAt": [
+        850,
+        442
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Two workspace routes",
+      "items": [
+        "Both routes need view_audit and export_data. The sync route counts first and refuses above 50,000 rows with an audit.export_refused entry (counts and range only) before any byte is sent.",
+        "The job route accepts up to 1,000,000 rows, takes the workspace byte lock, rejects when the workspace store is full, and allows one unfinished export per person."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Slices and resume",
+      "items": [
+        "Each consumer message re-checks that the requester still holds both permissions, then reads up to 20 pages after the stored cursor in one transaction.",
+        "Cursor, counts and parts commit together, so a crash resumes exactly. While more rows remain the slice enqueues the next message (key audit_export:<id>:<seq>) and updates the job row; the last slice sets done with a 7-day expiry.",
+        "A known failure (forbidden, too_many_rows, file_too_large, quota_exceeded) deletes the parts and marks the job failed; onDead does the same for a dead message."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Platform half",
+      "items": [
+        "The platform has no workspace, so no queue message: the job row is the state and the runner drives steps in the API process, started after the request commits.",
+        "Each step checks the requester is still platform_viewer or above. A 30 s sweep fails jobs that cannot go on and hands unfinished ones untouched for 60 s back to a driver (5 resumes without progress fails it)."
+      ]
+    }
+  ]
+}

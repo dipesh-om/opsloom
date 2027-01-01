@@ -1,0 +1,10 @@
+# Paths the `code-refs` rule skips: <path or glob>  # reason
+db/migrations/**   # frozen: CLEAN1 owns it, an edited comment changes the baseline
+db/bootstrap.sql   # frozen: CLEAN1 owns it, an edited comment changes the baseline
+scripts/lib/db/**  # frozen: CLEAN1 owns it, an edited comment changes the baseline
+scripts/docs/**    # the docs checker names docs paths on purpose (rule text, fixtures)
+docs/testing/catalog/**  # generated from test titles, which name docs paths as fixtures
+scripts/docs-check.ts  # the feature-doc checker names docs paths on purpose
+scripts/docs-check.test.ts  # fixtures for the feature-doc checker
+scripts/lib/catalog/*.test.mjs  # fixtures for the test catalog (temp repos)
+scripts/public/**  # the export tool names the paths it drops (exclude.txt, fixtures)

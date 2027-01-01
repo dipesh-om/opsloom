@@ -1,0 +1,6 @@
+import { describe, test } from 'node:test';
+
+// `[row]` is a typo for `[rows]`: an error, never a 20th feature.
+describe('[row] cells', () => {
+  test('validates a number', () => {});
+});

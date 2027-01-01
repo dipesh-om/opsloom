@@ -1,0 +1,26 @@
+name: connector-rename
+kind: connector
+change: rename
+description: maps becomes atlas
+edits:
+  - op: move_file
+    file: connectors/maps/connector.yaml
+    to: connectors/atlas/connector.yaml
+  - op: move_file
+    file: connectors/maps/operations/geocode.yaml
+    to: connectors/atlas/operations/geocode.yaml
+  - op: set
+    file: connectors/atlas/connector.yaml
+    path: key
+    value: atlas
+  - op: journal
+    entry:
+      kind: connector
+      from: maps
+      to: atlas
+expect:
+  - op: rename
+    kind: connector
+    key: atlas
+    fromKey: maps
+    verdict: safe

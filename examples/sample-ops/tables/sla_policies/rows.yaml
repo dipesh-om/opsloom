@@ -1,0 +1,7 @@
+rows:
+  - hours: 8
+    priority: high
+  - hours: 48
+    priority: low
+  - hours: 24
+    priority: normal

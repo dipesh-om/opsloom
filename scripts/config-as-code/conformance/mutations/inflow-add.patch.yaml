@@ -1,0 +1,44 @@
+name: inflow-add
+kind: inflow
+change: add
+description: A new fleet-export inflow
+edits:
+  - op: create_file
+    file: inflows/fleet_export/connection.yaml
+    value:
+      connector: rest
+      name: Fleet export
+      config:
+        baseUrl: ${CRM_BASE_URL}
+      secret:
+        secret: CRM_KEY
+  - op: create_file
+    file: inflows/fleet_export/sync.yaml
+    value:
+      key: fleet_export
+      name: Fleet export
+      table: parkings
+      stream: bays
+      params: {}
+      filters: null
+      trigger: schedule
+      scheduleCron: 0 4 * * *
+      upsertKey: name
+      mode: incremental
+      cursorField: updated_at
+      onDelete: keep
+      enabled: true
+      asOf: null
+      requireApproval: false
+      webhookSignature: null
+  - op: create_file
+    file: inflows/fleet_export/mapping.yaml
+    value:
+      mapping:
+        - column: name
+          source: $.name
+expect:
+  - op: add
+    kind: inflow
+    key: fleet_export
+    verdict: safe

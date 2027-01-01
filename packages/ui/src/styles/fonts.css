@@ -1,0 +1,31 @@
+/*
+ * The theme fonts a workspace can choose (Geist, DM Sans, Inter), as plain @font-face rules over the committed files in packages/ui/fonts.
+ * Plain CSS and not next/font/local on purpose: next/font/local names its family after the JS const (`dmSans`), so a themed workspace's computed font-family
+ * would no longer contain "DM Sans". Here the family keeps its real name; the files load only when a themed workspace uses them (no preload, no request otherwise).
+ */
+@font-face {
+  font-family: "Geist";
+  src: url("../../fonts/geist-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("../../fonts/dm-sans-latin.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../../fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --font-geist-sans: "Geist";
+  --font-dm-sans: "DM Sans";
+  --font-inter: "Inter";
+}

@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Type-check only (`tsc --noEmit`). Emit is SWC's job (nest-cli.json builder "swc" → CommonJS in dist/), which
+    // compiles each file of src/ on its own and never follows imports into @wb/types (TS source with `.ts` imports,
+    // loaded at run time by Node's type stripping + require(esm)).
+    // "dom": tsc follows imports into @wb/functions, whose sandbox (shared with the browser) uses the WebAssembly and
+    // TextEncoder types, which only the DOM lib declares.
+    "lib": ["es2023", "dom"],
+    "types": ["node", "jest"],
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "strictPropertyInitialization": false,
+    "noEmit": true,
+    "outDir": "dist"
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts", "jest.config.ts"]
+}

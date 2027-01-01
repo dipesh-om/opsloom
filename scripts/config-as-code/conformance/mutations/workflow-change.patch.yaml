@@ -1,0 +1,14 @@
+name: workflow-change
+kind: workflow
+change: change
+description: The service flow description changes
+edits:
+  - op: set
+    file: workflows/service_flow/workflow.yaml
+    path: workflow.description
+    value: Service a car at a hub
+expect:
+  - op: change
+    kind: workflow
+    key: service_flow
+    verdict: safe

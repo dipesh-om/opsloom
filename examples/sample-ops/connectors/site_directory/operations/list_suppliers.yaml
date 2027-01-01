@@ -1,0 +1,25 @@
+key: list_suppliers
+name: List suppliers
+description: Suppliers in a city, narrowed by what the person types
+method: GET
+path: /directory/suppliers
+query:
+  city: "{{inputs.city}}"
+  q: "{{inputs.search}}"
+headers: {}
+body: null
+inputs:
+  - key: city
+    label: City
+    required: false
+    type: string
+  - key: search
+    label: Search
+    required: false
+    type: string
+outputMapping: {}
+outputSchema: null
+successCondition: null
+errorMessage: null
+readOnly: true
+idempotent: true

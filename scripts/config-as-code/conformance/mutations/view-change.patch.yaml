@@ -1,0 +1,14 @@
+name: view-change
+kind: view
+change: change
+description: The all-handovers view gets a new name
+edits:
+  - op: set
+    file: tables/car_handovers/views/all.yaml
+    path: name
+    value: Every handover
+expect:
+  - op: change
+    kind: view
+    key: car_handovers.all
+    verdict: safe

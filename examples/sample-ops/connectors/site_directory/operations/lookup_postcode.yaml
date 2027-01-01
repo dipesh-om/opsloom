@@ -1,0 +1,22 @@
+key: lookup_postcode
+name: Look up postcode
+description: The city and region of a postcode
+method: GET
+path: /directory/postcode
+query:
+  code: "{{inputs.code}}"
+headers: {}
+body: null
+inputs:
+  - key: code
+    label: Postcode
+    required: true
+    type: string
+outputMapping:
+  city: $.city
+  region: $.region
+outputSchema: null
+successCondition: null
+errorMessage: Postcode not found
+readOnly: true
+idempotent: true

@@ -1,0 +1,219 @@
+{
+  "schema_version": 2,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Scenario 1 lifecycle: work order status",
+    "subtitle": "work_orders.status follows the work_order workflow; a run completes at Invoiced",
+    "output": "01-work-order-lifecycle.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "lanes": [
+    {
+      "id": "main",
+      "label": "Work order status"
+    },
+    {
+      "id": "terminal",
+      "label": "Timer notice"
+    }
+  ],
+  "states": [
+    {
+      "id": "open",
+      "type": "start",
+      "label": "Open",
+      "sublabel": "initial state",
+      "tag": "new row",
+      "lane": "main",
+      "col": 0,
+      "sources": [
+        {
+          "path": "examples/sample-ops/workflows/work_order/workflow.yaml",
+          "line": 47,
+          "end_line": 54,
+          "label": "open, kind initial"
+        },
+        {
+          "path": "examples/sample-ops/workflows/work_order/workflow.yaml",
+          "line": 84,
+          "end_line": 88,
+          "label": "on_create binding"
+        }
+      ]
+    },
+    {
+      "id": "assigned",
+      "type": "active",
+      "label": "Assigned",
+      "sublabel": "sla_chase armed here",
+      "tag": "timer",
+      "lane": "main",
+      "col": 1,
+      "sources": [
+        {
+          "path": "examples/sample-ops/workflows/work_order/workflow.yaml",
+          "line": 15,
+          "end_line": 22,
+          "label": "assigned"
+        },
+        {
+          "path": "examples/sample-ops/workflows/work_order/workflow.yaml",
+          "line": 55,
+          "end_line": 64,
+          "label": "sla_chase timer"
+        }
+      ]
+    },
+    {
+      "id": "in_progress",
+      "type": "active",
+      "label": "In progress",
+      "sublabel": "",
+      "tag": "",
+      "lane": "main",
+      "col": 2,
+      "sources": [
+        {
+          "path": "examples/sample-ops/workflows/work_order/workflow.yaml",
+          "line": 31,
+          "end_line": 38,
+          "label": "in_progress"
+        }
+      ]
+    },
+    {
+      "id": "done",
+      "type": "waiting",
+      "label": "Done",
+      "sublabel": "waits for finance",
+      "tag": "no timer",
+      "lane": "main",
+      "col": 3,
+      "sources": [
+        {
+          "path": "examples/sample-ops/workflows/work_order/workflow.yaml",
+          "line": 23,
+          "end_line": 30,
+          "label": "done"
+        }
+      ]
+    },
+    {
+      "id": "invoiced",
+      "type": "success",
+      "label": "Invoiced",
+      "sublabel": "kind final: run completes",
+      "tag": "final",
+      "lane": "main",
+      "col": 4,
+      "sources": [
+        {
+          "path": "examples/sample-ops/workflows/work_order/workflow.yaml",
+          "line": 39,
+          "end_line": 46,
+          "label": "invoiced, kind final"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/run-move.ts",
+          "line": 138,
+          "end_line": 138,
+          "label": "final maps to completed"
+        }
+      ]
+    },
+    {
+      "id": "chase",
+      "type": "external",
+      "label": "Supervisor notice",
+      "sublabel": "run stays Assigned",
+      "tag": "notify",
+      "lane": "terminal",
+      "col": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/engine/timers/timer.handler.ts",
+          "line": 198,
+          "end_line": 223,
+          "label": "#notice"
+        },
+        {
+          "path": "examples/sample-ops/workflows/work_order/workflow.yaml",
+          "line": 56,
+          "end_line": 63,
+          "label": "roles supervisor"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t-assign",
+      "from": "open",
+      "to": "assigned",
+      "label": "assign",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t-start",
+      "from": "assigned",
+      "to": "in_progress",
+      "label": "start",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t-complete",
+      "from": "in_progress",
+      "to": "done",
+      "label": "complete",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t-invoice",
+      "from": "done",
+      "to": "invoiced",
+      "label": "invoice",
+      "variant": "security"
+    },
+    {
+      "id": "t-chase",
+      "from": "assigned",
+      "to": "chase",
+      "label": "480 min",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Guards per transition",
+      "items": [
+        "assign, start, complete and invoice each list exactly one allowed role (dispatcher, technician, technician, finance).",
+        "complete takes the complete_work form and has a blocking check hours_ok (hours_plausible function).",
+        "invoice carries fourEyes.notActorOf complete: the person who completed cannot invoice."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Timer",
+      "items": [
+        "sla_chase is a notice only: no fire_transition timer is declared, so a run never leaves Assigned by itself.",
+        "Leaving Assigned cancels the timer (hook order 10)."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "No way back",
+      "items": [
+        "The package declares no transition out of Done other than invoice and none out of Invoiced.",
+        "No cancel or reopen transition exists in work_order."
+      ]
+    }
+  ]
+}

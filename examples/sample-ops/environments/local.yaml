@@ -1,0 +1,23 @@
+key: local
+server: http://127.0.0.1:3003
+workspace: sample-ops
+lock: open
+values:
+  PARTS_SUPPLIER_URL: http://127.0.0.1:3999/parts
+  SITE_DIRECTORY_URL: http://127.0.0.1:3999
+secrets: []
+schedules: []
+allowedHosts:
+  - "127.0.0.1"
+mocks:
+  - operation: parts_supplier.get_part
+    response:
+      part:
+        in_stock: 12
+        name: Fictional filter
+        sku: SKU-0001
+  - operation: parts_supplier.order_part
+    response:
+      order:
+        id: ORD-0001
+        status: accepted

@@ -1,0 +1,6 @@
+connector: rest
+name: CRM leads
+config:
+  baseUrl: ${CRM_BASE_URL}
+secret:
+  secret: CRM_KEY

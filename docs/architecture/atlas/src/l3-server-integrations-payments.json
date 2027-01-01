@@ -1,0 +1,1077 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Server: Integrations and Payments",
+    "subtitle": "Connector execution, payment install, webhook and reconcile, and notification delivery in IntegrationsModule and PaymentsModule",
+    "output": "l3-server-integrations-payments.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "execctl",
+      "type": "backend",
+      "label": "ExecuteController",
+      "sublabel": "POST /v1/integrations/execute",
+      "pos": [
+        50,
+        165
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/integrations.module.ts",
+          "line": 55,
+          "label": "module entry: controllers"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/execute.controller.ts",
+          "line": 32,
+          "end_line": 34
+        },
+        {
+          "path": "apps/server/src/modules/integrations/execute.controller.ts",
+          "line": 46,
+          "label": "integrations.execute"
+        }
+      ]
+    },
+    {
+      "id": "svc",
+      "type": "backend",
+      "label": "IntegrationsService",
+      "sublabel": "admit, HTTP call, ledger",
+      "pos": [
+        600,
+        165
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/integrations.module.ts",
+          "line": 67,
+          "label": "providers"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/integrations.service.ts",
+          "line": 187,
+          "end_line": 191,
+          "label": "execute: admit, call, record"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/integrations.service.ts",
+          "line": 443,
+          "label": "transport call"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "type": "external",
+      "label": "Access, Tables modules",
+      "sublabel": "AccessService, TableCatalog",
+      "pos": [
+        50,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/row-view.ts",
+          "line": 15,
+          "end_line": 20,
+          "label": "RowView deps"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/integrations.module.ts",
+          "line": 54,
+          "label": "imports"
+        }
+      ]
+    },
+    {
+      "id": "rowview",
+      "type": "backend",
+      "label": "RowView, run access",
+      "sublabel": "RunReadAccessBinding",
+      "pos": [
+        325,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/integrations.module.ts",
+          "line": 69,
+          "end_line": 72,
+          "label": "RowView, RUN_READ_ACCESS"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/row-view.ts",
+          "line": 15,
+          "end_line": 16,
+          "label": "RowView"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/integrations.service.ts",
+          "line": 243,
+          "end_line": 244,
+          "label": "row and run access"
+        }
+      ]
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "Upstream HTTP API",
+      "sublabel": "via HTTP_TRANSPORT",
+      "pos": [
+        600,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/integrations.module.ts",
+          "line": 84,
+          "label": "HTTP_TRANSPORT"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/integrations.service.ts",
+          "line": 443,
+          "end_line": 445
+        }
+      ]
+    },
+    {
+      "id": "natives",
+      "type": "backend",
+      "label": "CompositeNativeResolver",
+      "sublabel": "payment (0), vendor packs (10)",
+      "pos": [
+        875,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/integrations.module.ts",
+          "line": 80,
+          "end_line": 82,
+          "label": "composite bound once"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/integrations.module.ts",
+          "line": 95,
+          "end_line": 96,
+          "label": "vendors added at 10"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/payments.module.ts",
+          "line": 49,
+          "label": "payment resolver added at 0"
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "type": "external",
+      "label": "Object storage",
+      "sublabel": "StorageService.readObject",
+      "pos": [
+        1150,
+        60
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/integrations.module.ts",
+          "line": 54,
+          "label": "StorageModule import"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/integrations.service.ts",
+          "line": 800,
+          "label": "readObject for multipart"
+        }
+      ]
+    },
+    {
+      "id": "breaker",
+      "type": "backend",
+      "label": "CircuitBreaker",
+      "sublabel": "per-operation gate",
+      "pos": [
+        600,
+        270
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/integrations.module.ts",
+          "line": 70,
+          "label": "provider"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/integrations.service.ts",
+          "line": 322,
+          "label": "breaker.check"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/circuit-breaker.ts",
+          "line": 196,
+          "end_line": 197,
+          "label": "PgBreakerStore"
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "type": "backend",
+      "label": "LedgerService",
+      "sublabel": "integration_calls log",
+      "pos": [
+        325,
+        375
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/integrations.module.ts",
+          "line": 68,
+          "label": "provider"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/integrations.service.ts",
+          "line": 950,
+          "label": "ledger.log"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/ledger.service.ts",
+          "line": 83,
+          "label": "insert integration_calls"
+        }
+      ]
+    },
+    {
+      "id": "pga",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "connector, call, breaker, secret rows",
+      "pos": [
+        600,
+        375
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/circuit-breaker.ts",
+          "line": 155,
+          "label": "circuit_breakers"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/ledger.service.ts",
+          "line": 83,
+          "label": "integration_calls"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/integrations.repo.ts",
+          "line": 136,
+          "label": "connectors"
+        }
+      ]
+    },
+    {
+      "id": "cstores",
+      "type": "backend",
+      "label": "Repo and Secrets",
+      "sublabel": "IntegrationsRepo, SecretsService",
+      "pos": [
+        875,
+        375
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/integrations.repo.ts",
+          "line": 136,
+          "label": "insert connectors"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/secrets.service.ts",
+          "line": 30,
+          "end_line": 31,
+          "label": "seal, private.set_connector_secret"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/integrations.service.ts",
+          "line": 331,
+          "label": "secrets.value"
+        }
+      ]
+    },
+    {
+      "id": "instapi",
+      "type": "backend",
+      "label": "Payment install API",
+      "sublabel": "PaymentInstallController+Service",
+      "pos": [
+        1150,
+        375
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/install.controller.ts",
+          "line": 21,
+          "end_line": 24
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/install.service.ts",
+          "line": 57,
+          "end_line": 65,
+          "label": "service deps"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/install.service.ts",
+          "line": 101,
+          "end_line": 106,
+          "label": "secret set, insert payment_connectors"
+        }
+      ]
+    },
+    {
+      "id": "connapi",
+      "type": "backend",
+      "label": "Connectors API",
+      "sublabel": "Connectors/Operations services",
+      "pos": [
+        600,
+        480
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/connectors.controller.ts",
+          "line": 45,
+          "end_line": 50,
+          "label": "controller deps"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/connectors.service.ts",
+          "line": 141,
+          "end_line": 146,
+          "label": "ConnectorsService deps"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/operations.service.ts",
+          "line": 99,
+          "end_line": 103,
+          "label": "OperationsService deps"
+        }
+      ]
+    },
+    {
+      "id": "whapi",
+      "type": "backend",
+      "label": "Payment webhook API",
+      "sublabel": "POST webhooks/:connectorId",
+      "pos": [
+        1150,
+        480
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/webhook.controller.ts",
+          "line": 22,
+          "end_line": 27,
+          "label": "controller deps"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/webhook.controller.ts",
+          "line": 29,
+          "end_line": 35,
+          "label": "public route, flood limiter"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/webhook.service.ts",
+          "line": 59,
+          "end_line": 69,
+          "label": "service deps"
+        }
+      ]
+    },
+    {
+      "id": "applier",
+      "type": "backend",
+      "label": "PaymentStatusApplier",
+      "sublabel": "also RefundSettler",
+      "pos": [
+        1150,
+        585
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-apply.ts",
+          "line": 72,
+          "end_line": 75,
+          "label": "deps"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-apply.ts",
+          "line": 154,
+          "label": "writeBack.apply"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/refund-settle.ts",
+          "line": 58,
+          "end_line": 61,
+          "label": "RefundSettler deps"
+        }
+      ]
+    },
+    {
+      "id": "recon",
+      "type": "messagebus",
+      "label": "PaymentReconcileJob",
+      "sublabel": "payments.reconcile engine job",
+      "pos": [
+        875,
+        270
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/reconcile.job.ts",
+          "line": 77,
+          "end_line": 88,
+          "label": "deps, registerTrackEngineHandler"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/reconcile.job.ts",
+          "line": 229,
+          "label": "integrations.execute"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/reconcile.job.ts",
+          "line": 398,
+          "label": "applier.apply"
+        }
+      ]
+    },
+    {
+      "id": "payledger",
+      "type": "backend",
+      "label": "PaymentLedger",
+      "sublabel": "post captures and refunds",
+      "pos": [
+        1150,
+        690
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-ledger.ts",
+          "line": 56,
+          "label": "ctor: LedgerPoster"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-ledger.ts",
+          "line": 104,
+          "label": "poster.post"
+        }
+      ]
+    },
+    {
+      "id": "wb",
+      "type": "backend",
+      "label": "PaymentWriteBack",
+      "sublabel": "row values, notices",
+      "pos": [
+        875,
+        585
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/writeback.ts",
+          "line": 73,
+          "end_line": 77,
+          "label": "deps"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/writeback.ts",
+          "line": 171,
+          "label": "writer.write"
+        }
+      ]
+    },
+    {
+      "id": "ext",
+      "type": "external",
+      "label": "Ledger, Rows modules",
+      "sublabel": "LedgerPoster, RowWriter",
+      "pos": [
+        875,
+        690
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/payments.module.ts",
+          "line": 37,
+          "end_line": 40,
+          "label": "imports, controllers, providers"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-ledger.ts",
+          "line": 104,
+          "label": "poster.post"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/writeback.ts",
+          "line": 171,
+          "label": "RowWriter.write"
+        }
+      ]
+    },
+    {
+      "id": "tmpl",
+      "type": "backend",
+      "label": "Templates, Preferences",
+      "sublabel": "render, suppression",
+      "pos": [
+        50,
+        270
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/delivery/delivery.service.ts",
+          "line": 112,
+          "label": "templates.renderByKeyIn"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/delivery/delivery.service.ts",
+          "line": 125,
+          "label": "prefs.suppressedBy"
+        }
+      ]
+    },
+    {
+      "id": "delapi",
+      "type": "backend",
+      "label": "Delivery API",
+      "sublabel": "Notification delivery ctl+svc",
+      "pos": [
+        50,
+        375
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/delivery/delivery.controller.ts",
+          "line": 10,
+          "end_line": 12
+        },
+        {
+          "path": "apps/server/src/modules/integrations/delivery/delivery.service.ts",
+          "line": 87,
+          "end_line": 92,
+          "label": "service deps"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/delivery/delivery.service.ts",
+          "line": 128,
+          "label": "insert notification_deliveries"
+        }
+      ]
+    },
+    {
+      "id": "pgc",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "delivery and relay settings rows",
+      "pos": [
+        325,
+        480
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/delivery/delivery.worker.ts",
+          "line": 47,
+          "label": "notification_deliveries"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/channels/db-relay.store.ts",
+          "line": 29,
+          "label": "workspace_email_settings"
+        }
+      ]
+    },
+    {
+      "id": "jobs",
+      "type": "external",
+      "label": "Jobs module",
+      "sublabel": "JobsService.enqueue",
+      "pos": [
+        50,
+        480
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/delivery/delivery.service.ts",
+          "line": 8,
+          "label": "import JobsService"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/delivery/delivery.service.ts",
+          "line": 154,
+          "label": "jobs.enqueue"
+        }
+      ]
+    },
+    {
+      "id": "worker",
+      "type": "messagebus",
+      "label": "DeliveryWorker",
+      "sublabel": "wb_platform, channel.deliver",
+      "pos": [
+        50,
+        585
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/delivery/delivery.worker.ts",
+          "line": 40,
+          "end_line": 42,
+          "label": "QueueConsumer"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/delivery/delivery.worker.ts",
+          "line": 59,
+          "label": "sendFor or send"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/delivery/delivery.worker.ts",
+          "line": 77,
+          "label": "record sent"
+        }
+      ]
+    },
+    {
+      "id": "smtp",
+      "type": "external",
+      "label": "SMTP / messaging API",
+      "sublabel": "SmtpSender, NestSender",
+      "pos": [
+        325,
+        690
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/channels/sender.port.ts",
+          "line": 102,
+          "end_line": 113,
+          "label": "senderFromEnv"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/channels/smtp.sender.ts",
+          "line": 44,
+          "label": "nodemailer transport"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/channels/nest.sender.ts",
+          "line": 82,
+          "label": "fetch"
+        }
+      ]
+    },
+    {
+      "id": "sender",
+      "type": "backend",
+      "label": "WorkspaceRelaySender",
+      "sublabel": "workspace relay or deployment",
+      "pos": [
+        325,
+        585
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/integrations.module.ts",
+          "line": 86,
+          "end_line": 90,
+          "label": "CHANNEL_SENDER"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/channels/workspace-relay.sender.ts",
+          "line": 151,
+          "end_line": 163,
+          "label": "sendFor"
+        }
+      ]
+    },
+    {
+      "id": "relaystore",
+      "type": "backend",
+      "label": "DbRelayStore",
+      "sublabel": "workspace email settings",
+      "pos": [
+        600,
+        585
+      ],
+      "size": [
+        165,
+        70
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/channels/db-relay.store.ts",
+          "line": 23,
+          "end_line": 26
+        },
+        {
+          "path": "apps/server/src/modules/integrations/channels/db-relay.store.ts",
+          "line": 29,
+          "label": "select workspace_email_settings"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "execctl-svc",
+      "from": "execctl",
+      "to": "svc",
+      "label": "execute",
+      "variant": "emphasis"
+    },
+    {
+      "id": "svc-rowview",
+      "from": "svc",
+      "to": "rowview",
+      "label": "row access"
+    },
+    {
+      "id": "rowview-access",
+      "from": "rowview",
+      "to": "access",
+      "label": "effectiveAccess"
+    },
+    {
+      "id": "svc-upstream",
+      "from": "svc",
+      "to": "upstream",
+      "label": "HTTP call"
+    },
+    {
+      "id": "svc-natives",
+      "from": "svc",
+      "to": "natives",
+      "label": "resolve"
+    },
+    {
+      "id": "svc-storage",
+      "from": "svc",
+      "to": "storage",
+      "label": "read blobs"
+    },
+    {
+      "id": "svc-breaker",
+      "from": "svc",
+      "to": "breaker",
+      "label": "check, record"
+    },
+    {
+      "id": "svc-ledger",
+      "from": "svc",
+      "to": "ledger",
+      "label": "log call",
+      "fromSide": "left",
+      "toSide": "top"
+    },
+    {
+      "id": "svc-cstores",
+      "from": "svc",
+      "to": "cstores",
+      "label": "repo, secret",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "id": "breaker-pga",
+      "from": "breaker",
+      "to": "pga",
+      "label": "breakers"
+    },
+    {
+      "id": "ledger-pga",
+      "from": "ledger",
+      "to": "pga",
+      "label": "calls"
+    },
+    {
+      "id": "cstores-pga",
+      "from": "cstores",
+      "to": "pga",
+      "label": "rows"
+    },
+    {
+      "id": "connapi-cstores",
+      "from": "connapi",
+      "to": "cstores",
+      "label": "CRUD",
+      "labelDy": 18
+    },
+    {
+      "id": "connapi-ledger",
+      "from": "connapi",
+      "to": "ledger",
+      "label": "history"
+    },
+    {
+      "id": "instapi-cstores",
+      "from": "instapi",
+      "to": "cstores",
+      "label": "install"
+    },
+    {
+      "id": "whapi-instapi",
+      "from": "whapi",
+      "to": "instapi",
+      "label": "secrets"
+    },
+    {
+      "id": "whapi-svc",
+      "from": "whapi",
+      "to": "svc",
+      "label": "re-fetch status"
+    },
+    {
+      "id": "whapi-applier",
+      "from": "whapi",
+      "to": "applier",
+      "label": "apply",
+      "variant": "emphasis"
+    },
+    {
+      "id": "applier-payledger",
+      "from": "applier",
+      "to": "payledger",
+      "label": "post"
+    },
+    {
+      "id": "applier-wb",
+      "from": "applier",
+      "to": "wb",
+      "label": "write back"
+    },
+    {
+      "id": "payledger-ext",
+      "from": "payledger",
+      "to": "ext",
+      "label": "post, reverse"
+    },
+    {
+      "id": "wb-ext",
+      "from": "wb",
+      "to": "ext",
+      "label": "write rows"
+    },
+    {
+      "id": "recon-svc",
+      "from": "recon",
+      "to": "svc",
+      "label": "fetch status"
+    },
+    {
+      "id": "recon-applier",
+      "from": "recon",
+      "to": "applier",
+      "label": "apply"
+    },
+    {
+      "id": "recon-wb",
+      "from": "recon",
+      "to": "wb",
+      "label": "notify"
+    },
+    {
+      "id": "delapi-tmpl",
+      "from": "delapi",
+      "to": "tmpl",
+      "label": "render"
+    },
+    {
+      "id": "delapi-pgc",
+      "from": "delapi",
+      "to": "pgc",
+      "label": "deliveries"
+    },
+    {
+      "id": "delapi-jobs",
+      "from": "delapi",
+      "to": "jobs",
+      "label": "enqueue",
+      "variant": "dashed"
+    },
+    {
+      "id": "jobs-worker",
+      "from": "jobs",
+      "to": "worker",
+      "label": "channel.deliver",
+      "variant": "dashed"
+    },
+    {
+      "id": "worker-pgc",
+      "from": "worker",
+      "to": "pgc",
+      "label": "status"
+    },
+    {
+      "id": "worker-sender",
+      "from": "worker",
+      "to": "sender",
+      "label": "send"
+    },
+    {
+      "id": "sender-smtp",
+      "from": "sender",
+      "to": "smtp",
+      "label": "send"
+    },
+    {
+      "id": "sender-relaystore",
+      "from": "sender",
+      "to": "relaystore",
+      "label": "settings"
+    },
+    {
+      "id": "relaystore-pgc",
+      "from": "relaystore",
+      "to": "pgc",
+      "label": "email settings"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Reading the diagram",
+      "items": [
+        "POST /v1/integrations/execute resolves the workspace, then IntegrationsService admits the call, takes the breaker gate, opens the secret, calls the upstream outside any transaction and records the call in the ledger",
+        "Payment webhooks arrive on a public route, are verified with secrets from PaymentInstallService, recorded as payment events and applied by PaymentStatusApplier",
+        "PaymentReconcileJob is registered as the payments.reconcile engine handler and re-fetches status through IntegrationsService.execute",
+        "A delivery row and a channel.deliver job are written by NotificationDeliveryService; DeliveryWorker sends it through WorkspaceRelaySender",
+        "The two Postgres boxes are one database drawn twice so each writer keeps a short line; no Redis use was found in the files read"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "Postgres writes not drawn as edges: PaymentInstallService inserts payment_connectors (install.service.ts 102) and PaymentWebhookService records payment_events (webhook.service.ts 265)",
+        "IntegrationsRateLimiter (integrations.service.ts 307): integration_rate in Postgres for users, RateLimitService for service identities; the bucket store behind it was not traced",
+        "Audit writes (AuditService from WorkspaceModule) and DbService/TenantService wiring are used by many services and are not drawn as edges",
+        "Controllers and services not drawn: PaymentsController and PaymentsService, CashfreeTerminalsController and Service, VendorInstallController and Service, templates, channels, email-settings and preferences controllers and services",
+        "PaymentNativeResolver is added to the composite resolver at order 0 (payments.module.ts 45); EmailSettingsService (integrations.module.ts 61) is not drawn; RowView, RunReadAccessBinding and RUN_READ_ACCESS are drawn in the RowView box",
+        "PaymentWriteBack also uses TableCatalog and RunSummaryPort (RUN_SUMMARY, writeback.ts 73 to 77); their edges are not drawn and the RUN_SUMMARY provider was not traced",
+        "Providers not drawn: RazorpayOperations, RazorpayRefunds, CashfreeOperations, RefundReconciler, LedgerBackfill, PaymentsWebhookLimiter, OcrOperations, UberOperations, VendorNativeResolver, RowFileCells, NativeOperationRegistry",
+        "payments.reconcile: the Jobs module scheduler wb_payments_reconcile calls private.enqueue_payment_reconcile() every 5 minutes (jobs/system-schedulers.ts 45); the SQL body was not read. How Jobs delivers channel.deliver to DeliveryWorker is drawn in the Jobs diagram",
+        "Native operations run inside IntegrationsService; their provider HTTP calls were not traced operation by operation",
+        "PaymentWebhookService also calls PaymentLedger directly (webhook.service.ts 68) to reverse a refund the provider reports; a Cashfree event is verified through the read-only fetch_order operation (also with refunds), as Razorpay is through fetch_payment_link. Cashfree connectors can also be set to post to the ledger (install.service.ts 238)"
+      ]
+    }
+  ]
+}

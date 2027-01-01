@@ -1,0 +1,9 @@
+key: site_directory
+name: Site directory
+description: A fictional directory of postcodes, suppliers and licences
+baseUrl: ${SITE_DIRECTORY_URL}
+authType: none
+authConfig: {}
+defaultHeaders:
+  Accept: application/json
+timeoutMs: 5000

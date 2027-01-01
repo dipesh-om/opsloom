@@ -1,0 +1,6 @@
+{"v":5,"entries":{
+"a-button--default":{"type":"story","id":"a-button--default","name":"Default","title":"A/Button"},
+"a-button--docs":{"type":"docs","id":"a-button--docs","name":"Docs","title":"A/Button"},
+"a-button--stress":{"type":"story","id":"a-button--stress","name":"Stress","title":"A/Button"},
+"b-badge--default":{"type":"story","id":"b-badge--default","name":"Default","title":"B/Badge"}
+}}

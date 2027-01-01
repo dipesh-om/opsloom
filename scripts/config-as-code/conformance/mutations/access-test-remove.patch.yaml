@@ -1,0 +1,12 @@
+name: access-test-remove
+kind: accessTest
+change: remove
+description: The auditor expectation is removed
+edits:
+  - op: delete_file
+    file: tests/access/auditor_cannot_edit_vehicles.yaml
+expect:
+  - op: remove
+    kind: accessTest
+    key: auditor_cannot_edit_vehicles
+    verdict: safe

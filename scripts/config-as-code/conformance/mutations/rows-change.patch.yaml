@@ -1,0 +1,14 @@
+name: rows-change
+kind: rows
+change: change
+description: The standard daily fee goes up
+edits:
+  - op: set
+    file: tables/fee_schemes/rows.yaml
+    path: rows[scheme=slab_standard].daily_fee
+    value: 550
+expect:
+  - op: change
+    kind: rows
+    key: fee_schemes
+    verdict: safe

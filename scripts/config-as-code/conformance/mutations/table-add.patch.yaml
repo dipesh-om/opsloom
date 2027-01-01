@@ -1,0 +1,41 @@
+name: table-add
+kind: table
+change: add
+description: A new stands table
+edits:
+  - op: create_file
+    file: tables/stands/table.yaml
+    value:
+      key: stands
+      module: operations
+      name: Stands
+      singularName: Stand
+      description: null
+      position: 5
+      recordPrefix: ST
+      data: operational
+      titleColumn: name
+      columns:
+        - key: name
+          label: Name
+          type: text
+          position: 1
+          required: true
+  - op: create_file
+    file: tables/stands/access.yaml
+    value:
+      grants: []
+      columns: []
+expect:
+  - op: add
+    kind: column
+    key: stands.name
+    verdict: safe
+  - op: add
+    kind: table
+    key: stands
+    verdict: safe
+  - op: add
+    kind: tableAccess
+    key: stands
+    verdict: safe

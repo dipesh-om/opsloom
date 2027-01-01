@@ -1,0 +1,406 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L2 Deployment",
+    "subtitle": "What the repository defines for a deployment VM, its alerts and CI",
+    "output": "l2-deployment.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "dumps",
+      "type": "database",
+      "label": "Dump directory",
+      "sublabel": "mode 0700, pruned",
+      "pos": [
+        30,
+        60
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "ops/backup/wb-db-backup.sh",
+          "line": 21,
+          "label": "BACKUP_DIR"
+        },
+        {
+          "path": "ops/backup/wb-db-backup.sh",
+          "line": 78,
+          "end_line": 85,
+          "label": "prune"
+        }
+      ]
+    },
+    {
+      "id": "backup_job",
+      "type": "backend",
+      "label": "Backup job",
+      "sublabel": "dump, verify, prune",
+      "pos": [
+        315,
+        60
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "ops/backup/wb-db-backup.sh",
+          "line": 2,
+          "end_line": 3
+        },
+        {
+          "path": "ops/backup/wb-db-backup.service",
+          "line": 14
+        }
+      ]
+    },
+    {
+      "id": "backup_timer",
+      "type": "messagebus",
+      "label": "Backup timer",
+      "sublabel": "nightly systemd timer",
+      "pos": [
+        600,
+        60
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "ops/backup/wb-db-backup.timer",
+          "line": 1,
+          "end_line": 5
+        }
+      ]
+    },
+    {
+      "id": "postgres_svc",
+      "type": "database",
+      "label": "Postgres service",
+      "sublabel": "Postgres 17, loopback only",
+      "pos": [
+        30,
+        240
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "ops/postgres/wb-postgres-live.service",
+          "line": 26,
+          "end_line": 35,
+          "label": "docker run, image, loopback port"
+        }
+      ]
+    },
+    {
+      "id": "platform",
+      "type": "backend",
+      "label": "Platform processes",
+      "sublabel": "server and apps",
+      "pos": [
+        315,
+        240
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/config/env-schema.ts",
+          "line": 58,
+          "label": "DATABASE_URL"
+        },
+        {
+          "path": "apps/server/src/config/env-schema.ts",
+          "line": 239,
+          "label": "REDIS_URL"
+        },
+        {
+          "path": "ops/redis/README.md",
+          "line": 3,
+          "end_line": 4
+        }
+      ]
+    },
+    {
+      "id": "redis_svc",
+      "type": "database",
+      "label": "Redis service",
+      "sublabel": "Redis 7, loopback, AOF",
+      "pos": [
+        600,
+        240
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "ops/redis/wb-redis-live.service",
+          "line": 23,
+          "end_line": 30,
+          "label": "docker run, AOF, noeviction"
+        }
+      ]
+    },
+    {
+      "id": "alerts",
+      "type": "security",
+      "label": "Prometheus alert rules",
+      "sublabel": "rules over GET /metrics",
+      "pos": [
+        315,
+        420
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "ops/prometheus/alerts.yml",
+          "line": 1,
+          "end_line": 8,
+          "label": "wb-platform group"
+        }
+      ]
+    },
+    {
+      "id": "ci_workflow",
+      "type": "external",
+      "label": "CI workflow",
+      "sublabel": "ui-quality, on PR",
+      "pos": [
+        900,
+        60
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": ".github/workflows/ui-quality.yml",
+          "line": 1,
+          "end_line": 3
+        }
+      ]
+    },
+    {
+      "id": "changes",
+      "type": "backend",
+      "label": "Changes job",
+      "sublabel": "decides which jobs run",
+      "pos": [
+        900,
+        240
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "scripts/ci/changes.mjs",
+          "line": 1,
+          "end_line": 2
+        },
+        {
+          "path": ".github/workflows/ui-quality.yml",
+          "line": 12,
+          "end_line": 27
+        }
+      ]
+    },
+    {
+      "id": "ci_jobs",
+      "type": "backend",
+      "label": "Quality jobs",
+      "sublabel": "storybook, visual, audit",
+      "pos": [
+        900,
+        420
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": ".github/workflows/ui-quality.yml",
+          "line": 28,
+          "label": "storybook"
+        },
+        {
+          "path": ".github/workflows/ui-quality.yml",
+          "line": 48,
+          "label": "visual"
+        },
+        {
+          "path": ".github/workflows/ui-quality.yml",
+          "line": 80,
+          "label": "page-audit"
+        }
+      ]
+    },
+    {
+      "id": "runner",
+      "type": "cloud",
+      "label": "Runner (box or hosted)",
+      "sublabel": "self-hosted if CI_RUNNER is wb-box",
+      "pos": [
+        1140,
+        240
+      ],
+      "size": [
+        180,
+        64
+      ],
+      "sources": [
+        {
+          "path": ".github/workflows/ui-quality.yml",
+          "line": 16,
+          "label": "runs-on (changes: gate pool)"
+        },
+        {
+          "path": ".github/workflows/ui-quality.yml",
+          "line": 33,
+          "label": "runs-on (box pool)"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Deployment VM",
+      "wraps": [
+        "dumps",
+        "backup_job",
+        "backup_timer",
+        "postgres_svc",
+        "platform",
+        "redis_svc"
+      ],
+      "pad": 26
+    },
+    {
+      "kind": "region",
+      "label": "CI workflow",
+      "wraps": [
+        "ci_workflow",
+        "changes",
+        "ci_jobs"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "timer-job",
+      "from": "backup_timer",
+      "to": "backup_job",
+      "label": "02:00 nightly",
+      "variant": "dashed"
+    },
+    {
+      "id": "job-postgres",
+      "from": "backup_job",
+      "to": "postgres_svc",
+      "label": "pg_dump"
+    },
+    {
+      "id": "job-dumps",
+      "from": "backup_job",
+      "to": "dumps",
+      "label": "write, verify, prune"
+    },
+    {
+      "id": "platform-postgres",
+      "from": "platform",
+      "to": "postgres_svc",
+      "label": "DATABASE_URL",
+      "variant": "emphasis"
+    },
+    {
+      "id": "platform-redis",
+      "from": "platform",
+      "to": "redis_svc",
+      "label": "REDIS_URL",
+      "variant": "emphasis"
+    },
+    {
+      "id": "alerts-platform",
+      "from": "alerts",
+      "to": "platform",
+      "label": "GET /metrics",
+      "variant": "dashed"
+    },
+    {
+      "id": "wf-changes",
+      "from": "ci_workflow",
+      "to": "changes",
+      "label": "first job"
+    },
+    {
+      "id": "changes-jobs",
+      "from": "changes",
+      "to": "ci_jobs",
+      "label": "storybook, visual, page_audit"
+    },
+    {
+      "id": "changes-runner",
+      "from": "changes",
+      "to": "runner",
+      "label": "runs-on",
+      "variant": "dashed"
+    },
+    {
+      "id": "jobs-runner",
+      "from": "ci_jobs",
+      "to": "runner",
+      "label": "runs-on",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Deployment VM",
+      "items": [
+        "Postgres and Redis are systemd units that run containers bound to loopback, each with a named data volume",
+        "The nightly backup is a oneshot unit started by a timer; a non-zero exit leaves the unit failed",
+        "The alert rules read the server's /metrics; where Prometheus itself runs is not defined here"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "How the server and apps are started on the VM: no unit for them is in the listed sources",
+        "Whether the box runner is the deployment VM: the workflow does not say",
+        "A deploy step: the ui-quality workflow only runs checks"
+      ]
+    }
+  ]
+}

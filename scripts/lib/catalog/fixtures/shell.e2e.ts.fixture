@@ -1,0 +1,15 @@
+import { expect, test } from '@playwright/test';
+
+test.describe.configure({ mode: 'serial' });
+
+test.describe('[platform] app shells', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+  });
+
+  test('carol lands in the Acme shell', async ({ page }) => {
+    test.skip(!process.env.OPS_URL, 'needs the ops app');
+    await test.step('sign in', async () => {});
+    await expect(page).toHaveURL(/acme/);
+  });
+});

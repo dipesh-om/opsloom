@@ -1,0 +1,16 @@
+name: state-change
+kind: state
+change: change
+description: The open state is renamed in the UI only (its label)
+edits:
+  - op: set
+    file: workflows/service_flow/workflow.yaml
+    path: states[key=open].name
+    value: Waiting
+expect:
+  - op: change
+    kind: workflow
+    key: service_flow
+    fields:
+      - states[open].name
+    verdict: safe

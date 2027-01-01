@@ -1,0 +1,22 @@
+name: attribute-add
+kind: attribute
+change: add
+description: A new region attribute
+edits:
+  - op: insert
+    file: workspace/attributes.yaml
+    path: attributes
+    value:
+      key: region
+      label: Region
+      options:
+        - label: Central
+          value: central
+      position: 3
+      source: null
+      type: select
+expect:
+  - op: add
+    kind: attribute
+    key: region
+    verdict: safe

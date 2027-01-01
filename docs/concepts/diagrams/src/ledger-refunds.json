@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "How a refund is made and posted",
+    "output": "ledger-refunds.html",
+    "column_fit": "spread",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    },
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "person",
+      "type": "frontend",
+      "label": "Person",
+      "sublabel": "manage_integrations, ledger_post",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/razorpay/razorpay.refund.ts",
+          "line": 179,
+          "end_line": 181,
+          "label": "both rights are required"
+        }
+      ]
+    },
+    {
+      "id": "refund",
+      "type": "backend",
+      "label": "Refund operation",
+      "sublabel": "prepare, perform, finish",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/razorpay/razorpay.refund.ts",
+          "line": 174,
+          "end_line": 248,
+          "label": "prepare"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/razorpay/razorpay.refund.ts",
+          "line": 249,
+          "end_line": 277,
+          "label": "perform"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/payments/razorpay/razorpay.refund.ts",
+          "line": 278,
+          "end_line": 341,
+          "label": "finish"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "refund row and entries",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/razorpay/razorpay.refund.ts",
+          "line": 192,
+          "end_line": 232,
+          "label": "lock, cap, insert"
+        }
+      ]
+    },
+    {
+      "id": "provider",
+      "type": "external",
+      "label": "Provider",
+      "sublabel": "Razorpay",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/razorpay/razorpay.refund.ts",
+          "line": 112,
+          "end_line": 116,
+          "label": "POST with idempotency header"
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "type": "backend",
+      "label": "PaymentLedger",
+      "sublabel": "postRefund",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/payments/payment-ledger.ts",
+          "line": 102,
+          "end_line": 116,
+          "label": "postRefund"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "from": "person",
+      "to": "refund",
+      "y": 160,
+      "label": "refund a payment",
+      "variant": "emphasis"
+    },
+    {
+      "from": "refund",
+      "to": "db",
+      "y": 202,
+      "label": "lock request, check the cap",
+      "variant": "security"
+    },
+    {
+      "from": "refund",
+      "to": "db",
+      "y": 244,
+      "label": "insert refund row",
+      "variant": "default"
+    },
+    {
+      "from": "refund",
+      "to": "provider",
+      "y": 286,
+      "label": "GET the payment",
+      "variant": "default"
+    },
+    {
+      "from": "provider",
+      "to": "refund",
+      "y": 328,
+      "label": "captured, enough left",
+      "variant": "return"
+    },
+    {
+      "from": "refund",
+      "to": "provider",
+      "y": 370,
+      "label": "POST /refund",
+      "variant": "emphasis"
+    },
+    {
+      "from": "provider",
+      "to": "refund",
+      "y": 412,
+      "label": "pending, processed or failed",
+      "variant": "return"
+    },
+    {
+      "from": "refund",
+      "to": "db",
+      "y": 454,
+      "label": "settle, audit",
+      "variant": "default"
+    },
+    {
+      "from": "refund",
+      "to": "ledger",
+      "y": 496,
+      "label": "postRefund",
+      "variant": "emphasis"
+    },
+    {
+      "from": "ledger",
+      "to": "db",
+      "y": 538,
+      "label": "refund entry",
+      "variant": "emphasis"
+    },
+    {
+      "from": "refund",
+      "to": "db",
+      "y": 580,
+      "label": "refused: ledger_state failed",
+      "variant": "dashed"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "refund",
+      "from": 154,
+      "to": 590,
+      "type": "backend"
+    },
+    {
+      "participant": "db",
+      "from": 196,
+      "to": 590,
+      "type": "database"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Cap and rights first",
+      "items": [
+        "Both rights are checked, the request is locked, and the refund may not exceed what was paid."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Doubt is kept",
+      "items": [
+        "A call that may have reached the provider is stored as unknown, not failed. Reconcile settles it."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "A ledger refusal is repaired later",
+      "items": [
+        "The refund stands, ledger_state is failed, and reconcile posts it again."
+      ]
+    }
+  ]
+}

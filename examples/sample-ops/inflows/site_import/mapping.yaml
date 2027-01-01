@@ -1,0 +1,7 @@
+mapping:
+  - column: address
+    source: $.address
+  - column: name
+    source: $.name
+  - column: region
+    source: $.region

@@ -1,0 +1,7 @@
+key: name
+rows:
+  - name: Tara Fieldworker
+    email: tara@example.test
+    member: { $user: technician }
+    phone: "+919000000026"
+    region: north

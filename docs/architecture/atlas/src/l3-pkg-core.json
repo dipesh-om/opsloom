@@ -1,0 +1,538 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "L3 Package: @wb/core",
+    "subtitle": "Shared auth, platform client, query and realtime plumbing used by the builder, ops and admin apps",
+    "output": "l3-pkg-core.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    }
+  },
+  "components": [
+    {
+      "id": "entry",
+      "type": "backend",
+      "label": "Package entry",
+      "sublabel": "src/index.ts and subpath exports",
+      "pos": [
+        60,
+        260
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/core/src/index.ts",
+          "line": 12,
+          "end_line": 22,
+          "label": "barrel: types, errors, permissions, qk, provider"
+        },
+        {
+          "path": "packages/core/package.json",
+          "line": 6,
+          "end_line": 46,
+          "label": "subpath exports"
+        }
+      ]
+    },
+    {
+      "id": "cookies",
+      "type": "security",
+      "label": "Session cookie",
+      "sublabel": "wb.session_token names",
+      "pos": [
+        350,
+        60
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/core/src/auth/cookies.ts",
+          "line": 5,
+          "end_line": 22,
+          "label": "cookie names, hasSessionCookie"
+        }
+      ]
+    },
+    {
+      "id": "proxy",
+      "type": "security",
+      "label": "Auth proxy",
+      "sublabel": "redirect anonymous to /login",
+      "pos": [
+        350,
+        160
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/core/src/auth/proxy.ts",
+          "line": 16,
+          "end_line": 27,
+          "label": "authProxy"
+        },
+        {
+          "path": "packages/core/src/auth/proxy-logic.ts",
+          "line": 15,
+          "end_line": 27,
+          "label": "loginRedirect"
+        }
+      ]
+    },
+    {
+      "id": "authserver",
+      "type": "security",
+      "label": "Server session",
+      "sublabel": "getUser, getServerAccessToken",
+      "pos": [
+        350,
+        260
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/core/src/auth/server.ts",
+          "line": 22,
+          "end_line": 29,
+          "label": "cached per request"
+        },
+        {
+          "path": "packages/core/src/auth/session-fetch.ts",
+          "line": 11,
+          "end_line": 49,
+          "label": "GET /v1/auth/token and get-session"
+        }
+      ]
+    },
+    {
+      "id": "authbrowser",
+      "type": "security",
+      "label": "Browser token",
+      "sublabel": "getAccessToken, cached until exp",
+      "pos": [
+        350,
+        360
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/core/src/auth/access-token.ts",
+          "line": 29,
+          "end_line": 61,
+          "label": "createAccessTokenSource"
+        },
+        {
+          "path": "packages/core/src/auth/access-token.ts",
+          "line": 81,
+          "end_line": 86,
+          "label": "getAccessToken"
+        }
+      ]
+    },
+    {
+      "id": "authclient",
+      "type": "frontend",
+      "label": "Auth client and forms",
+      "sublabel": "Better Auth client, login UI",
+      "pos": [
+        350,
+        460
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/core/src/auth/auth-client.ts",
+          "line": 9,
+          "end_line": 14,
+          "label": "createAuthClient with jwt, magic link, 2FA"
+        },
+        {
+          "path": "packages/core/src/auth/actions.ts",
+          "line": 50,
+          "end_line": 134,
+          "label": "sign-in, reset, password actions"
+        },
+        {
+          "path": "packages/core/src/auth/login-form.tsx",
+          "line": 174,
+          "label": "signInWithPassword(authClient)"
+        }
+      ]
+    },
+    {
+      "id": "platform",
+      "type": "backend",
+      "label": "Platform client",
+      "sublabel": "createPlatformClient",
+      "pos": [
+        640,
+        260
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/core/src/platform/client.ts",
+          "line": 208,
+          "label": "createPlatformClient"
+        },
+        {
+          "path": "packages/core/src/platform/client.ts",
+          "line": 338,
+          "end_line": 339,
+          "label": "Bearer token on every request"
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "type": "backend",
+      "label": "Query keys",
+      "sublabel": "qk factory",
+      "pos": [
+        640,
+        380
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/core/src/query/keys.ts",
+          "line": 11,
+          "end_line": 57,
+          "label": "key arrays by resource"
+        }
+      ]
+    },
+    {
+      "id": "provider",
+      "type": "backend",
+      "label": "Query provider",
+      "sublabel": "staleTime 30 s, no retry on PT codes",
+      "pos": [
+        640,
+        480
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/core/src/query/provider.tsx",
+          "line": 17,
+          "end_line": 32,
+          "label": "makeQueryClient"
+        },
+        {
+          "path": "packages/core/src/query/provider.tsx",
+          "line": 44,
+          "end_line": 56,
+          "label": "QueryProvider"
+        }
+      ]
+    },
+    {
+      "id": "broadcast",
+      "type": "messagebus",
+      "label": "useBroadcast",
+      "sublabel": "topic subscription hook",
+      "pos": [
+        930,
+        380
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/core/src/query/broadcast.ts",
+          "line": 15,
+          "end_line": 27,
+          "label": "subscribe in an effect, ids only"
+        }
+      ]
+    },
+    {
+      "id": "realtime",
+      "type": "messagebus",
+      "label": "Realtime client",
+      "sublabel": "createRealtime, one socket per page",
+      "pos": [
+        930,
+        260
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/core/src/realtime/socket.ts",
+          "line": 91,
+          "label": "createRealtime"
+        },
+        {
+          "path": "packages/core/src/realtime/socket.ts",
+          "line": 359,
+          "end_line": 370,
+          "label": "configureRealtime, getRealtime"
+        }
+      ]
+    },
+    {
+      "id": "apps",
+      "type": "frontend",
+      "label": "builder, ops, admin",
+      "sublabel": "providers, proxy, server calls",
+      "pos": [
+        930,
+        130
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/builder/src/components/platform-provider.tsx",
+          "line": 24,
+          "end_line": 25,
+          "label": "configureRealtime, createPlatformClient"
+        },
+        {
+          "path": "apps/ops/src/components/platform-provider.tsx",
+          "line": 27,
+          "label": "same wiring in ops"
+        },
+        {
+          "path": "apps/admin/src/proxy.ts",
+          "line": 2,
+          "label": "admin uses authProxy and platformServer"
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "external",
+      "label": "Platform server",
+      "sublabel": "/v1/auth, /v1 API, /v1/realtime",
+      "pos": [
+        1220,
+        260
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/server/src/modules/realtime/realtime.gateway.ts",
+          "line": 59,
+          "label": "gateway path /v1/realtime"
+        }
+      ]
+    },
+    {
+      "id": "tq",
+      "type": "external",
+      "label": "TanStack Query",
+      "sublabel": "QueryClient",
+      "pos": [
+        930,
+        500
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/core/src/query/provider.tsx",
+          "line": 4,
+          "label": "QueryClient, QueryClientProvider"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "packages/core",
+      "wraps": [
+        "entry",
+        "cookies",
+        "proxy",
+        "authserver",
+        "authbrowser",
+        "authclient",
+        "platform",
+        "keys",
+        "provider",
+        "broadcast",
+        "realtime"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "id": "entry-keys",
+      "from": "entry",
+      "to": "keys",
+      "label": "qk"
+    },
+    {
+      "id": "entry-provider",
+      "from": "entry",
+      "to": "provider",
+      "label": "QueryProvider"
+    },
+    {
+      "id": "proxy-cookies",
+      "from": "proxy",
+      "to": "cookies",
+      "label": "hasSessionCookie",
+      "variant": "security"
+    },
+    {
+      "id": "authserver-cookies",
+      "from": "authserver",
+      "to": "cookies",
+      "label": "sessionCookieHeader",
+      "variant": "security"
+    },
+    {
+      "id": "authserver-api",
+      "from": "authserver",
+      "to": "api",
+      "label": "GET /v1/auth/token, get-session",
+      "variant": "security"
+    },
+    {
+      "id": "authbrowser-api",
+      "from": "authbrowser",
+      "to": "api",
+      "label": "GET /api/auth/token",
+      "variant": "security"
+    },
+    {
+      "id": "authclient-api",
+      "from": "authclient",
+      "to": "api",
+      "label": "auth rewrite",
+      "variant": "security"
+    },
+    {
+      "id": "apps-platform",
+      "from": "apps",
+      "to": "platform",
+      "label": "createPlatformClient",
+      "variant": "emphasis"
+    },
+    {
+      "id": "apps-realtime",
+      "from": "apps",
+      "to": "realtime",
+      "label": "configureRealtime",
+      "variant": "dashed"
+    },
+    {
+      "id": "authbrowser-platform",
+      "from": "authbrowser",
+      "to": "platform",
+      "label": "getAccessToken",
+      "variant": "security"
+    },
+    {
+      "id": "authbrowser-realtime",
+      "from": "authbrowser",
+      "to": "realtime",
+      "label": "getAccessToken",
+      "variant": "security"
+    },
+    {
+      "id": "platform-api",
+      "from": "platform",
+      "to": "api",
+      "label": "/v1 requests, Bearer",
+      "variant": "emphasis"
+    },
+    {
+      "id": "realtime-api",
+      "from": "realtime",
+      "to": "api",
+      "label": "socket.io",
+      "variant": "dashed"
+    },
+    {
+      "id": "broadcast-realtime",
+      "from": "broadcast",
+      "to": "realtime",
+      "label": "getRealtime().subscribe",
+      "variant": "dashed"
+    },
+    {
+      "id": "provider-tq",
+      "from": "provider",
+      "to": "tq",
+      "label": "makeQueryClient"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Auth",
+      "items": [
+        "Anonymous requests are redirected by the cookie's presence only; JwtGuard on the server and getUser() on pages stay authoritative",
+        "Server code asks the platform for the user and a bearer token with the incoming session cookie, once per request; the browser keeps one token until 60 s before it expires",
+        "The builder, ops and admin apps rewrite /api/auth to the platform's /v1/auth, so the session cookie stays first-party"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Realtime and query",
+      "items": [
+        "The socket is created on the first subscribe; subscribers to the same topic share one subscription and a resubscribe after a drop triggers each onResync",
+        "Events carry ids only: handlers refetch through the platform client and never write payloads into the cache",
+        "makeQueryClient does not retry codes starting PT or PGRST"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "shell/, table-grid/, record/, runs/, rules/ and reports/ (UI building blocks in the same package) are outside this diagram",
+        "Security settings and sessions panels in auth/ are not drawn"
+      ]
+    }
+  ]
+}

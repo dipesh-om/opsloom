@@ -1,0 +1,19 @@
+grants:
+  - actions:
+      - create
+      - view
+    role: driver
+    scopes:
+      view:
+        ==:
+          - var: created_by
+          - var: actor.id
+  - actions:
+      - assign
+      - edit
+      - view
+    role: hub_manager
+columns:
+  - column: driver_phone
+    level: masked
+    role: driver

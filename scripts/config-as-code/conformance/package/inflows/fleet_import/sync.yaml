@@ -1,0 +1,16 @@
+key: fleet_import
+name: Fleet import
+table: vehicles
+stream: fleet
+params: {}
+filters: null
+trigger: schedule
+scheduleCron: 0 2 * * *
+upsertKey: reg_no
+mode: incremental
+cursorField: updated_at
+onDelete: keep
+enabled: true
+asOf: null
+requireApproval: false
+webhookSignature: null

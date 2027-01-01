@@ -1,0 +1,26 @@
+name: workflow-rename
+kind: workflow
+change: rename
+description: service_flow becomes maintenance_flow
+edits:
+  - op: move_file
+    file: workflows/service_flow/workflow.yaml
+    to: workflows/maintenance_flow/workflow.yaml
+  - op: move_file
+    file: workflows/service_flow/transitions/finish.yaml
+    to: workflows/maintenance_flow/transitions/finish.yaml
+  - op: set
+    file: workflows/maintenance_flow/workflow.yaml
+    path: workflow.key
+    value: maintenance_flow
+  - op: journal
+    entry:
+      kind: workflow
+      from: service_flow
+      to: maintenance_flow
+expect:
+  - op: rename
+    kind: workflow
+    key: maintenance_flow
+    fromKey: service_flow
+    verdict: safe

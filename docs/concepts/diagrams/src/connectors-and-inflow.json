@@ -1,0 +1,442 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "How outside data reaches a table, and how a connector call goes out",
+    "output": "connectors-and-inflow.html",
+    "viewBox": [
+      1080,
+      640
+    ],
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    },
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Configure"
+    },
+    {
+      "label": "Start"
+    },
+    {
+      "label": "Fetch"
+    },
+    {
+      "label": "Map"
+    },
+    {
+      "label": "Write"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "sync",
+      "type": "security",
+      "label": "Sync definition",
+      "sublabel": "checked on save",
+      "stage": 0,
+      "row": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/syncs/syncs.service.ts",
+          "line": 110,
+          "end_line": 131,
+          "label": "validateSyncShape: trigger, mode, delete policy"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/syncs/syncs.service.ts",
+          "line": 477,
+          "end_line": 545,
+          "label": "validate: connection, key, transforms, types"
+        }
+      ]
+    },
+    {
+      "id": "trig",
+      "type": "backend",
+      "label": "Run starts",
+      "sublabel": "one active run",
+      "stage": 1,
+      "row": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/runs.service.ts",
+          "line": 137,
+          "end_line": 207,
+          "label": "startRun: sync_running, quota, page 0 message"
+        },
+        {
+          "path": "db/migrations/0001_init.sql",
+          "line": 8106,
+          "end_line": 8154,
+          "label": "enqueue_due_syncs: scheduled runs"
+        }
+      ]
+    },
+    {
+      "id": "src",
+      "type": "cloud",
+      "label": "Source",
+      "sublabel": "REST, sheet",
+      "stage": 2,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/registry/manifests.ts",
+          "line": 21,
+          "end_line": 25,
+          "label": "rest manifest"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/registry/manifests.ts",
+          "line": 82,
+          "end_line": 107,
+          "label": "google_sheets manifest"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/page.worker.ts",
+          "line": 243,
+          "end_line": 251,
+          "label": "fetchPage by the stored cursor"
+        }
+      ],
+      "height": 58,
+      "width": 112
+    },
+    {
+      "id": "page",
+      "type": "backend",
+      "label": "Page worker",
+      "sublabel": "fetch, map, write",
+      "stage": 2,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/page.worker.ts",
+          "line": 121,
+          "end_line": 223,
+          "label": "prepare: lock, capacity, token, cursor"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/page.worker.ts",
+          "line": 229,
+          "end_line": 281,
+          "label": "fetch with no transaction open, then map"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/page.worker.ts",
+          "line": 349,
+          "end_line": 369,
+          "label": "enqueue next page or finish"
+        }
+      ],
+      "height": 58,
+      "width": 112
+    },
+    {
+      "id": "map",
+      "type": "backend",
+      "label": "Filter and map",
+      "sublabel": "per record, links",
+      "stage": 3,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/mapping/mapping.ts",
+          "line": 183,
+          "end_line": 232,
+          "label": "mapRecord: filter, transform, validate"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/mapping/mapping.ts",
+          "line": 112,
+          "end_line": 125,
+          "label": "passesFilter: only a plain false skips"
+        }
+      ],
+      "height": 58,
+      "width": 112
+    },
+    {
+      "id": "upsert",
+      "type": "backend",
+      "label": "Upserter",
+      "sublabel": "insert, update, same",
+      "stage": 4,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/upserter.ts",
+          "line": 123,
+          "end_line": 259,
+          "label": "upsertBatch: key lookup, hash, savepoints"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/upserter.ts",
+          "line": 225,
+          "end_line": 227,
+          "label": "RowWriter.write with origin inflow"
+        }
+      ],
+      "height": 58,
+      "width": 112
+    },
+    {
+      "id": "rows",
+      "type": "database",
+      "label": "Table rows",
+      "sublabel": "same rules as the grid",
+      "stage": 4,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/upserter.ts",
+          "line": 227,
+          "label": "writer.write(..., 'inflow', ...)"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/page.worker.ts",
+          "line": 347,
+          "label": "one rows.upserted event per page"
+        }
+      ]
+    },
+    {
+      "id": "runrec",
+      "type": "database",
+      "label": "Run record",
+      "sublabel": "page ledger, counts",
+      "stage": 4,
+      "row": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/inflow/runtime/page.worker.ts",
+          "line": 331,
+          "end_line": 346,
+          "label": "errors, counters, cursor_after, page committed"
+        },
+        {
+          "path": "apps/server/src/modules/inflow/runtime/finish.worker.ts",
+          "line": 63,
+          "end_line": 114,
+          "label": "finish: status, cursor, delete policy"
+        }
+      ]
+    },
+    {
+      "id": "caller",
+      "type": "frontend",
+      "label": "Form or workflow",
+      "sublabel": "names an operation",
+      "stage": 0,
+      "row": 3,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/forms/form-server-checks.ts",
+          "line": 609,
+          "label": "option list call, read-only"
+        },
+        {
+          "path": "apps/server/src/modules/engine/pipeline/stages/pre-calls.stage.ts",
+          "line": 123,
+          "end_line": 130,
+          "label": "pre-call, read-only"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/execute.controller.ts",
+          "line": 32,
+          "end_line": 54,
+          "label": "POST /v1/integrations/execute"
+        }
+      ]
+    },
+    {
+      "id": "opdef",
+      "type": "database",
+      "label": "Operation",
+      "sublabel": "connector.operation",
+      "stage": 1,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/operations.service.ts",
+          "line": 64,
+          "end_line": 89,
+          "label": "toValues: path, inputs, headers checked"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/operations.service.ts",
+          "line": 113,
+          "end_line": 129,
+          "label": "create: manage_integrations, audit"
+        }
+      ]
+    },
+    {
+      "id": "call",
+      "type": "backend",
+      "label": "Outbound call",
+      "sublabel": "checks, then sends",
+      "stage": 1,
+      "row": 3,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/integrations.service.ts",
+          "line": 186,
+          "end_line": 212,
+          "label": "execute: prepare, perform, record"
+        },
+        {
+          "path": "apps/server/src/modules/integrations/integrations.service.ts",
+          "line": 247,
+          "end_line": 262,
+          "label": "operation lookup, connector enabled check"
+        }
+      ]
+    },
+    {
+      "id": "ext",
+      "type": "cloud",
+      "label": "Provider API",
+      "sublabel": "guarded transport",
+      "stage": 2,
+      "row": 3,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/integrations.service.ts",
+          "line": 409,
+          "end_line": 431,
+          "label": "performCall: guarded HTTP exchange"
+        }
+      ]
+    },
+    {
+      "id": "calllog",
+      "type": "database",
+      "label": "Call record",
+      "sublabel": "scrubbed",
+      "stage": 3,
+      "row": 3,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/integrations/integrations.service.ts",
+          "line": 523,
+          "end_line": 535,
+          "label": "writeLedger: record call, breaker"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "f1",
+      "from": "sync",
+      "to": "trig",
+      "label": "enabled sync",
+      "variant": "security"
+    },
+    {
+      "id": "f2",
+      "from": "trig",
+      "to": "page",
+      "label": "page 0 message",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f3",
+      "from": "src",
+      "to": "page",
+      "label": "one page, by cursor",
+      "variant": "emphasis",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "f4",
+      "from": "page",
+      "to": "map",
+      "label": "records",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f5",
+      "from": "map",
+      "to": "upsert",
+      "label": "mapped rows",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f6",
+      "from": "upsert",
+      "to": "rows",
+      "label": "write per row",
+      "variant": "emphasis",
+      "labelAt": [
+        960,
+        322
+      ]
+    },
+    {
+      "id": "f7",
+      "from": "upsert",
+      "to": "runrec",
+      "label": "counts",
+      "variant": "dashed"
+    },
+    {
+      "id": "f8",
+      "from": "caller",
+      "to": "call",
+      "label": "operation, inputs",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f9",
+      "from": "opdef",
+      "to": "call",
+      "label": "request template",
+      "variant": "security",
+      "labelAt": [
+        315,
+        429
+      ]
+    },
+    {
+      "id": "f10",
+      "from": "call",
+      "to": "ext",
+      "label": "HTTP",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f11",
+      "from": "ext",
+      "to": "calllog",
+      "label": "outcome",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Two directions",
+      "items": [
+        "Top: a sync pulls a page at a time into a table",
+        "Bottom: an operation sends one call out to a provider"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Not drawn",
+      "items": [
+        "CSV uploads and inbound webhooks push records; they skip the fetch step",
+        "The next page, the finish step and the delete policy"
+      ]
+    }
+  ]
+}

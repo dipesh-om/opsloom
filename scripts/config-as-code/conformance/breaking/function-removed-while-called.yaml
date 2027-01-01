@@ -1,0 +1,15 @@
+name: function-removed-while-called
+code: unresolved_ref
+description: the odo_check function is removed while a transition check still calls it
+seed: {}
+patch:
+  - op: delete_file
+    file: functions/odo_check/function.yaml
+  - op: delete_file
+    file: functions/odo_check/index.js
+  - op: delete_file
+    file: functions/odo_check/tests.yaml
+expect:
+  verdict: blocks
+  code: unresolved_ref
+  unchanged: true

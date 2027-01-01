@@ -1,0 +1,24 @@
+name: operation-rename
+kind: operation
+change: rename
+description: maps.geocode becomes maps.lookup
+edits:
+  - op: move_file
+    file: connectors/maps/operations/geocode.yaml
+    to: connectors/maps/operations/lookup.yaml
+  - op: set
+    file: connectors/maps/operations/lookup.yaml
+    path: key
+    value: lookup
+  - op: journal
+    entry:
+      kind: operation
+      from: maps.geocode
+      to: maps.lookup
+expect:
+  - op: change
+    kind: connector
+    key: maps
+    fields:
+      - renames.operation.geocode
+    verdict: safe

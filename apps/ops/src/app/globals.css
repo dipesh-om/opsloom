@@ -1,0 +1,24 @@
+@import "tailwindcss";
+@import "@wb/ui/styles/globals.css";
+
+/* Tailwind only scans this app by default; the shared packages ship classes too. */
+@source "../../../../packages/ui/src";
+@source "../../../../packages/core/src";
+@source "../../../../packages/forms/src";
+
+/* Height of the phone bottom tab bar (shell/phone-bottom-bar.tsx), the one place it is defined. */
+:root {
+  --phone-bar-h: 3.5rem;
+}
+
+/* The record page's action bar (record/record-action-bar.tsx) publishes its own height while it is on screen; toasts sit above it (md to lg, where it is the bottom-most bar). */
+:root {
+  --toast-bottom-inset: var(--record-action-bar-h, 0px);
+}
+
+/* While the phone bar is on screen (below md, inside a workspace) the shared Toaster sits above it, and above the action bar that stands on it. */
+@media (width < 48rem) {
+  :root:has([data-phone-bottom-bar]) {
+    --toast-bottom-inset: calc(var(--phone-bar-h) + 1px + env(safe-area-inset-bottom) + var(--record-action-bar-h, 0px));
+  }
+}

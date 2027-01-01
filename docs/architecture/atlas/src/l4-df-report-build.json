@@ -1,0 +1,463 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "L4 Dataflow: Report build",
+    "subtitle": "A report definition becomes one SELECT, a materialized view built beside the live one, then a swap and a read through a wrapper view",
+    "output": "l4-df-report-build.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    },
+    "viewBox": [
+      1080,
+      690
+    ]
+  },
+  "stages": [
+    {
+      "label": "Inputs"
+    },
+    {
+      "label": "Queue + compile"
+    },
+    {
+      "label": "Build job"
+    },
+    {
+      "label": "Stored"
+    },
+    {
+      "label": "Read"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "req",
+      "type": "backend",
+      "label": "Build request",
+      "sublabel": "build or requeue",
+      "stage": 0,
+      "row": 0,
+      "tag": "202 refreshId",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/reports.service.ts",
+          "line": 326,
+          "end_line": 364,
+          "label": "build: refresh row + enqueue"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-rebuild.ts",
+          "line": 27,
+          "end_line": 58,
+          "label": "queueBuild"
+        }
+      ]
+    },
+    {
+      "id": "draft",
+      "type": "database",
+      "label": "Stored draft",
+      "sublabel": "reports.definition",
+      "stage": 0,
+      "row": 1,
+      "tag": "public.reports",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/definition.ts",
+          "line": 51,
+          "end_line": 55,
+          "label": "id form stored in reports.definition"
+        },
+        {
+          "path": "apps/server/src/modules/reports/definition.ts",
+          "line": 259,
+          "end_line": 270,
+          "label": "resolveDefinition result"
+        },
+        {
+          "path": "apps/server/src/modules/reports/build.consumer.ts",
+          "line": 74,
+          "end_line": 82,
+          "label": "prepare reads and locks the row"
+        }
+      ]
+    },
+    {
+      "id": "meta",
+      "type": "database",
+      "label": "Table metadata",
+      "sublabel": "tables and columns",
+      "stage": 0,
+      "row": 2,
+      "tag": "TableCatalog.load",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/report-builder.ts",
+          "line": 93,
+          "end_line": 112,
+          "label": "compile loads a TableMeta per table"
+        }
+      ]
+    },
+    {
+      "id": "queue",
+      "type": "messagebus",
+      "label": "build_report job",
+      "sublabel": "enqueued in the tx",
+      "stage": 1,
+      "row": 0,
+      "tag": "key build_report:id",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/build.consumer.ts",
+          "line": 64,
+          "end_line": 64,
+          "label": "QueueConsumer kind build_report"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-rebuild.ts",
+          "line": 53,
+          "end_line": 57,
+          "label": "enqueue, key build_report:<refreshId>"
+        }
+      ]
+    },
+    {
+      "id": "comp",
+      "type": "backend",
+      "label": "Report compiler",
+      "sublabel": "definition to SELECT",
+      "stage": 2,
+      "row": 2,
+      "tag": "allow-listed",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/compiler/report-compiler.ts",
+          "line": 423,
+          "end_line": 431,
+          "label": "compile entry checks"
+        },
+        {
+          "path": "apps/server/src/modules/reports/compiler/report-compiler.ts",
+          "line": 468,
+          "end_line": 481,
+          "label": "allow-list, single statement, result"
+        },
+        {
+          "path": "apps/server/src/modules/reports/compiler/state-time.ts",
+          "line": 14,
+          "end_line": 15,
+          "label": "time-in-state reads three public tables"
+        }
+      ]
+    },
+    {
+      "id": "job",
+      "type": "backend",
+      "label": "Build consumer",
+      "sublabel": "prepare, build, end",
+      "stage": 2,
+      "row": 1,
+      "tag": "three-phase",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/build.consumer.ts",
+          "line": 74,
+          "end_line": 103,
+          "label": "prepare: lock rows, load definition, compile"
+        },
+        {
+          "path": "apps/server/src/modules/reports/build.consumer.ts",
+          "line": 104,
+          "end_line": 128,
+          "label": "perform, then finish"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-builder.ts",
+          "line": 93,
+          "end_line": 112,
+          "label": "compile: TableMeta, access, compiler"
+        }
+      ]
+    },
+    {
+      "id": "mv",
+      "type": "database",
+      "label": "Matview + view",
+      "sublabel": "r_<key>, r_<key>__v",
+      "stage": 3,
+      "row": 1,
+      "tag": "data schema",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/report-sql.ts",
+          "line": 84,
+          "end_line": 92,
+          "label": "createBuildSql: __n WITH NO DATA"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-builder.ts",
+          "line": 166,
+          "end_line": 172,
+          "label": "refresh + analyze + count, workspace lock"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-sql.ts",
+          "line": 94,
+          "end_line": 116,
+          "label": "swapSql: rename, view, grants"
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "type": "database",
+      "label": "Live state",
+      "sublabel": "refresh and status",
+      "stage": 3,
+      "row": 0,
+      "tag": "live_hash",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/report-builder.ts",
+          "line": 316,
+          "end_line": 336,
+          "label": "swap writes ready and succeeded"
+        },
+        {
+          "path": "apps/server/src/modules/reports/build.consumer.ts",
+          "line": 38,
+          "end_line": 52,
+          "label": "recordRefreshFailure"
+        },
+        {
+          "path": "apps/server/src/modules/reports/definition.ts",
+          "line": 363,
+          "end_line": 371,
+          "label": "definitionHash becomes live_hash"
+        }
+      ]
+    },
+    {
+      "id": "caller",
+      "type": "external",
+      "label": "API caller",
+      "sublabel": "rows page or CSV",
+      "stage": 4,
+      "row": 0
+    },
+    {
+      "id": "reader",
+      "type": "backend",
+      "label": "Report reader",
+      "sublabel": "rows, rollup, export",
+      "stage": 4,
+      "row": 1,
+      "tag": "view only",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/report-reader.ts",
+          "line": 409,
+          "end_line": 434,
+          "label": "authorize, plan, view name"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-reader.ts",
+          "line": 478,
+          "end_line": 494,
+          "label": "readFresh: replica, then primary"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-reader.ts",
+          "line": 501,
+          "end_line": 541,
+          "label": "rows page and meta"
+        }
+      ]
+    },
+    {
+      "id": "rollup",
+      "type": "backend",
+      "label": "Rollup SQL",
+      "sublabel": "group-by over rows",
+      "stage": 4,
+      "row": 2,
+      "tag": "no distinct",
+      "sources": [
+        {
+          "path": "apps/server/src/modules/reports/report-rollup.ts",
+          "line": 18,
+          "end_line": 41,
+          "label": "rollupExpr per measure"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-rollup.ts",
+          "line": 47,
+          "end_line": 51,
+          "label": "rollupParts select and group"
+        },
+        {
+          "path": "apps/server/src/modules/reports/report-reader.ts",
+          "line": 322,
+          "end_line": 327,
+          "label": "pageFrom wraps the view"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "from": "req",
+      "to": "queue",
+      "label": "enqueue job",
+      "classification": "two ids",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "queue",
+      "to": "job",
+      "label": "message",
+      "classification": "1 per workspace",
+      "variant": "emphasis",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "job",
+      "to": "mv",
+      "label": "build + swap",
+      "classification": "ReportPool + DDL",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelDy": 30
+    },
+    {
+      "from": "job",
+      "to": "live",
+      "label": "ready or failed",
+      "classification": "swap or finish",
+      "variant": "default",
+      "route": "vertical-channel",
+      "labelAt": [
+        630,
+        205
+      ]
+    },
+    {
+      "from": "mv",
+      "to": "reader",
+      "label": "view rows",
+      "classification": "is_member",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelDy": 30
+    },
+    {
+      "from": "live",
+      "to": "reader",
+      "label": "live_hash",
+      "classification": "freshness check",
+      "variant": "default",
+      "route": "vertical-channel",
+      "labelAt": [
+        845,
+        215
+      ]
+    },
+    {
+      "from": "rollup",
+      "to": "reader",
+      "label": "group-by SQL",
+      "classification": "exact numeric",
+      "variant": "dashed",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "reader",
+      "to": "caller",
+      "label": "page or CSV",
+      "classification": "k_min, export audited",
+      "variant": "emphasis",
+      "route": "vertical-channel",
+      "labelAt": [
+        975,
+        215
+      ]
+    },
+    {
+      "from": "draft",
+      "to": "job",
+      "label": "definition",
+      "classification": "read in prepare",
+      "variant": "default",
+      "route": "straight",
+      "labelDy": -30
+    },
+    {
+      "from": "meta",
+      "to": "job",
+      "label": "TableMeta",
+      "classification": "per table",
+      "variant": "default"
+    },
+    {
+      "from": "job",
+      "to": "comp",
+      "label": "compile",
+      "classification": "definition + meta",
+      "variant": "default",
+      "route": "straight",
+      "labelAt": [
+        420,
+        328
+      ]
+    },
+    {
+      "from": "comp",
+      "to": "job",
+      "label": "SELECT",
+      "classification": "one statement",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelAt": [
+        640,
+        328
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Build order",
+      "items": [
+        "The planner row estimate is checked first on the 2-connection ReportPool; over the limit fails the build with report_too_large.",
+        "The next matview r_<key>__n is created WITH NO DATA through withDdl, then populated and analyzed on the ReportPool under the workspace advisory lock.",
+        "A held workspace lock returns busy: the build matview is dropped, the refresh goes back to queued and the job retries in 30 s."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Swap",
+      "items": [
+        "One withDdl transaction locks the reports row, checks the report is not deleted and the refresh is still active, then drops the old objects and renames the new matview into place.",
+        "The wrapper view r_<key>__v selects from the matview r_<key> where private.is_member(workspace) holds; wb_app can select only the wrapper.",
+        "The same transaction writes live_definition, live_hash, status ready and the next scheduled run (a schedule set during the build is kept), marks the refresh succeeded and adds a report.build DDL audit entry."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Failure and read safety",
+      "items": [
+        "A definition that no longer compiles, or a build that fails, marks the refresh failed; a report with live data keeps serving it.",
+        "A read goes through the wrapper view only; a page read on a replica is accepted only if reports.live_hash and last_refresh_at still match, else it is retried on the primary.",
+        "k_min readers see measures blanked below the floor and are refused regrouping, filters and partial drill-down."
+      ]
+    }
+  ]
+}

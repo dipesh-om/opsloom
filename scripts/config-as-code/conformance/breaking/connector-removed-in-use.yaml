@@ -1,0 +1,16 @@
+name: connector-removed-in-use
+code: connector_in_use
+description: the maps connector is removed while a published service_flow version still calls maps.geocode
+seed:
+  published:
+    - workflow: service_flow
+      preCall: maps.geocode
+patch:
+  - op: delete_file
+    file: connectors/maps/connector.yaml
+  - op: delete_file
+    file: connectors/maps/operations/geocode.yaml
+expect:
+  verdict: blocks
+  code: connector_in_use
+  unchanged: true

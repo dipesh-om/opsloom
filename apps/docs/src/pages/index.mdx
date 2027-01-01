@@ -1,0 +1,73 @@
+---
+title: Overview
+description: What Opsloom is, how data moves through it, and one work order followed end to end.
+---
+
+# Opsloom
+
+Opsloom is a visual **workflow builder** and an **ops panel** for the people who work the records. Designers build
+state machines, forms, rules and API connectors in the builder. Operators create records, take actions, comment and attach
+files in the ops panel. Every read and write goes through one platform service that owns the business logic and talks to
+plain Postgres, so each action is one atomic transaction.
+
+This site is built from the repository's `docs/` folder and works fully offline: Mermaid diagrams and search are bundled,
+and no page loads a font, script or analytics from another host.
+
+## How data flows
+
+```mermaid
+flowchart LR
+  B["Builder<br/>designers"] -->|"/v1 API"| S["Platform service"]
+  O["Ops panel<br/>operators"] -->|"/v1 API"| S
+  C["wb CLI<br/>config as code"] -->|"plan, apply"| S
+  S -->|"one transaction per action"| P[("Postgres")]
+  S -->|"job queues"| R[("Redis")]
+  R --> W["Workers<br/>reports, syncs, schedules"]
+  W --> P
+  X["External APIs"] -->|"connectors, inflow"| S
+```
+
+The builder and the ops panel never touch the database. The platform service checks who the caller is, which workspace
+the request belongs to and what the caller may see, then runs the change in a single transaction. Background work (reports,
+connector syncs, schedules) runs in workers fed by the queue.
+
+## One work order, end to end
+
+The Sample Ops workspace (fictional data, `examples/sample-ops`) models a field-service company. Follow one work order:
+
+```mermaid
+stateDiagram-v2
+  [*] --> Open
+  Open --> Assigned: assign a technician
+  Assigned --> InProgress: start work
+  InProgress --> Done: complete
+  Done --> Invoiced: invoice
+  Invoiced --> [*]
+```
+
+1. A designer defines the **work orders** table and the **Work order** workflow in the builder; both become files in the
+   workspace, so they can be planned and applied with the `wb` CLI. The rendered result is the
+   [Work order workflow](/generated/demo-workspace/workflows/work_order) in the demo workspace pages.
+2. An operator creates a work order in the ops panel. The ops panel calls
+   [`POST /v1/tables/:id/rows`](/generated/architecture/flows/routes/rows/post-v1-tables-id-rows), and the row is written to a
+   real Postgres table, inside the workspace's boundary. The flow page shows each layer the request passes through, with
+   the file and line of every step.
+3. Each action the operator takes is a **transition**. The ops panel first asks which transitions are open
+   ([`GET /v1/runs/:runId/available-transitions`](/generated/architecture/flows/routes/transitions/get-v1-runs-runid-available-transitions)),
+   then runs one with [`POST /v1/runs/:runId/transitions/:key`](/generated/architecture/flows/routes/transitions/post-v1-runs-runid-transitions-key):
+   the service checks access, runs the rules and effects, and writes the new state, the audit entry and any follow-up jobs
+   in one transaction.
+4. When the order reaches **Invoiced**, the final state, the workflow run ends and the record stays in the table for reports.
+
+Each flow page ends at the tables it touches, which link to the [data model](/generated/data-model). Pages that follow the
+money show a "Money path" block. The [architecture overview](/generated/architecture) explains the four zoom levels.
+
+## Where to go next
+
+- [Concepts](/docs/concepts): the core ideas, one page each (workspaces, tables, access, workflows, forms, rules, reports).
+- [Getting started](/docs/getting-started): install the platform and build a first workspace and workflow.
+- [Guides](/docs/guides): how-tos, starting with running the stack locally.
+- [Operations](/docs/operations): backups, tuning, health checks and runbooks.
+- [Testing](/docs/testing): the test layers and the generated test catalogue.
+- [Features](/docs/reference/features): the reference for each feature.
+- [Architecture](/docs/architecture): how the platform fits together, with decisions and design notes.

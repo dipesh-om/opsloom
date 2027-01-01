@@ -1,0 +1,26 @@
+name: rule-rename
+kind: rule
+change: rename
+description: service_band becomes service_state
+edits:
+  - op: move_file
+    file: rules/service_band/rule.yaml
+    to: rules/service_state/rule.yaml
+  - op: move_file
+    file: rules/service_band/tests.yaml
+    to: rules/service_state/tests.yaml
+  - op: set
+    file: rules/service_state/rule.yaml
+    path: key
+    value: service_state
+  - op: journal
+    entry:
+      kind: rule
+      from: service_band
+      to: service_state
+expect:
+  - op: rename
+    kind: rule
+    key: service_state
+    fromKey: service_band
+    verdict: safe

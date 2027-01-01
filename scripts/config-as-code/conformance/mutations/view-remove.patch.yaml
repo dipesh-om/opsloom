@@ -1,0 +1,12 @@
+name: view-remove
+kind: view
+change: remove
+description: The all-handovers view is removed
+edits:
+  - op: delete_file
+    file: tables/car_handovers/views/all.yaml
+expect:
+  - op: remove
+    kind: view
+    key: car_handovers.all
+    verdict: safe

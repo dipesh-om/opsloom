@@ -1,0 +1,13 @@
+tests:
+  - expect: ok
+    input:
+      km: 100
+    name: fine
+  - expect: overdue
+    input:
+      km: 12000
+    name: overdue
+  - expect: soon
+    input:
+      km: 9000
+    name: soon

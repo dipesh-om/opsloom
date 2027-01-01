@@ -1,0 +1,25 @@
+name: view-add
+kind: view
+change: add
+description: A second shared view on vehicles
+edits:
+  - op: create_file
+    file: tables/vehicles/views/all.yaml
+    value:
+      key: all
+      name: All vehicles
+      isDefault: false
+      filters: []
+      sorts:
+        - column: reg_no
+          dir: asc
+      search: null
+      groupBy: null
+      columns:
+        - key: reg_no
+          position: 1
+expect:
+  - op: add
+    kind: view
+    key: vehicles.all
+    verdict: safe

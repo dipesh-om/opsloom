@@ -1,0 +1,26 @@
+key: fuel_mix
+name: Fuel mix
+definition:
+  dimensions:
+    - key: fuel
+      label: Fuel
+      ref: fuel
+  filters: []
+  joins: []
+  measures:
+    - fn: count
+      key: cars
+      label: Cars
+  source:
+    kind: table
+    table: vehicles
+  version: 1
+schedule: null
+refreshOnChange: true
+debounceSeconds: 300
+access:
+  grants:
+    - actions:
+        - view
+      role: hub_manager
+  overrides: []

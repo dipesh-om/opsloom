@@ -1,0 +1,301 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "From a designer's request to a real Postgres table",
+    "output": "tables-and-columns.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dipesh-om/opsloom",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "973b6f0bcc43f7d1fd6f6056d5363a9540048ad9"
+    },
+    "viewBox": [
+      1080,
+      520
+    ]
+  },
+  "stages": [
+    {
+      "label": "Request"
+    },
+    {
+      "label": "Check"
+    },
+    {
+      "label": "Record"
+    },
+    {
+      "label": "Build SQL"
+    },
+    {
+      "label": "Store"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "designer",
+      "type": "frontend",
+      "label": "Designer",
+      "sublabel": "table or column",
+      "stage": 0,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/tables.controller.ts",
+          "line": 23,
+          "end_line": 30,
+          "label": "POST modules/:id/tables"
+        },
+        {
+          "path": "apps/server/src/modules/tables/columns.controller.ts",
+          "line": 59,
+          "end_line": 70,
+          "label": "POST tables/:id/columns"
+        }
+      ]
+    },
+    {
+      "id": "shape",
+      "type": "security",
+      "label": "Shape and key rules",
+      "sublabel": "types, key pattern",
+      "stage": 1,
+      "row": 0,
+      "sources": [
+        {
+          "path": "packages/types/src/columns.ts",
+          "line": 10,
+          "end_line": 26,
+          "label": "25 column types, key pattern"
+        },
+        {
+          "path": "packages/types/src/columns.ts",
+          "line": 121,
+          "end_line": 135,
+          "label": "AddColumnRequestSchema"
+        },
+        {
+          "path": "apps/server/src/modules/tables/tables.service.ts",
+          "line": 256,
+          "end_line": 268,
+          "label": "checkAddColumn"
+        }
+      ]
+    },
+    {
+      "id": "perm",
+      "type": "security",
+      "label": "Permission",
+      "sublabel": "manage_tables",
+      "stage": 1,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/tables.service.ts",
+          "line": 573,
+          "end_line": 582,
+          "label": "createTable checks it"
+        },
+        {
+          "path": "apps/server/src/modules/tables/tables.service.ts",
+          "line": 1026,
+          "end_line": 1034,
+          "label": "addColumn checks it"
+        }
+      ]
+    },
+    {
+      "id": "meta",
+      "type": "database",
+      "label": "Design records",
+      "sublabel": "table, column rows",
+      "stage": 2,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/tables.service.ts",
+          "line": 592,
+          "end_line": 630,
+          "label": "table row and 5 system columns"
+        },
+        {
+          "path": "apps/server/src/modules/tables/tables.service.ts",
+          "line": 1144,
+          "end_line": 1157,
+          "label": "column row"
+        }
+      ]
+    },
+    {
+      "id": "builder",
+      "type": "backend",
+      "label": "DDL builder",
+      "sublabel": "writes SQL text",
+      "stage": 3,
+      "row": 0,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/ddl/ddl-builder.ts",
+          "line": 75,
+          "end_line": 83,
+          "label": "createTableSql"
+        },
+        {
+          "path": "apps/server/src/modules/tables/ddl/ddl-builder.ts",
+          "line": 137,
+          "end_line": 161,
+          "label": "addColumnSql"
+        }
+      ]
+    },
+    {
+      "id": "exec",
+      "type": "backend",
+      "label": "DDL executor",
+      "sublabel": "runs as wb_ddl",
+      "stage": 3,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/ddl/ddl-executor.ts",
+          "line": 63,
+          "end_line": 67,
+          "label": "run: asserts wb_ddl first"
+        },
+        {
+          "path": "apps/server/src/db/ddl-pool.ts",
+          "line": 95,
+          "end_line": 104,
+          "label": "session set to wb_ddl"
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "type": "database",
+      "label": "Generated table",
+      "sublabel": "in data_<key>",
+      "stage": 4,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/tables.service.ts",
+          "line": 634,
+          "label": "create table statements run"
+        },
+        {
+          "path": "apps/server/src/modules/tables/tables.service.ts",
+          "line": 1172,
+          "end_line": 1178,
+          "label": "alter table add column runs"
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "type": "database",
+      "label": "Audit",
+      "sublabel": "+ version on add",
+      "stage": 4,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/server/src/modules/tables/tables.service.ts",
+          "line": 1180,
+          "end_line": 1182,
+          "label": "bump and audit on add column"
+        },
+        {
+          "path": "apps/server/src/modules/tables/ddl/schema-version.ts",
+          "line": 17,
+          "end_line": 27,
+          "label": "bumpSchemaVersion"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "f1",
+      "from": "designer",
+      "to": "shape",
+      "label": "request body",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f2",
+      "from": "designer",
+      "to": "perm",
+      "label": "who asks",
+      "variant": "security"
+    },
+    {
+      "id": "f3",
+      "from": "shape",
+      "to": "meta",
+      "label": "valid key and type",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f4",
+      "from": "perm",
+      "to": "meta",
+      "label": "allowed",
+      "variant": "security"
+    },
+    {
+      "id": "f5",
+      "from": "meta",
+      "to": "builder",
+      "label": "stored definition",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f6",
+      "from": "builder",
+      "to": "exec",
+      "label": "SQL",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelDy": 25
+    },
+    {
+      "id": "f7",
+      "from": "exec",
+      "to": "table",
+      "label": "create or alter",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "f8",
+      "from": "exec",
+      "to": "audit",
+      "label": "same transaction",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Order matters",
+      "items": [
+        "The design record is written first, then the real table",
+        "The SQL text is built from stored names only, never from raw input"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Not drawn",
+      "items": [
+        "Index builds for tables with rows run as later jobs",
+        "Type changes and calculated columns follow other paths",
+        "A code_sequence column also gets a database sequence and a default from it",
+        "In a locked workspace both routes answer 403 config_locked unless a break-glass unlock is running"
+      ]
+    }
+  ]
+}

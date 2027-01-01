@@ -1,0 +1,9 @@
+key: driver_cannot_read_phone
+description: A driver never gets the phone in full
+role: driver
+table: car_handovers
+actions:
+  delete: false
+  view: true
+columns:
+  driver_phone: hidden

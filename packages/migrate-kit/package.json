@@ -1,0 +1,56 @@
+{
+  "name": "@wb/migrate-kit",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "migrate": "./bin/migrate.mjs"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./step": "./src/step.ts",
+    "./graph": "./src/graph.ts",
+    "./cli": "./src/cli.ts",
+    "./target": "./src/target.ts",
+    "./sources": "./src/sources/source.ts",
+    "./control": "./src/control.ts",
+    "./delta": "./src/delta.ts",
+    "./quarantine": "./src/quarantine.ts",
+    "./recon": "./src/recon.ts",
+    "./log": "./src/log.ts",
+    "./config": "./src/config.ts",
+    "./run": "./src/run.ts"
+  },
+  "scripts": {
+    "test:control": "node --test --test-reporter=spec src/control.test.ts",
+    "test:delta": "node --test --test-reporter=spec src/delta.test.ts",
+    "test:quarantine": "node --test --test-reporter=spec src/quarantine.test.ts",
+    "test:recon": "node --test --test-reporter=spec src/recon.test.ts",
+    "test:run": "node --test --test-reporter=spec src/run.test.ts",
+    "test:alias": "node --test --test-reporter=spec src/run.alias.test.ts",
+    "test:opaque": "node --test --test-reporter=spec src/run.opaque.test.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "mkdir -p ../../.test-results && node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=../../.test-results/migrate-kit.xml 'src/**/*.test.ts'",
+    "lint": "echo 'no lint for @wb/migrate-kit'"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
+  },
+  "peerDependencies": {
+    "mysql2": "^3.24.6",
+    "pg": "^8.23.1"
+  },
+  "peerDependenciesMeta": {
+    "mysql2": {
+      "optional": true
+    },
+    "pg": {
+      "optional": true
+    }
+  }
+}
