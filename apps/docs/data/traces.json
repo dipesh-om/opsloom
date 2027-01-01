@@ -446,7 +446,7 @@
         "@Public()"
       ],
       "file": "apps/server/src/modules/identity/identity.controller.ts",
-      "line": 83
+      "line": 84
     },
     {
       "method": "GET",
@@ -7365,8 +7365,11 @@
       "module": "LedgerModule",
       "methods": [
         "check",
+        "checkKeyPart",
         "ensure",
-        "post"
+        "newestPost",
+        "post",
+        "reverse"
       ],
       "injects": [
         "LedgerPoster"
@@ -18035,25 +18038,25 @@
       "from": "IdentityController.handle",
       "to": "IdentityController.#inviteEmail",
       "file": "apps/server/src/modules/identity/identity.controller.ts",
-      "line": 97
+      "line": 98
     },
     {
       "from": "IdentityController.handle",
       "to": "IdentityController.#magicLinkInviteEmail",
       "file": "apps/server/src/modules/identity/identity.controller.ts",
-      "line": 106
+      "line": 110
     },
     {
       "from": "IdentityController.handle",
       "to": "IdentityController.#phoneInviteEmail",
       "file": "apps/server/src/modules/identity/identity.controller.ts",
-      "line": 102
+      "line": 106
     },
     {
       "from": "IdentityController.handle",
       "to": "IdentityService.handler",
       "file": "apps/server/src/modules/identity/identity.controller.ts",
-      "line": 95
+      "line": 96
     },
     {
       "from": "IdentityMailer.sendMagicLink",
@@ -20717,313 +20720,313 @@
       "from": "InvitationsService.#assertInviterMayAttributes",
       "to": "DbService.withWorker",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 165
+      "line": 166
     },
     {
       "from": "InvitationsService.#assertInviterMayAttributes",
       "to": "InvitationsService.#assertInviterMayScope",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 163
+      "line": 164
     },
     {
       "from": "InvitationsService.#assertInviterMayAttributes",
       "to": "InvitationsService.#attributeDefs",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 174
+      "line": 175
     },
     {
       "from": "InvitationsService.#assertInviterMayAttributes",
       "to": "InvitationsService.#roles",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 171
+      "line": 172
     },
     {
       "from": "InvitationsService.#assertInviterMayScope",
       "to": "DbService.withWorker",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 186
+      "line": 187
     },
     {
       "from": "InvitationsService.#assertInviterMayScope",
       "to": "InvitationsService.#roles",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 187
+      "line": 188
     },
     {
       "from": "InvitationsService.#auditDenied",
       "to": "AuditService.write",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 153
+      "line": 154
     },
     {
       "from": "InvitationsService.#auditDenied",
       "to": "DbService.withWorker",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 151
+      "line": 152
     },
     {
       "from": "InvitationsService.#create",
       "to": "AuditService.write",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 251
+      "line": 253
     },
     {
       "from": "InvitationsService.#create",
       "to": "DbService.withTenant",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 202
+      "line": 203
     },
     {
       "from": "InvitationsService.#create",
       "to": "InvitationsService.#account",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 229
+      "line": 231
     },
     {
       "from": "InvitationsService.#create",
       "to": "InvitationsService.#assertSmsBudget",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 226
+      "line": 228
     },
     {
       "from": "InvitationsService.#create",
       "to": "InvitationsService.#attributeDefs",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 215
+      "line": 216
     },
     {
       "from": "InvitationsService.#create",
       "to": "InvitationsService.#attributeDefs",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 217
+      "line": 218
     },
     {
       "from": "InvitationsService.#create",
       "to": "InvitationsService.#deliver",
+      "file": "apps/server/src/modules/workspace/invitations.service.ts",
+      "line": 265
+    },
+    {
+      "from": "InvitationsService.#create",
+      "to": "InvitationsService.#flush",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
       "line": 263
     },
     {
       "from": "InvitationsService.#create",
-      "to": "InvitationsService.#flush",
-      "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 261
-    },
-    {
-      "from": "InvitationsService.#create",
       "to": "InvitationsService.#notify",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 250
+      "line": 252
     },
     {
       "from": "InvitationsService.#create",
       "to": "InvitationsService.#roles",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 209
+      "line": 210
     },
     {
       "from": "InvitationsService.#create",
       "to": "PermissionService.require",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 205
+      "line": 206
     },
     {
       "from": "InvitationsService.#deliver",
       "to": "InviteMailer.send",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 455
+      "line": 457
     },
     {
       "from": "InvitationsService.#flush",
       "to": "NotificationsService.flush",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 525
+      "line": 527
     },
     {
       "from": "InvitationsService.#notify",
       "to": "NotificationsService.createInvitation",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 540
+      "line": 542
     },
     {
       "from": "InvitationsService.#workerRead",
       "to": "DbService.withWorker",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 475
+      "line": 477
     },
     {
       "from": "InvitationsService.accept",
       "to": "AuditService.write",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 435
+      "line": 437
     },
     {
       "from": "InvitationsService.accept",
       "to": "DbService.withUser",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 357
+      "line": 359
     },
     {
       "from": "InvitationsService.accept",
       "to": "DbService.withUser",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 369
+      "line": 371
     },
     {
       "from": "InvitationsService.accept",
       "to": "InvitationsService.#assertInviterMayAttributes",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 362
+      "line": 364
     },
     {
       "from": "InvitationsService.accept",
       "to": "InvitationsService.#attributeDefs",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 406
+      "line": 408
     },
     {
       "from": "InvitationsService.accept",
       "to": "InvitationsService.#auditDenied",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 364
+      "line": 366
     },
     {
       "from": "InvitationsService.accept",
       "to": "InvitationsService.#find",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 357
+      "line": 359
     },
     {
       "from": "InvitationsService.accept",
       "to": "InvitationsService.#lock",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 394
+      "line": 396
     },
     {
       "from": "InvitationsService.accept",
       "to": "InvitationsService.#roles",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 415
+      "line": 417
     },
     {
       "from": "InvitationsService.accept",
       "to": "InvitationsService.#roles",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 434
+      "line": 436
     },
     {
       "from": "InvitationsService.accept",
       "to": "InvitationsService.#workerRead",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 358
+      "line": 360
     },
     {
       "from": "InvitationsService.accept",
       "to": "InvitationsService.#workerRead",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 447
+      "line": 449
     },
     {
       "from": "InvitationsService.create",
       "to": "InvitationsService.#auditDenied",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 143
+      "line": 144
     },
     {
       "from": "InvitationsService.create",
       "to": "InvitationsService.#create",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 141
+      "line": 142
     },
     {
       "from": "InvitationsService.list",
       "to": "DbService.withTenant",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 123
+      "line": 124
     },
     {
       "from": "InvitationsService.preview",
       "to": "DbService.withWorker",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 320
+      "line": 322
     },
     {
       "from": "InvitationsService.preview",
       "to": "DbService.withWorker",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 321
+      "line": 323
     },
     {
       "from": "InvitationsService.preview",
       "to": "InvitationsService.#find",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 320
+      "line": 322
     },
     {
       "from": "InvitationsService.resend",
       "to": "AuditService.write",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 310
+      "line": 312
     },
     {
       "from": "InvitationsService.resend",
       "to": "DbService.withTenant",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 289
+      "line": 291
     },
     {
       "from": "InvitationsService.resend",
       "to": "InvitationsService.#account",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 308
+      "line": 310
     },
     {
       "from": "InvitationsService.resend",
       "to": "InvitationsService.#assertSmsBudget",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 301
+      "line": 303
     },
     {
       "from": "InvitationsService.resend",
       "to": "InvitationsService.#deliver",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 314
+      "line": 316
     },
     {
       "from": "InvitationsService.resend",
       "to": "InvitationsService.#flush",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 313
+      "line": 315
     },
     {
       "from": "InvitationsService.resend",
       "to": "InvitationsService.#lock",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 290
+      "line": 292
     },
     {
       "from": "InvitationsService.resend",
       "to": "InvitationsService.#notify",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 309
+      "line": 311
     },
     {
       "from": "InvitationsService.revoke",
       "to": "AuditService.write",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 277
+      "line": 279
     },
     {
       "from": "InvitationsService.revoke",
       "to": "DbService.withTenant",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 269
+      "line": 271
     },
     {
       "from": "InvitationsService.revoke",
       "to": "InvitationsService.#lock",
       "file": "apps/server/src/modules/workspace/invitations.service.ts",
-      "line": 270
+      "line": 272
     },
     {
       "from": "InviteMailer.send",
@@ -22577,127 +22580,127 @@
       "from": "LedgerPoster.forceOpeningLive",
       "to": "LedgerPoster.mapDbError",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 245
+      "line": 247
     },
     {
       "from": "LedgerPoster.insert",
       "to": "LedgerPoster.findByKey",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 355
+      "line": 357
     },
     {
       "from": "LedgerPoster.insert",
       "to": "LedgerPoster.mapDbError",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 358
+      "line": 360
     },
     {
       "from": "LedgerPoster.insert",
       "to": "LedgerPoster.publishPosted",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 362
+      "line": 364
     },
     {
       "from": "LedgerPoster.insert",
       "to": "LedgerPoster.replay",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 356
+      "line": 358
     },
     {
       "from": "LedgerPoster.insert",
       "to": "LedgerPoster.view",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 333
+      "line": 335
     },
     {
       "from": "LedgerPoster.post",
       "to": "LedgerPoster.findByKey",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 88
+      "line": 90
     },
     {
       "from": "LedgerPoster.post",
       "to": "LedgerPoster.insert",
+      "file": "apps/server/src/modules/ledger/ledger-poster.ts",
+      "line": 93
+    },
+    {
+      "from": "LedgerPoster.post",
+      "to": "LedgerPoster.replay",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
       "line": 91
     },
     {
       "from": "LedgerPoster.post",
-      "to": "LedgerPoster.replay",
-      "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 89
-    },
-    {
-      "from": "LedgerPoster.post",
       "to": "LedgerPoster.resolve",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 90
+      "line": 92
     },
     {
       "from": "LedgerPoster.postHistorical",
       "to": "LedgerPoster.findByKey",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 113
+      "line": 115
     },
     {
       "from": "LedgerPoster.postHistorical",
       "to": "LedgerPoster.insert",
+      "file": "apps/server/src/modules/ledger/ledger-poster.ts",
+      "line": 118
+    },
+    {
+      "from": "LedgerPoster.postHistorical",
+      "to": "LedgerPoster.replay",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
       "line": 116
     },
     {
       "from": "LedgerPoster.postHistorical",
-      "to": "LedgerPoster.replay",
-      "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 114
-    },
-    {
-      "from": "LedgerPoster.postHistorical",
       "to": "LedgerPoster.resolve",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 115
+      "line": 117
     },
     {
       "from": "LedgerPoster.postOpening",
       "to": "LedgerPoster.insert",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 183
+      "line": 185
     },
     {
       "from": "LedgerPoster.publishPosted",
       "to": "JobsService.enqueue",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 373
+      "line": 375
     },
     {
       "from": "LedgerPoster.replay",
       "to": "LedgerPoster.view",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 261
+      "line": 263
     },
     {
       "from": "LedgerPoster.reverse",
       "to": "LedgerPoster.findByKey",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 139
+      "line": 141
     },
     {
       "from": "LedgerPoster.reverse",
       "to": "LedgerPoster.insert",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 156
+      "line": 158
     },
     {
       "from": "LedgerPoster.reverse",
       "to": "LedgerPoster.openingAccountId",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 149
+      "line": 151
     },
     {
       "from": "LedgerPoster.reverse",
       "to": "LedgerPoster.replay",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 140
+      "line": 142
     },
     {
       "from": "LedgerReadService.balanceSummary",
@@ -22985,19 +22988,31 @@
       "from": "LedgerWorkflowPost.ensure",
       "to": "LedgerPoster.ensureAccount",
       "file": "apps/server/src/modules/ledger/ledger-workflow-post.ts",
-      "line": 111
+      "line": 154
     },
     {
       "from": "LedgerWorkflowPost.post",
       "to": "LedgerPoster.post",
       "file": "apps/server/src/modules/ledger/ledger-workflow-post.ts",
-      "line": 76
+      "line": 92
     },
     {
       "from": "LedgerWorkflowPost.post",
       "to": "LedgerWorkflowPost.ensure",
       "file": "apps/server/src/modules/ledger/ledger-workflow-post.ts",
-      "line": 73
+      "line": 89
+    },
+    {
+      "from": "LedgerWorkflowPost.reverse",
+      "to": "LedgerPoster.reverse",
+      "file": "apps/server/src/modules/ledger/ledger-workflow-post.ts",
+      "line": 126
+    },
+    {
+      "from": "LedgerWorkflowPost.reverse",
+      "to": "LedgerWorkflowPost.newestPost",
+      "file": "apps/server/src/modules/ledger/ledger-workflow-post.ts",
+      "line": 123
     },
     {
       "from": "LedgeredJobs.enqueue",
@@ -41684,77 +41699,77 @@
       "table": "ledger_accounts",
       "op": "read",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 227
+      "line": 229
     },
     {
       "at": "LedgerPoster.ensureAccount",
       "table": "ledger_accounts",
       "op": "write",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 215
+      "line": 217
     },
     {
       "at": "LedgerPoster.findByKey",
       "table": "ledger_entries",
       "op": "read",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 254
+      "line": 256
     },
     {
       "at": "LedgerPoster.insert",
       "table": "ledger_entries",
       "op": "write",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 306
+      "line": 308
     },
     {
       "at": "LedgerPoster.insert",
       "table": "ledger_lines",
       "op": "write",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 326
+      "line": 328
     },
     {
       "at": "LedgerPoster.openingAccountId",
       "table": "ledger_lines",
       "op": "read",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 200
+      "line": 202
     },
     {
       "at": "LedgerPoster.resolve",
       "table": "ledger_accounts",
       "op": "read",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 268
+      "line": 270
     },
     {
       "at": "LedgerPoster.resolve",
       "table": "ledger_buckets",
       "op": "read",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 269
+      "line": 271
     },
     {
       "at": "LedgerPoster.reverse",
       "table": "ledger_entries",
       "op": "read",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 141
+      "line": 143
     },
     {
       "at": "LedgerPoster.reverse",
       "table": "ledger_lines",
       "op": "read",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 150
+      "line": 152
     },
     {
       "at": "LedgerPoster.view",
       "table": "ledger_lines",
       "op": "read",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 385
+      "line": 387
     },
     {
       "at": "LedgerService.findRecent",
@@ -41789,7 +41804,7 @@
       "table": "ledger_accounts",
       "op": "read",
       "file": "apps/server/src/modules/ledger/ledger-workflow-post.ts",
-      "line": 104
+      "line": 147
     },
     {
       "at": "NamedSecretsService.list",
@@ -44626,7 +44641,7 @@
       "kind": "outbox",
       "name": "JobsService",
       "file": "apps/server/src/modules/ledger/ledger-poster.ts",
-      "line": 373
+      "line": 375
     },
     {
       "at": "LedgerService.retryInTx",

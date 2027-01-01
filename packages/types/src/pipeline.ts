@@ -74,7 +74,7 @@ export const LEDGER_POST_MAX_LINES = 20;
  * `amount` renders to a signed integer minor-units string. `key` is the author part of the idempotency key (template, 1..200; default the effect key); the
  * engine always prefixes it `wf:{run_id}:{move_id}:`, so it is unique per move. `ensureAccounts` creates a missing non-system account.
  */
-export const LedgerPostConfigSchema = z.strictObject({
+const LedgerPostingConfigSchema = z.strictObject({
   lines: z
     .array(
       z.strictObject({
@@ -93,6 +93,18 @@ export const LedgerPostConfigSchema = z.strictObject({
   /** The entry kind (PAY-GAP-5); default `posting`. A `down_payment` is keyed `dp:wf:...` and may touch only the `down_payment` bucket. `refund` is not authorable. */
   kind: z.enum(['posting', 'transfer', 'down_payment']).optional(),
 });
+export type LedgerPostingConfig = z.infer<typeof LedgerPostingConfigSchema>;
+/**
+ * `kind: 'reversal'`: undoes the newest post the SAME run made under the key part `reverses` (a template, like `key`). The ledger negates the
+ * original itself, so there are no lines. The move is refused when the run has no such post or its newest one is already reversed.
+ */
+const LedgerReversalConfigSchema = z.strictObject({
+  kind: z.literal('reversal'),
+  reverses: z.string().min(1).max(200),
+  reason: z.string().min(1).max(500),
+  key: z.string().min(1).max(200).optional(),
+});
+export const LedgerPostConfigSchema = z.discriminatedUnion('kind', [LedgerPostingConfigSchema, LedgerReversalConfigSchema]);
 export type LedgerPostConfig = z.infer<typeof LedgerPostConfigSchema>;
 
 /**

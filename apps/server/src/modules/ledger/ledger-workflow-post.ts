@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { Transaction } from 'kysely';
+import { sql, type Transaction } from 'kysely';
 import { PlatformError } from '../../common/errors';
 import type { TenantContext } from '../../common/request-context';
 import type { DB } from '../../db/schema.generated';
@@ -9,7 +9,7 @@ import { LedgerPoster } from './ledger-poster';
 /** The engine namespaces the author's key part, so a key is unique per move whatever the author wrote. */
 export const workflowKey = (runId: string, moveId: string, part: string, kind?: WorkflowPostKind): string =>
   `${kind === 'down_payment' ? 'dp:' : ''}wf:${runId}:${moveId}:${part}`;
-/** The entry kinds an effect may author (a refund is for internal producers only). */
+/** The entry kinds an effect may author with lines (a reversal has its own request; a refund is for internal producers only). */
 export type WorkflowPostKind = 'posting' | 'transfer' | 'down_payment';
 /** Most characters of the author's key part: `wf:<uuid>:<move>:` is at most 60, the poster's limit is 300. */
 export const KEY_PART_MAX = 200;
@@ -44,6 +44,19 @@ export interface WorkflowPostRequest {
   source: Record<string, unknown>;
 }
 
+/** A rendered `kind: 'reversal'`: which post of this run to undo, and why. */
+export interface WorkflowReverseRequest {
+  runId: string;
+  moveId: string;
+  keyPart: string;
+  effectKey: string;
+  kind: 'reversal';
+  /** The key part the post was made under, in any move of this run. */
+  reverses: string;
+  reason: string;
+  source: Record<string, unknown>;
+}
+
 const refuse = (reason: string, message: string, extra: Record<string, unknown> = {}): PlatformError =>
   new PlatformError('validation_failed', message, { reason, ...extra });
 
@@ -56,10 +69,13 @@ const refuse = (reason: string, message: string, extra: Record<string, unknown> 
 export class LedgerWorkflowPost {
   constructor(private readonly poster: LedgerPoster) {}
 
+  static checkKeyPart(part: string): void {
+    if (part.length < 1 || part.length > KEY_PART_MAX) throw refuse('ledger_key_invalid', `The idempotency key part is 1 to ${KEY_PART_MAX} characters`);
+  }
+
   /** The checks that need no database; also what a dry run applies to say a post could not be planned. */
   static check(req: Pick<WorkflowPostRequest, 'keyPart' | 'lines' | 'ensureAccounts'>): void {
-    if (req.keyPart.length < 1 || req.keyPart.length > KEY_PART_MAX)
-      throw refuse('ledger_key_invalid', `The idempotency key part is 1 to ${KEY_PART_MAX} characters`);
+    LedgerWorkflowPost.checkKeyPart(req.keyPart);
     for (const l of req.lines) {
       // a template can never reach a system account (`@...`), whatever it renders: system accounts are written literally or not at all
       if (l.templated && l.account.startsWith('@')) throw refuse('ledger_account_system', 'A templated account may not name a system account');
@@ -96,6 +112,33 @@ export class LedgerWorkflowPost {
       throw err;
     }
     return { entryId: r.entry.id, seq: r.entry.seq, replayed: r.replayed, key };
+  }
+
+  /**
+   * Reverses the newest post this run made under the key part `reverses`. Only the newest: when it is already reversed the move is refused
+   * (`ledger_already_reversed`), so a second revert never falls back to an older post of the same key. A post of another run, a manual
+   * entry, an opening or a payment is never found, because the run's own keys are the only ones looked up.
+   */
+  async reverse(tx: Transaction<DB>, ctx: TenantContext, req: WorkflowReverseRequest): Promise<{ entryId: string; seq: string; replayed: boolean; key: string }> {
+    const original = await this.newestPost(tx, ctx, req.runId, req.reverses);
+    if (original === null) throw refuse('ledger_reversal_not_found', 'This run has no ledger post under the key to reverse', { effect: req.effectKey });
+    const key = workflowKey(req.runId, req.moveId, req.keyPart);
+    const r = await this.poster.reverse(tx, ctx, { entryId: original, idempotencyKey: key, reason: req.reason, source: req.source, runId: req.runId });
+    return { entryId: r.entry.id, seq: r.entry.seq, replayed: r.replayed, key };
+  }
+
+  /** By exact key (every move id the run has had), so the unique key index serves it and a part that contains `:` cannot match another. */
+  private async newestPost(tx: Transaction<DB>, ctx: TenantContext, runId: string, part: string): Promise<string | null> {
+    const r = await sql<{ id: string }>`
+      with moves as (
+        select generate_series(0, r.lock_version)::text as move from public.workflow_runs r where r.workspace_id = ${ctx.workspaceId}::uuid and r.id = ${runId}::uuid
+        union all select ${START_MOVE_ID}::text
+      )
+      select e.id from moves m cross join (values (''), ('dp:')) p(prefix)
+      join public.ledger_entries e on e.workspace_id = ${ctx.workspaceId}::uuid and e.idempotency_key = p.prefix || 'wf:' || ${runId}::text || ':' || m.move || ':' || ${part}::text
+      where e.kind <> 'reversal'
+      order by e.seq desc limit 1`.execute(tx);
+    return r.rows[0]?.id ?? null;
   }
 
   /** Creates the ordinary accounts the lines name and that do not exist yet, each audited with the run and effect that caused it. */

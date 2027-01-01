@@ -44,6 +44,9 @@ describe('[integrations] sender port: LogSender', () => {
   test.each([
     ['empty recipient', { to: '' }],
     ['non-E.164 phone', { to: '9000000008' }],
+    ['text to another country', { to: '+14155550123' }],
+    ['text to a landline', { to: '+91' + '1123456789' }],
+    ['text to a number with the trunk zero', { to: '+91' + '09000000008' }],
     ['empty body', { body: '' }],
     ['empty key', { idempotencyKey: '' }],
     ['email without subject', { channel: 'email' as const, to: 'a@b.co' }],
@@ -52,6 +55,10 @@ describe('[integrations] sender port: LogSender', () => {
     const s = new LogSender({ ...quiet, retain: true });
     expect(await s.send(msg(over))).toMatchObject({ status: 'failed', code: 'invalid_message', retryable: false });
     expect(s.sent).toHaveLength(0);
+  });
+
+  test('the country rule is for texts only: WhatsApp takes any E.164 number', async () => {
+    expect((await new LogSender(quiet).send(msg({ channel: 'whatsapp', to: '+14155550123' }))).status).toBe('sent');
   });
 
   test('an unknown channel is unsupported_channel', async () => {

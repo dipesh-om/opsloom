@@ -4425,7 +4425,6 @@
           "phones": {
             "default": [],
             "items": {
-              "pattern": "^\\+[1-9]\\d{6,14}$",
               "type": "string"
             },
             "type": "array"
@@ -10043,114 +10042,148 @@
         "type": "object"
       },
       "LedgerPostConfig": {
-        "additionalProperties": false,
-        "properties": {
-          "effectiveAt": {
-            "anyOf": [
-              {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "effectiveAt": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "expr": {
+                        "$ref": "#/components/schemas/ExpressionBody"
+                      }
+                    },
+                    "required": [
+                      "expr"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "ensureAccounts": {
+                "type": "boolean"
+              },
+              "key": {
+                "maxLength": 200,
+                "minLength": 1,
                 "type": "string"
               },
-              {
-                "additionalProperties": false,
-                "properties": {
-                  "expr": {
-                    "$ref": "#/components/schemas/ExpressionBody"
-                  }
-                },
-                "required": [
-                  "expr"
+              "kind": {
+                "enum": [
+                  "posting",
+                  "transfer",
+                  "down_payment"
                 ],
-                "type": "object"
-              }
-            ]
-          },
-          "ensureAccounts": {
-            "type": "boolean"
-          },
-          "key": {
-            "maxLength": 200,
-            "minLength": 1,
-            "type": "string"
-          },
-          "kind": {
-            "enum": [
-              "posting",
-              "transfer",
-              "down_payment"
-            ],
-            "type": "string"
-          },
-          "lines": {
-            "items": {
-              "additionalProperties": false,
-              "properties": {
-                "account": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "expr": {
-                          "$ref": "#/components/schemas/ExpressionBody"
-                        }
-                      },
-                      "required": [
-                        "expr"
-                      ],
-                      "type": "object"
-                    }
-                  ]
-                },
-                "amount": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "expr": {
-                          "$ref": "#/components/schemas/ExpressionBody"
-                        }
-                      },
-                      "required": [
-                        "expr"
-                      ],
-                      "type": "object"
-                    }
-                  ]
-                },
-                "bucket": {
-                  "pattern": "^[a-z][a-z0-9_]{0,63}$",
-                  "type": "string"
-                },
-                "currency": {
-                  "pattern": "^[A-Z]{3}$",
-                  "type": "string"
-                }
+                "type": "string"
               },
-              "required": [
-                "account",
-                "bucket",
-                "amount"
-              ],
-              "type": "object"
+              "lines": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "account": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "expr": {
+                              "$ref": "#/components/schemas/ExpressionBody"
+                            }
+                          },
+                          "required": [
+                            "expr"
+                          ],
+                          "type": "object"
+                        }
+                      ]
+                    },
+                    "amount": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "expr": {
+                              "$ref": "#/components/schemas/ExpressionBody"
+                            }
+                          },
+                          "required": [
+                            "expr"
+                          ],
+                          "type": "object"
+                        }
+                      ]
+                    },
+                    "bucket": {
+                      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+                      "type": "string"
+                    },
+                    "currency": {
+                      "pattern": "^[A-Z]{3}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "account",
+                    "bucket",
+                    "amount"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 20,
+                "minItems": 2,
+                "type": "array"
+              },
+              "reason": {
+                "maxLength": 500,
+                "type": "string"
+              }
             },
-            "maxItems": 20,
-            "minItems": 2,
-            "type": "array"
+            "required": [
+              "lines"
+            ],
+            "type": "object"
           },
-          "reason": {
-            "maxLength": 500,
-            "type": "string"
+          {
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "kind": {
+                "const": "reversal",
+                "type": "string"
+              },
+              "reason": {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              "reverses": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "reverses",
+              "reason"
+            ],
+            "type": "object"
           }
-        },
-        "required": [
-          "lines"
-        ],
-        "type": "object"
+        ]
       },
       "LedgerReverseRequest": {
         "additionalProperties": false,

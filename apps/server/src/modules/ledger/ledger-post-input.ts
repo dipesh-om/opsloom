@@ -173,8 +173,9 @@ export function normalizeReverse(input: {
   reason: string;
   source?: Record<string, unknown>;
   approvedBy?: string;
+  runId?: string;
   internal?: { manual?: boolean; opening?: boolean };
-}): { entryId: string; reason: string; source: Record<string, unknown>; approvedBy: string | null; requestHash: string } {
+}): { entryId: string; reason: string; source: Record<string, unknown>; approvedBy: string | null; runId: string | null; requestHash: string } {
   const key = checkIdempotencyKey(input.idempotencyKey);
   const manual = checkManualKey(key, input.internal?.manual);
   if (key.startsWith('openrev:') !== (input.internal?.opening === true)) throw bad('ledger_key_reserved', 'The openrev: idempotency prefix is reserved for opening recomputes');
@@ -183,8 +184,10 @@ export function normalizeReverse(input: {
   const reason = checkReason(input.reason);
   const source = checkSource(input.source);
   const approvedBy = checkUuid(input.approvedBy, 'approvedBy');
-  const requestHash = createHash('sha256').update(canonicalJson({ op: 'reverse', entryId, reason, source, approvedBy: manual ? null : approvedBy })).digest('hex');
-  return { entryId, reason, source, approvedBy, requestHash };
+  const runId = checkUuid(input.runId, 'runId');
+  // runId joins the hash only when given, so the hashes of the reversals already stored do not change
+  const requestHash = createHash('sha256').update(canonicalJson({ op: 'reverse', entryId, reason, source, approvedBy: manual ? null : approvedBy, ...(runId !== null ? { runId } : {}) })).digest('hex');
+  return { entryId, reason, source, approvedBy, runId, requestHash };
 }
 
 function parseEffectiveAt(v: Date | string | undefined, historical = false): Date | null {

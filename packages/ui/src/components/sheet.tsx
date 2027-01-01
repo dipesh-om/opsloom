@@ -5,8 +5,14 @@ import { cn } from "@wb/ui/lib/utils"
 import { XIcon } from "lucide-react"
 import { Dialog as SheetPrimitive } from "radix-ui"
 
+import { ReturnFocus, useReturnFocus } from "@wb/ui/hooks/use-return-focus"
+
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />
+  return (
+    <ReturnFocus open={props.open && props.modal !== false}>
+      <SheetPrimitive.Root data-slot="sheet" {...props} />
+    </ReturnFocus>
+  )
 }
 
 function SheetTrigger({
@@ -49,6 +55,7 @@ function SheetContent({
   side = "right",
   showCloseButton = true,
   size = "default",
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
@@ -56,6 +63,7 @@ function SheetContent({
   /** Side sheets: default 384, md 480, lg 640. */
   size?: "default" | "md" | "lg"
 }) {
+  const returnFocus = useReturnFocus(onCloseAutoFocus)
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -75,6 +83,7 @@ function SheetContent({
             "inset-x-0 bottom-0 h-auto border-t data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
           className
         )}
+        onCloseAutoFocus={returnFocus}
         {...props}
       >
         {children}

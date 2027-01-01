@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { BrandingSchema } from './branding.ts';
 import { SelectOptionSchema } from './columns.ts';
 import { PermissionKeyEnum } from './permissions.ts';
+import { smsPhone } from './phone.ts';
 
 export type BaseRole = 'owner' | 'admin' | 'member';
 export const BaseRoleEnum = z.enum(['owner', 'admin', 'member']);
@@ -184,8 +185,8 @@ export type InvitationDTO = z.infer<typeof InvitationDTOSchema>;
 export const CreateInvitationsRequestSchema = z
   .strictObject({
   emails: z.array(z.email().refine((e) => !e.toLowerCase().endsWith('@phone.invalid'), 'Use the phones list for phone-only members')).default([]),
-  /** E.164 numbers for phone-only members (CE-A1): they sign in with an SMS code, no mailbox needed. At least one of `emails` / `phones`. */
-  phones: z.array(z.string().regex(/^\+[1-9]\d{6,14}$/, 'Use international format, e.g. +919000000008')).default([]),
+  /** Indian mobile numbers (`smsPhone`) for phone-only members (CE-A1): they sign in with an SMS code, no mailbox needed. At least one of `emails` / `phones`. */
+  phones: z.array(z.string().refine((v) => smsPhone(v) !== null, 'Use an Indian mobile number with its country code, e.g. +919000000008')).default([]),
   role: InviteRoleEnum,
   roleKeys: z.array(z.string()),
   attributes: z.record(z.string(), z.unknown()),

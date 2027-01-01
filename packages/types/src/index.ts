@@ -20,6 +20,7 @@ export * from './query/cursor.ts';
 export * from './views.ts';
 export * from './access.ts';
 export * from './workspace.ts';
+export * from './phone.ts';
 export * from './branding.ts';
 export * from './engine.ts';
 export * from './pipeline.ts';

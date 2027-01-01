@@ -6,11 +6,16 @@ import { XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { Button } from "@wb/ui/components/button"
+import { ReturnFocus, useReturnFocus } from "@wb/ui/hooks/use-return-focus"
 
 function Dialog({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+  return (
+    <ReturnFocus open={props.open && props.modal !== false}>
+      <DialogPrimitive.Root data-slot="dialog" {...props} />
+    </ReturnFocus>
+  )
 }
 
 function DialogTrigger({
@@ -60,11 +65,13 @@ function DialogContent({
   children,
   showCloseButton = true,
   size = "md",
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
   size?: keyof typeof DIALOG_SIZE
 }) {
+  const returnFocus = useReturnFocus(onCloseAutoFocus)
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
@@ -75,6 +82,7 @@ function DialogContent({
           DIALOG_SIZE[size],
           className
         )}
+        onCloseAutoFocus={returnFocus}
         {...props}
       >
         {children}

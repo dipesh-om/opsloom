@@ -19,7 +19,7 @@ describe('[security] [migration] a migrated member signs in by phone', () => {
   let t: TestApp;
   let sends: jest.SpyInstance;
   let ws: string;
-  const rand = (): string => `+1555010${String(Math.floor(Math.random() * 10_000)).padStart(4, '0')}`;
+  const rand = (): string => `+91955501${String(Math.floor(Math.random() * 10_000)).padStart(4, '0')}`;
   const [migrated, stranger] = [rand(), rand()];
 
   beforeAll(async () => {

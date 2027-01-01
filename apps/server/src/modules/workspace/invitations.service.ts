@@ -11,6 +11,7 @@ import {
   type InvitationState,
   type RoleDTO,
   SYSTEM_ROLE_KEYS,
+  smsPhone,
 } from '@wb/types';
 import { sql, type Transaction } from 'kysely';
 import { notFound, PlatformError } from '../../common/errors';
@@ -222,8 +223,9 @@ export class InvitationsService {
 
       // a phone-only invitee is stored under the synthetic address of the number (identity/phone.ts), so joining, listing and
       // revoking work as for any email
-      const recipients = [...new Set([...body.emails, ...body.phones.map(phoneEmail)])];
-      await this.#assertSmsBudget(tx, ctx.workspaceId, caller.userId, body.phones.length);
+      const phones = new Set(body.phones.flatMap((p) => smsPhone(p) ?? [])); // the request schema refused any that is null
+      const recipients = [...new Set([...body.emails, ...[...phones].map(phoneEmail)])];
+      await this.#assertSmsBudget(tx, ctx.workspaceId, caller.userId, phones.size);
       const accounts = new Map<string, string | null>();
       for (const email of recipients) {
         const account = await this.#account(tx, ctx.workspaceId, email);

@@ -176,6 +176,98 @@ describe('[integrations] ledger_post effect: run time', () => {
     });
   });
 
+  describe('kind reversal (wb#1023)', () => {
+    const undo = (over: Record<string, unknown> = {}): CommitEffect => ({ key: 'undo', kind: 'ledger_post', table: '', ledger: { kind: 'reversal', reverses: 'pay', reason: 'waived', ...over } }) as CommitEffect;
+    /** start -charge-> mid; `charge2` posts again, `revert` undoes, both stay in mid. */
+    const waiver = async (charge: CommitEffect[], revert: CommitEffect[]): Promise<string> => {
+      const { workflowId } = await makeWorkflow(ws, 'alice', {
+        key: `lpr_${++n}`,
+        states: [st('start', 'initial'), st('mid', 'normal'), st('done', 'final')],
+        transitions: [
+          { key: 'charge', name: 'Charge', fromStateKey: 'start', toStateKey: 'mid', commitEffects: charge },
+          { key: 'skip', name: 'Skip', fromStateKey: 'start', toStateKey: 'mid' },
+          { key: 'charge2', name: 'Charge again', fromStateKey: 'mid', toStateKey: 'mid', commitEffects: charge },
+          { key: 'revert', name: 'Revert', fromStateKey: 'mid', toStateKey: 'mid', commitEffects: revert },
+          { key: 'finish', name: 'Finish', fromStateKey: 'mid', toStateKey: 'done' },
+        ],
+      });
+      return ((await as('alice').post(`/v1/workflows/${workflowId}/runs`).send({ input: {} })).body as RunDTO).id;
+    };
+    const ledgerOf = (run: string) =>
+      adminSql<{ id: string; kind: string; reverses: string | null; idempotency_key: string; reason: string | null; source: Record<string, any> }>(
+        `select id, kind, reverses, idempotency_key, reason, source from ledger_entries where workspace_id = $1 and run_id = $2 order by seq`,
+        [ws, run],
+      );
+    const net = (run: string) =>
+      adminSql<{ account_id: string; s: string }>(
+        `select l.account_id, l.bucket_id, sum(l.amount_minor)::text s from ledger_lines l join ledger_entries e on e.id = l.entry_id where e.workspace_id = $1 and e.run_id = $2 group by 1, 2 having sum(l.amount_minor) <> 0`,
+        [ws, run],
+      );
+
+    test('a later move reverses the earlier post: linked to it, exactly negated, the books net to zero', async () => {
+      const run = await waiver([post()], [undo()]);
+      expect((await fire(run, 'charge')).status).toBe(200);
+      const move = await lockVersion(run);
+      const r = await fire(run, 'revert');
+      expect([r.status, (r.body as TransitionResult).committed]).toEqual([200, true]);
+      const [charge, back, ...rest] = await ledgerOf(run);
+      expect(rest).toHaveLength(0);
+      expect(back).toMatchObject({ kind: 'reversal', reverses: charge.id, idempotency_key: `wf:${run}:${move}:undo`, reason: 'waived' });
+      expect(back.source).toMatchObject({ kind: 'workflow', transitionKey: 'revert', effectKey: 'undo' });
+      expect(await net(run)).toEqual([]);
+    });
+
+    test('a second revert is refused and rolls the move back, also when an older post of that key is still live', async () => {
+      const run = await waiver([post()], [undo()]);
+      for (const k of ['charge', 'charge2', 'revert']) expect((await fire(run, k)).status).toBe(200);
+      const before = await ledgerOf(run);
+      expect(before.map((e) => e.kind)).toEqual(['posting', 'posting', 'reversal']);
+      expect(before[2].reverses).toBe(before[1].id); // the newest post
+      const v = await lockVersion(run);
+      const r = await fire(run, 'revert');
+      expect([r.status, JSON.stringify(r.body).includes('ledger_already_reversed')]).toEqual([409, true]);
+      expect(await ledgerOf(run)).toEqual(before);
+      expect(await lockVersion(run)).toBe(v);
+    });
+
+    test('nothing posted under that key: the move is refused, and another run\'s post is never touched', async () => {
+      const charged = await waiver([post()], [undo()]);
+      expect((await fire(charged, 'charge')).status).toBe(200);
+      const run = await waiver([post()], [undo()]);
+      expect((await fire(run, 'skip')).status).toBe(200);
+      const r = await fire(run, 'revert');
+      expect([r.status, JSON.stringify(r.body).includes('ledger_reversal_not_found')]).toEqual([422, true]);
+      expect(await ledgerOf(run)).toEqual([]);
+      expect((await ledgerOf(charged)).map((e) => e.kind)).toEqual(['posting']);
+    });
+
+    test('a charge after a revert can be reverted again', async () => {
+      const run = await waiver([post()], [undo()]);
+      for (const k of ['charge', 'revert', 'charge2', 'revert']) expect((await fire(run, k)).status).toBe(200);
+      const e = await ledgerOf(run);
+      expect(e.map((x) => x.reverses)).toEqual([null, e[0].id, null, e[2].id]);
+      expect(await net(run)).toEqual([]);
+    });
+
+    test('a down payment (dp: key) is found by its key part too', async () => {
+      const dp = post({ kind: 'down_payment', lines: [{ account: '@clearing', bucket: 'down_payment', amount: '-500' }, { account: 'dpc', bucket: 'down_payment', amount: '500' }] }, 'dep');
+      const run = await waiver([dp], [undo({ reverses: 'dep' })]);
+      expect((await fire(run, 'charge')).status).toBe(200);
+      expect((await fire(run, 'revert')).status).toBe(200);
+      expect((await ledgerOf(run)).map((e) => e.kind)).toEqual(['down_payment', 'reversal']);
+      expect(await net(run)).toEqual([]);
+    });
+
+    test('a dry run shows the reversal and writes nothing', async () => {
+      const run = await waiver([post()], [undo()]);
+      expect((await fire(run, 'charge')).status).toBe(200);
+      const r = await fire(run, 'revert', { dryRun: true });
+      expect(r.status).toBe(200);
+      expect((r.body as TransitionResult).steps.find((s) => s.key === 'effect:undo')?.planned?.inputs).toMatchObject({ kind: 'reversal', reverses: 'pay', reason: 'waived' });
+      expect(await ledgerOf(run)).toHaveLength(1);
+    });
+  });
+
   test('the same transition taken in two moves posts twice, under two different keys', async () => {
     const before = (await entries()).length;
     const { run } = await flow([post({}, 'pay')]);

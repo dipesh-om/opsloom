@@ -4,7 +4,7 @@ import { PlatformError } from '../../../../common/errors';
 import { isExprValue } from '../../../../common/expr-value';
 import type { DB } from '../../../../db/schema.generated';
 import { ledgerExprSlots } from '../../../ledger/ledger-post-validate';
-import { LedgerWorkflowPost, START_MOVE_ID, type WorkflowPostRequest } from '../../../ledger/ledger-workflow-post';
+import { LedgerWorkflowPost, START_MOVE_ID, type WorkflowPostRequest, type WorkflowReverseRequest } from '../../../ledger/ledger-workflow-post';
 import { buildRoot, type EngineRoot } from '../../roots';
 import type { EngineRuleEnv } from '../../rule-support';
 import type { PipelineContext } from '../pipeline-context';
@@ -25,7 +25,9 @@ const refuse = (reason: string, message: string, effect: string): PlatformError 
 const isLiteral = (v: unknown): boolean => typeof v === 'string' && !v.includes('{{') && !v.startsWith('$.');
 
 /** The rendered effect: what the ledger is asked to post, and what the dry run shows. */
-export type RenderedLedgerPost = Omit<WorkflowPostRequest, 'runId' | 'moveId' | 'source' | 'effectKey'>;
+type EngineOwned = 'runId' | 'moveId' | 'source' | 'effectKey';
+export type RenderedLedgerPost = Omit<WorkflowPostRequest, EngineOwned>;
+export type RenderedLedgerReversal = Omit<WorkflowReverseRequest, EngineOwned>;
 
 /** An amount is a signed integer in minor units: a string of digits, or a number that is exactly an integer. Never rounded, never zero. */
 export function amountMinor(v: unknown, effect: string): string {
@@ -38,13 +40,29 @@ export function amountMinor(v: unknown, effect: string): string {
  * Renders the author's `ledger` config over `root`. `move_id` is also readable in the key template. Nothing is posted and the
  * ledger is not read, so this is the whole of what a dry run knows. Throws a `PlatformError` that never quotes a value.
  */
-export function renderLedgerPost(e: CommitEffect, root: object, moveId: string, rules?: EngineRuleEnv): RenderedLedgerPost {
+export function renderLedgerPost(e: CommitEffect, root: object, moveId: string, rules?: EngineRuleEnv): RenderedLedgerPost | RenderedLedgerReversal {
   const cfg = e.ledger;
   if (!cfg) throw invalidDefinition([{ level: 'error', code: 'effect_shape', message: `Effect "${e.key}" (ledger_post) has no ledger config` }]);
   const text = (v: unknown, name: string): string => {
     if (typeof v === 'string' && v.length > 0) return v;
     throw refuse('ledger_text_invalid', `Effect "${e.key}": ${name} did not render to text`, e.key);
   };
+  const keyText = (name: string, v: string, label: string): string => {
+    const k = renderValue(e, name, v, { ...root, move_id: moveId }, rules);
+    return typeof k === 'number' && Number.isSafeInteger(k) ? String(k) : text(k, label);
+  };
+  const keyPart = cfg.key !== undefined ? keyText('ledger.key', cfg.key, 'the idempotency key') : e.key;
+  if (cfg.kind === 'reversal') {
+    const out: RenderedLedgerReversal = {
+      kind: 'reversal',
+      keyPart,
+      reverses: keyText('ledger.reverses', cfg.reverses, 'the key to reverse'),
+      reason: text(renderValue(e, 'ledger.reason', cfg.reason, root, rules), 'the reason'),
+    };
+    LedgerWorkflowPost.checkKeyPart(out.keyPart);
+    LedgerWorkflowPost.checkKeyPart(out.reverses);
+    return out;
+  }
   const lines = cfg.lines.map((l, i) => ({
     account: text(renderValue(e, `ledger.lines.${i}.account`, l.account, root, rules), `the account of line ${i}`),
     bucket: l.bucket,
@@ -52,11 +70,6 @@ export function renderLedgerPost(e: CommitEffect, root: object, moveId: string, 
     ...(l.currency !== undefined ? { currency: l.currency } : {}),
     templated: !isLiteral(isExprValue(l.account) ? null : l.account),
   }));
-  let keyPart = e.key;
-  if (cfg.key !== undefined) {
-    const k = renderValue(e, 'ledger.key', cfg.key, { ...root, move_id: moveId }, rules);
-    keyPart = typeof k === 'number' && Number.isSafeInteger(k) ? String(k) : text(k, 'the idempotency key');
-  }
   const out: RenderedLedgerPost = { keyPart, lines, ensureAccounts: cfg.ensureAccounts === true };
   if (cfg.kind !== undefined) out.kind = cfg.kind;
   if (cfg.reason !== undefined) {
@@ -84,20 +97,20 @@ export async function runLedgerPost(tx: Transaction<DB>, scope: EffectScope, e: 
   // start effects share the run's lock_version 0 with its first move, so they get their own move id (else equal key parts would collide)
   const moveId = scope.transition.key === START_KEY ? START_MOVE_ID : String(scope.run.lock_version);
   const rendered = renderLedgerPost(e, root, moveId, scope.rules);
-  const out = await svc.post(tx, scope.ctx, {
-    ...rendered,
+  const mine = {
     runId: scope.run.id,
     moveId,
     effectKey: e.key,
     source: { kind: 'workflow', workflowId: scope.run.workflow_id, workflowKey: scope.workflowKey, versionId: scope.run.version_id, transitionKey: scope.transition.key, effectKey: e.key },
-  });
+  };
+  const out = rendered.kind === 'reversal' ? await svc.reverse(tx, scope.ctx, { ...rendered, ...mine }) : await svc.post(tx, scope.ctx, { ...rendered, ...mine });
   // a replay inside a live move is always abnormal (the key is unique per move and a committed move is answered before it runs)
   if (out.replayed) throw new PlatformError('conflict', `Effect "${e.key}": the ledger entry for this move already exists`, { reason: 'ledger_post_replayed', effect: e.key });
   const seen = POSTED.get(tx) ?? new Set<string>();
   POSTED.set(tx, seen);
   if (seen.has(out.key)) throw new PlatformError('conflict', `Effect "${e.key}": another ledger_post of this move rendered the same key`, { reason: 'ledger_key_duplicate', effect: e.key });
   seen.add(out.key);
-  return { id: out.entryId, message: out.replayed ? `ledger entry #${out.seq} already posted (replayed)` : `posted ledger entry #${out.seq}` };
+  return { id: out.entryId, message: out.replayed ? `ledger entry #${out.seq} already posted (replayed)` : `${rendered.kind === 'reversal' ? 'reversed by' : 'posted'} ledger entry #${out.seq}` };
 }
 
 /**
@@ -120,8 +133,12 @@ export function plannedLedgerPostStep(e: CommitEffect, root: object, moveId: str
           key: `${r.kind === 'down_payment' ? 'dp:' : ''}wf:{run_id}:${moveId}:${r.keyPart}`,
           ...(r.kind !== undefined ? { kind: r.kind } : {}),
           ...(r.reason !== undefined ? { reason: r.reason } : {}),
-          ...(r.effectiveAt !== undefined ? { effectiveAt: r.effectiveAt } : {}),
-          lines: r.lines.map((l) => ({ account: l.account, bucket: l.bucket, amountMinor: l.amountMinor, ...(l.currency !== undefined ? { currency: l.currency } : {}) })),
+          ...(r.kind === 'reversal'
+            ? { reverses: r.reverses }
+            : {
+                ...(r.effectiveAt !== undefined ? { effectiveAt: r.effectiveAt } : {}),
+                lines: r.lines.map((l) => ({ account: l.account, bucket: l.bucket, amountMinor: l.amountMinor, ...(l.currency !== undefined ? { currency: l.currency } : {}) })),
+              }),
         },
       },
     };

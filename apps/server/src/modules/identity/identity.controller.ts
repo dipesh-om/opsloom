@@ -1,5 +1,6 @@
 import { All, Controller, Req, Res } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
+import { smsPhone } from '@wb/types';
 import type { Request, Response } from 'express';
 import { Public } from '../../common/decorators';
 import { PlatformError } from '../../common/errors';
@@ -99,6 +100,9 @@ export class IdentityController {
     }
     if (req.method === 'POST' && /^\/v1\/auth\/phone-number\/verify\/?$/i.test(req.path)) {
       if (!/^application\/json\b/i.test(String(req.headers['content-type'] ?? ''))) throw new PlatformError('validation_failed', 'JSON body required');
+      // the code was issued, and the account is kept, under the one spelling `send-otp` used
+      const b = req.body as { phoneNumber?: unknown } | undefined;
+      if (typeof b?.phoneNumber === 'string') b.phoneNumber = smsPhone(b.phoneNumber) ?? b.phoneNumber;
       const invited = await this.#phoneInviteEmail(req);
       if (invited) return inviteSignUpEmail.run(invited, () => handler(req, res));
     }

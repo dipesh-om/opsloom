@@ -174,6 +174,24 @@ test.describe('[ops-ui] saved views @full', () => {
     await expect.poll(() => gridRowNames(page)).toEqual(ALL);
   });
 
+  test('closing a dialog opened from the views menu gives focus back to the views button', async ({ page }) => {
+    const fx = await makeEveryTypeTable();
+    await openGrid(page, fx, 'alice');
+    await applyListFilter(page, 'Stage', ['Alpha']);
+    await saveViewAs(page, 'Alphas');
+    for (const [item, title] of [['Save as new view…', 'Save as new view'], ['Rename…', 'Rename view'], ['Delete…', 'Delete view']] as const) {
+      const menu = await openViewsMenu(page);
+      await menu.getByRole('menuitem', { name: item }).click();
+      const dialog = page.getByRole('dialog', { name: title });
+      await expect(dialog).toBeVisible();
+      // Wait for the closing menu to leave the page: until then its own focus restore hides a dialog that drops focus. By CSS: an open dialog hides the menu from getByRole.
+      await expect(page.locator('[role="menu"]')).toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+      await expect(viewsMenu(page), title).toBeFocused();
+    }
+  });
+
   test('a shared view saved by an admin is listed for a member, who cannot create shared views', async ({ page, browser }) => {
     const fx = await makeEveryTypeTable();
     await grantMemberView(fx);

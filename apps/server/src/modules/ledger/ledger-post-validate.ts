@@ -1,4 +1,4 @@
-import { LedgerPostConfigSchema, type CommitEffect, type LedgerPostConfig, type Problem } from '@wb/types';
+import { LedgerPostConfigSchema, type CommitEffect, type LedgerPostingConfig, type Problem } from '@wb/types';
 import { isExprValue } from '../../common/expr-value';
 import { isObject } from '../../common/is-object';
 import { DOWN_PAYMENT_BUCKET, parseMinorUnits } from './ledger-post-input';
@@ -35,7 +35,7 @@ export const isLedgerPost = (e: { kind?: unknown }): boolean => e.kind === 'ledg
 /** The `{expr}` rule slots of a ledger_post effect (account, amount, effectiveAt), with their path below the effect. */
 export function ledgerExprSlots(e: Pick<CommitEffect, 'kind' | 'ledger'>): { suffix: string; expr: unknown }[] {
   if (e.kind !== 'ledger_post' || !isObject(e.ledger)) return [];
-  const cfg = e.ledger as Partial<LedgerPostConfig>;
+  const cfg = e.ledger as Partial<LedgerPostingConfig>; // a reversal has none of these slots
   const out: { suffix: string; expr: unknown }[] = [];
   (Array.isArray(cfg.lines) ? cfg.lines : []).forEach((l, i) => {
     if (!isObject(l)) return;
@@ -69,6 +69,7 @@ export function ledgerPostShapeProblems(e: CommitEffect, path: string): Problem[
     if (RESERVED_KEY_RE.test(cfg.key)) out.push(err('ledger_key_reserved', `Effect '${e.key}': the open:, openrev: and manual: key prefixes are reserved`, `${path}.ledger.key`));
     else if (BARE_KEY_RE.test(cfg.key)) out.push(err('ledger_key_not_unique', `Effect '${e.key}': the idempotency key part may not be only {{now}} or only {{input...}}; add text or a value from the row`, `${path}.ledger.key`));
   }
+  if (cfg.kind === 'reversal') return out; // no lines: the ledger negates the original
   cfg.lines.forEach((l, i) => {
     const at = `${path}.ledger.lines.${i}`;
     if (isLiteral(l.amount)) {
@@ -105,7 +106,7 @@ export function literalAccountKeys(effects: readonly CommitEffect[]): string[] {
   const out = new Set<string>();
   for (const e of effects) {
     const cfg = isLedgerPost(e) ? LedgerPostConfigSchema.safeParse(e.ledger) : null;
-    if (cfg?.success) for (const l of cfg.data.lines) if (isLiteral(l.account)) out.add(l.account);
+    if (cfg?.success && cfg.data.kind !== 'reversal') for (const l of cfg.data.lines) if (isLiteral(l.account)) out.add(l.account);
   }
   return [...out];
 }
@@ -114,6 +115,7 @@ export function ledgerPostRefProblems(e: CommitEffect, ledger: LedgerEnv, path: 
   const parsed = LedgerPostConfigSchema.safeParse(e.ledger);
   if (!parsed.success) return []; // reported by the shape check
   const cfg = parsed.data;
+  if (cfg.kind === 'reversal') return []; // what it undoes is known only when the move runs
   const out: Problem[] = [];
   const sums = new Map<string, { sum: bigint; open: boolean }>();
   cfg.lines.forEach((l, i) => {
@@ -174,7 +176,7 @@ export interface LedgerPostFacts {
   buckets: string[];
   ensureAccounts: boolean;
   /** The entry kind the effect posts (`posting` when not authored). */
-  kind: 'posting' | 'transfer' | 'down_payment';
+  kind: 'posting' | 'transfer' | 'down_payment' | 'reversal';
 }
 
 /** What publishing (or saving a live binding with) these effects commits the workflow to post: for the permission check and its audit row. */
@@ -183,12 +185,13 @@ export function ledgerPostFacts(effects: readonly CommitEffect[] | undefined): L
   for (const e of effects ?? []) {
     if (!isLedgerPost(e)) continue;
     const cfg = LedgerPostConfigSchema.safeParse(e.ledger);
-    const lines = cfg.success ? cfg.data.lines : [];
+    const post = cfg.success && cfg.data.kind !== 'reversal' ? cfg.data : null;
+    const lines = post?.lines ?? [];
     out.push({
       effectKey: e.key,
       accounts: [...new Set(lines.flatMap((l) => (isLiteral(l.account) ? [l.account] : [])))].sort(),
       buckets: [...new Set(lines.map((l) => l.bucket))].sort(),
-      ensureAccounts: cfg.success && cfg.data.ensureAccounts === true,
+      ensureAccounts: post?.ensureAccounts === true,
       kind: (cfg.success && cfg.data.kind) || 'posting',
     });
   }

@@ -821,6 +821,7 @@ const FROZEN_EXPORTS: string[] = [
   'safeName',
   'sensitiveCell',
   'sensitiveTail',
+  'smsPhone',
   'toTypeScript',
   'uuidv5',
   'uuidv7',

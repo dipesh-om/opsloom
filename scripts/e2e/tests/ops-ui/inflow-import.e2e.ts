@@ -98,6 +98,10 @@ test.describe('[ops-ui] import a CSV file from the table page @core', () => {
       await page.getByTestId('import-button').click();
       const drawer = page.getByTestId('import-drawer');
       await expect(drawer).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(drawer).toHaveCount(0);
+      await expect(page.getByTestId('import-button'), 'closing the drawer gives focus back').toBeFocused();
+      await page.getByTestId('import-button').click();
       const csv = drawer.getByTestId('csv-import');
       await expect(csv).toContainText(csvSync.name);
       await csv.getByLabel('CSV file', { exact: true }).setInputFiles(VENDORS_CSV);

@@ -1,3 +1,4 @@
+import { smsPhone } from '@wb/types';
 import { isMailbox } from '../../../common/mail/mail-config';
 
 // CE-I1: the types, the shared message validation and the masking helper of the sender port. No imports from adapters.
@@ -6,7 +7,7 @@ export type SenderChannel = 'sms' | 'whatsapp' | 'email';
 
 export interface SenderMessage {
   channel: SenderChannel;
-  /** E.164 phone number for sms/whatsapp, an address for email. */
+  /** E.164 phone number for whatsapp, an Indian mobile as `smsPhone` gives it for sms, an address for email. */
   to: string;
   body: string;
   /** Required for email, ignored otherwise. */
@@ -62,5 +63,6 @@ export const validateMessage = (m: SenderMessage): string | null => {
     if (!m.subject) return 'subject is required for email';
     if (CONTROL.test(m.subject)) return 'subject must be one line of plain text';
   } else if (!E164.test(m.to)) return 'recipient is not an E.164 number';
+  else if (m.channel === 'sms' && smsPhone(m.to) !== m.to) return 'texts go to Indian mobile numbers only (+91 and ten digits)';
   return null;
 };

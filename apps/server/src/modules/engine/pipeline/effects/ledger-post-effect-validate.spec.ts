@@ -208,6 +208,27 @@ describe('[integrations] ledger_post effect validation: kinds (PAY-GAP-5)', () =
   test('a templated amount is left to the poster', () => {
     expect(codes([dp([l('@fees', 'down_payment', '-{{row.a}}'), l('cust', 'down_payment', '{{row.a}}')])])).toEqual([]);
   });
+  describe('kind reversal (wb#1023)', () => {
+    const rev = (ledger: Record<string, unknown> = {}): CommitEffect => ({ key: 'undo', kind: 'ledger_post', table: '', ledger: { kind: 'reversal', reverses: 'fee', reason: 'waived', ...ledger } }) as CommitEffect;
+    test('a reversal names the key it undoes and a reason, and passes', () => {
+      expect(codes([rev()])).toEqual([]);
+      expect(codes([rev({ reverses: 'fee-{{row.month}}', reason: 'waived {{row.why}}', key: 'undo-{{row.month}}' })])).toEqual([]);
+      expect(CommitEffectSchema.safeParse(rev()).success).toBe(true);
+    });
+    test('no reverses, no or an empty reason, and a posting\'s own fields are refused', () => {
+      for (const bad of [{ reverses: undefined }, { reverses: '' }, { reason: undefined }, { reason: '' }, { lines: posting().ledger }, { effectiveAt: '{{now}}' }, { ensureAccounts: true }]) expect(codes([rev(bad)])).toContain('effect_shape');
+      expect(codes([posting({ reverses: 'fee' })])).toContain('effect_shape');
+    });
+    test('its own key follows the same rules, and it also runs after every other effect', () => {
+      expect(codes([rev({ key: 'manual:x' })])).toContain('ledger_key_reserved');
+      expect(codes([rev({ key: '{{now}}' })])).toContain('ledger_key_not_unique');
+      expect(codes([posting({ key: 'undo' }), rev()])).toContain('ledger_key_duplicate');
+      expect(codes([rev(), create])).toContain('ledger_post_order');
+    });
+    test('facts (the permission check and its audit) list it', () => {
+      expect(ledgerPostFacts([rev()])).toEqual([{ effectKey: 'undo', accounts: [], buckets: [], ensureAccounts: false, kind: 'reversal' }]);
+    });
+  });
   test('an invalid kind is a shape problem; facts carry the kind', () => {
     expect(codes([posting({ kind: 'refund' })])).toContain('effect_shape');
     expect(ledgerPostFacts([posting({ kind: 'transfer' }), posting()])[0]).toMatchObject({ kind: 'transfer' });

@@ -16,6 +16,7 @@ test.describe('[builder-ui] Add state and Add transition return focus to More ac
     await page.goto(`${process.env.BUILDER_URL}/w/${WS}/workflows/${wf.id}`);
     const more = page.locator('header button[aria-label="More actions"]:visible').first();
     await expect(more).toBeVisible();
+    await expect(page.locator('.react-flow__pane')).toBeVisible(); // a menu opened while the workflow still loads is drawn again and loses its focus
     return more;
   }
 
@@ -51,7 +52,7 @@ test.describe('[builder-ui] Add state and Add transition return focus to More ac
       await more.focus();
       await page.keyboard.press('Enter');
       const entry = page.getByRole('menuitem', { name: item });
-      await expect(entry).toBeVisible();
+      await expect(page.getByRole('menuitem', { name: 'Add state' })).toBeFocused(); // the menu focuses its first item a moment after it opens, and would take focus back from `entry`
       await entry.focus();
       await page.keyboard.press('Enter');
       await expect(page.getByRole('dialog')).toBeVisible();
@@ -78,7 +79,40 @@ test.describe('[builder-ui] Add state and Add transition return focus to More ac
     await page.getByRole('menuitem', { name: 'Add state' }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await moveFocusInside(page);
+    await expect(page.locator('[role="menu"]')).toHaveCount(0); // a menu that is still closing takes the click, and the dialog stays open
     await page.mouse.click(4, 4); // on the overlay, outside the dialog
     await focusSettledOn(page, 'More actions');
+  });
+});
+
+// Most dialogs are opened from a button or a menu item, not from a DialogTrigger. Closing one must give focus back to what opened it, not drop it on the page body.
+test.describe('[builder-ui] closing a dialog gives focus back @core', () => {
+  test('to the button that opened it, or to the button of the menu it was opened from', async ({ page }) => {
+    const api = await platformAs('alice');
+    const key = uniqueKey('e2e_focus', 40);
+    await api.put(`/v1/workspaces/${WS}/roles/${key}`, { name: 'Focus check', description: null, permissions: [] });
+    try {
+      await signIn(page, 'alice', 'builder');
+      await page.goto(`${process.env.BUILDER_URL}/w/${WS}/settings/roles`);
+      const actions = page.locator(`[data-testid="role-column"][data-role="${key}"]`).getByRole('button', { name: /^Actions for/ });
+      const create = page.getByRole('button', { name: 'New role' });
+      await expect(actions).toBeVisible();
+      for (const { opener, item, role } of [
+        { opener: create, item: null, role: 'dialog' },
+        { opener: actions, item: 'Edit details', role: 'dialog' },
+        { opener: actions, item: 'Delete', role: 'alertdialog' },
+      ] as const) {
+        await opener.click();
+        if (item) await page.getByRole('menuitem', { name: item }).click();
+        await expect(page.getByRole(role)).toBeVisible();
+        // The closing menu restores focus late and would hide a dialog that drops it. By CSS: an open dialog hides the menu from getByRole.
+        await expect(page.locator('[role="menu"]')).toHaveCount(0);
+        await page.keyboard.press('Escape');
+        await expect(page.locator(`[role="${role}"]`)).toHaveCount(0);
+        await expect.soft(opener, `after ${item ?? 'New role'}`).toBeFocused();
+      }
+    } finally {
+      await api.del(`/v1/workspaces/${WS}/roles/${key}`).catch(() => undefined);
+    }
   });
 });

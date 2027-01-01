@@ -39,6 +39,8 @@ export interface LedgerReverseInput {
   reason: string;
   source?: Record<string, unknown>;
   approvedBy?: string;
+  /** The run whose move reverses the entry (the workflow effect). */
+  runId?: string;
   /** Set only by the manual-request service (it owns the `manual:` key prefix). */
   internal?: { manual?: boolean; opening?: boolean };
 }
@@ -162,7 +164,7 @@ export class LedgerPoster {
       reason: n.reason,
       source: { ...n.source, reverses: target.id },
       approvedBy: n.approvedBy,
-      runId: null,
+      runId: n.runId,
       lines: lines.map((l) => ({ account: '', bucket: '', accountId: l.account_id, bucketId: l.bucket_id, amount: -BigInt(l.amount_minor), currency: l.currency })),
       audit: 'ledger.reverse',
       // (PAY-GAP-1) a reversal of an opening (every opening recompute) or of imported history is part of the cut-over: no event

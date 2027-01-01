@@ -67,6 +67,12 @@ export function ViewsMenu({ tableId, state, onSelect, canSpeedUp = false }: View
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [failedSave, setFailedSave] = React.useState(false);
+  const trigger = React.useRef<HTMLButtonElement>(null);
+  /** The dialogs are opened from the menu and have no trigger of their own: without this, closing one drops focus on the page body. */
+  const returnFocus = (e: Event) => {
+    e.preventDefault();
+    trigger.current?.focus();
+  };
 
   const list = React.useMemo(() => views.data ?? [], [views.data]);
   const current = list.find((v) => v.id === state.viewId) ?? null;
@@ -173,7 +179,7 @@ export function ViewsMenu({ tableId, state, onSelect, canSpeedUp = false }: View
       <div className={cn("flex min-w-20 items-center gap-1 sm:gap-2", dirty && "min-w-[6.75rem] min-[360px]:min-w-[9.5rem]")}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button type="button" variant="outline" size="sm" data-testid="views-menu" title={current?.name} className="min-w-20 shrink">
+            <Button ref={trigger} type="button" variant="outline" size="sm" data-testid="views-menu" title={current?.name} className="min-w-20 shrink">
               <span className="min-w-0 max-w-40 truncate">{current ? current.name : "Views"}</span>
               <ChevronDownIcon />
             </Button>
@@ -238,12 +244,12 @@ export function ViewsMenu({ tableId, state, onSelect, canSpeedUp = false }: View
       </div>
 
       <Dialog open={dialog !== null} onOpenChange={(o) => !o && !busy && setDialog(null)}>
-        {dialog?.kind === "save" && <SaveDialog canShare={canShare} busy={busy} error={error} onSave={create} />}
+        {dialog?.kind === "save" && <SaveDialog canShare={canShare} busy={busy} error={error} onSave={create} onCloseFocus={returnFocus} />}
         {dialog?.kind === "rename" && (
-          <NameDialog title="Rename view" initial={dialog.view.name} busy={busy} error={error} onSave={(name) => void patch(dialog.view, { name })} />
+          <NameDialog title="Rename view" initial={dialog.view.name} busy={busy} error={error} onSave={(name) => void patch(dialog.view, { name })} onCloseFocus={returnFocus} />
         )}
         {dialog?.kind === "delete" && (
-          <DialogContent aria-describedby={undefined}>
+          <DialogContent aria-describedby={undefined} onCloseAutoFocus={returnFocus}>
             <DialogHeader>
               <DialogTitle>Delete view</DialogTitle>
               <DialogDescription>Delete “{dialog.view.name}”? This cannot be undone.</DialogDescription>
@@ -268,10 +274,10 @@ export function ViewsMenu({ tableId, state, onSelect, canSpeedUp = false }: View
   );
 }
 
-function NameDialog({ title, initial, busy, error, onSave }: { title: string; initial: string; busy: boolean; error: string | null; onSave(name: string): void }) {
+function NameDialog({ title, initial, busy, error, onSave, onCloseFocus }: { title: string; initial: string; busy: boolean; error: string | null; onSave(name: string): void; onCloseFocus(e: Event): void }) {
   const [name, setName] = React.useState(initial);
   return (
-    <DialogContent aria-describedby={undefined}>
+    <DialogContent aria-describedby={undefined} onCloseAutoFocus={onCloseFocus}>
       <form
         className="space-y-4"
         onSubmit={(e) => {
@@ -306,12 +312,12 @@ function NameDialog({ title, initial, busy, error, onSave }: { title: string; in
   );
 }
 
-function SaveDialog({ canShare, busy, error, onSave }: { canShare: boolean; busy: boolean; error: string | null; onSave(name: string, scope: "personal" | "shared", isDefault: boolean): void }) {
+function SaveDialog({ canShare, busy, error, onSave, onCloseFocus }: { canShare: boolean; busy: boolean; error: string | null; onSave(name: string, scope: "personal" | "shared", isDefault: boolean): void; onCloseFocus(e: Event): void }) {
   const [name, setName] = React.useState("");
   const [scope, setScope] = React.useState<"personal" | "shared">("personal");
   const [isDefault, setIsDefault] = React.useState(false);
   return (
-    <DialogContent aria-describedby={undefined}>
+    <DialogContent aria-describedby={undefined} onCloseAutoFocus={onCloseFocus}>
       <form
         className="space-y-4"
         onSubmit={(e) => {

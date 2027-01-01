@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash } from 'node:crypto';
 import { Logger } from '@nestjs/common';
+import { smsPhone } from '@wb/types';
 import { CamelCasePlugin, Kysely, PostgresDialect } from 'kysely';
 import { Pool, types, type PoolClient } from 'pg';
 import type { IdentityConfig } from './identity.config';
@@ -249,8 +250,8 @@ export async function buildAuth(
         // an unknown number take the same path to the reply. No SMS channel at all is the same 503 for everyone (a deployment fact).
         if (ctx.path === '/phone-number/send-otp') {
           if (!sender?.supports('sms')) throw new APIError('SERVICE_UNAVAILABLE', { message: 'sms_unavailable' });
-          const phone = (ctx.body as { phoneNumber?: unknown } | undefined)?.phoneNumber;
-          if (!isE164(phone)) throw new APIError('BAD_REQUEST', { message: 'invalid_phone_number' });
+          const phone = smsPhone(String((ctx.body as { phoneNumber?: unknown } | undefined)?.phoneNumber));
+          if (phone === null) throw new APIError('BAD_REQUEST', { message: 'invalid_phone_number' });
           // everything after the format check runs after the reply, so the reply cannot tell a known number from an unknown one by time
           void (async () => {
             const known = await pool.query<{ ok: boolean }>('select identity.phone_invited($1) as ok', [phone]);

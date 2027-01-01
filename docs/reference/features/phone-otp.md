@@ -4,7 +4,7 @@ A member can sign in with a phone number and a texted code, with no mailbox. Bet
 `/v1/auth/phone-number/*`; the code is delivered by the channel sender port (`CHANNEL_SENDER`, CE-I1).
 
 ## Flow
-1. `POST /v1/auth/phone-number/send-otp {phoneNumber}` (E.164, `+15555550123`).
+1. `POST /v1/auth/phone-number/send-otp {phoneNumber}` (an Indian mobile, `+91` and ten digits).
 2. `POST /v1/auth/phone-number/verify {phoneNumber, code}` → session cookie, then `/v1/auth/token` as for any sign-in.
    A **new** account needs the invitation's token in `x-invite-token`; an existing account does not.
 
@@ -14,9 +14,9 @@ A member can sign in with a phone number and a texted code, with no mailbox. Bet
   `identity.phone_otps`, compared in constant time. There is no fixed or test code. Better Auth's own code table is not used.
 - **Limits per number, across codes and client IPs:** 3 tries per code; 5 failures in total lock the number for 15 minutes;
   at most 3 codes per 15 minutes. A locked or over-limit number is answered as if it had been texted and is texted nothing.
-- **What an outsider can learn:** `send-otp` answers the same `200 {"message":"code sent"}` for every well-formed number and
+- **What an outsider can learn:** `send-otp` answers the same `200 {"message":"code sent"}` for every Indian mobile number and
   replies before the SMS goes out. `verify` answers one `400 INVALID_OTP` for a wrong, expired, spent, locked or unknown code.
-  A malformed number is a 400 (format only). No SMS channel at all is a `503 sms_unavailable` for every number.
+  Any other number is a 400 (decided by the number alone). No SMS channel at all is a `503 sms_unavailable` for every number.
 - **Accepted risk, lockout:** the 15-minute lock is per number, so someone who knows an invited member's number can keep it locked
   (5 bad guesses per 15 minutes) and the member must wait. Keying the lock on IP + number would let a distributed guesser keep
   guessing, which is worse for an account takeover; the lock never discloses anything. Revisit if abuse shows up.
@@ -43,8 +43,13 @@ instead of mailed, once per link (the text is keyed on the link, so a retry neve
 A phone invitation is a paid text to any number. Every text, a create or a resend, counts in one hourly budget: at most 50 per
 workspace and 20 per inviter (`429 rate_limited`), checked under a per-workspace advisory lock so parallel requests cannot each
 spend the whole budget. A phone invitation can also be re-sent only once per 10 minutes. The audit rows name the invitee as `***` plus the last 4 digits.
-Not done yet: a country allow-list / premium-range deny-list, and libphonenumber
-normalisation (a `0` after the country code is not detected, so such a number is a separate identity).
+
+Texts go to **Indian mobile numbers only** (`smsPhone` in `packages/types/src/phone.ts`): `+91` and ten digits starting 6 to 9, which also
+leaves out landline, toll-free and premium numbers. Any other number is refused before a lookup or a text: `send-otp` answers
+`400 invalid_phone_number`, an invitation `422`, and the sender port refuses every other SMS (a notification, a template) as
+`invalid_message`. WhatsApp and the numbers of accounts that are never texted (an import, a workspace move) keep the plain E.164 check.
+Spaces, dashes, dots, brackets and a `0` after `+91` are dropped first, so each way of typing a number is one account, one invitation and one limit.
+To allow another country, change `smsPhone`.
 
 ## Schema
 `identity.phone_otps` is new. `identity.users` gains `phone_number` (unique, E.164 check) and `phone_number_verified`; `identity.phone_invited(text)` lets the

@@ -135,7 +135,7 @@ describe('[security] phone + OTP sign-in', () => {
   });
 
   test('a malformed number is refused before anything is stored', async () => {
-    for (const bad of ['9000000008', '+0123456789', '+91 90000 00008', '+12']) expect((await post(SEND, { phoneNumber: bad })).status).toBe(400);
+    for (const bad of ['9000000008', '+0123456789', '+91 90000 0008', '+12']) expect((await post(SEND, { phoneNumber: bad })).status).toBe(400);
   });
 
   test('the plugin\'s password-reset and phone-password routes are closed: no silent code guessing', async () => {
@@ -235,6 +235,40 @@ describe('[security] phone + OTP sign-in', () => {
     expect((await signIn(phone, token)).status).toBe(200);
     // neither list given: refused
     expect((await as('carol').post(`/v1/workspaces/${WS}/invitations`).send({ role: 'member', roleKeys: [], attributes: {} })).status).toBe(422);
+  });
+
+  describe('one number, and only Indian mobiles (wb#32)', () => {
+    const typed = (p: string): string => `+91 0${p.slice(3, 8)}-${p.slice(8)}`; // +91 098xxx-xxxxx: the same number as people write it
+
+    test('a number typed with a trunk zero and separators is the same account and the same code budget', async () => {
+      const { phone, token } = await invitePhone();
+      for (const p of [phone, typed(phone), `+910${phone.slice(3)}`, typed(phone)]) expect((await post(SEND, { phoneNumber: p })).body).toEqual({ message: 'code sent' });
+      const code = await codeOf(phone, 3);
+      await settle();
+      expect(texts(phone)).toHaveLength(3); // the fourth is over the one budget
+      expect((await post(VERIFY, { phoneNumber: typed(phone), code }, { 'x-invite-token': token })).status).toBe(200);
+      expect(await adminSql('select email from identity.users where phone_number = $1', [phone])).toEqual([{ email: phoneEmail(phone) }]);
+    });
+
+    test('a number of another country or a landline is refused before anything is looked up or texted', async () => {
+      const before = sends.mock.calls.length;
+      for (const p of ['+14155550123', '+91' + '1123456789']) {
+        const r = await post(SEND, { phoneNumber: p });
+        expect([r.status, r.body.message]).toEqual([400, 'invalid_phone_number']);
+      }
+      await settle();
+      expect(sends.mock.calls.length).toBe(before);
+    });
+
+    test('an invitation: two spellings of one number are one invitation and one text; another country is a 422', async () => {
+      const phone = newPhone();
+      phones.push(phone);
+      const invite = (list: string[]) => as('carol').post(`/v1/workspaces/${WS}/invitations`).send({ phones: list, role: 'member', roleKeys: [], attributes: {} });
+      const r = await invite([phone, typed(phone)]);
+      expect([r.status, r.body.length, r.body[0]?.invitation.email]).toEqual([201, 1, phoneEmail(phone)]);
+      expect(texts(phone)).toHaveLength(1);
+      expect((await invite(['+14155550123'])).status).toBe(422);
+    });
   });
 
   describe('SMS budget of phone invitations', () => {

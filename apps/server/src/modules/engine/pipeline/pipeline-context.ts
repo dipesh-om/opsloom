@@ -26,7 +26,7 @@ export interface PipelineServices {
   integrations: Pick<IntegrationsService, 'execute'>;
   callLedger: Pick<SqlPreCallLedger, 'operation' | 'findReusable'>;
   /** The `ledger_post` effect's writer (CE-L1 slice 5b); an engine built without the ledger fails such a move closed. */
-  ledgerPost?: Pick<LedgerWorkflowPost, 'post'>;
+  ledgerPost?: Pick<LedgerWorkflowPost, 'post' | 'reverse'>;
 }
 
 /**
